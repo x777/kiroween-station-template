@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck before spec task",
+      "description": "Before a spec task starts, typecheck so task waves do not pile up broken types. Reports errors to the agent; exits 1 (not 2) so it never blocks the task.",
+      "trigger": "PreTaskExec",
+      "action": { "type": "command", "command": "npm run typecheck --silent || exit 1" },
+      "timeout": 180,
+      "enabled": true
+    },
+    {
+      "name": "Full check after spec task",
+      "description": "After a spec task completes, run typecheck, lint, license/.kiro guards and the test suite.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "npm run check --silent" },
+      "timeout": 300,
+      "enabled": true
+    }
+  ]
+}

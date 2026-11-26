@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "License guard (media added)",
+      "description": "When the agent creates a media file under public/audio, fail unless content/licenses.json has an allowed row (music must be CC0-1.0).",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|[\\\\/])public[\\\\/]audio[\\\\/].*\\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|webm)$",
+      "action": { "type": "command", "command": "node scripts/hooks/run-guards.mjs license" },
+      "timeout": 30,
+      "enabled": true
+    },
+    {
+      "name": "License guard (media or manifest saved)",
+      "description": "Re-check the whole media folder against the manifest whenever a media file or content/licenses.json is saved. On failure: add a CC0/generated manifest row or delete the file. Never weaken the guard.",
+      "trigger": "PostFileSave",
+      "matcher": "((^|[\\\\/])public[\\\\/]audio[\\\\/].*\\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|webm)|(^|[\\\\/])content[\\\\/]licenses\\.json)$",
+      "action": { "type": "command", "command": "node scripts/hooks/run-guards.mjs license" },
+      "timeout": 30,
+      "enabled": true
+    }
+  ]
+}

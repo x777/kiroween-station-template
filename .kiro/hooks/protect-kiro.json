@@ -1,0 +1,22 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Protect .kiro from .gitignore (save)",
+      "description": "Fail if .gitignore would ignore .kiro or any of its subfolders. The Kiroween rules require /.kiro committed at the repo root.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])\\.gitignore$",
+      "action": { "type": "command", "command": "node scripts/hooks/run-guards.mjs gitignore" },
+      "timeout": 30,
+      "enabled": true
+    },
+    {
+      "name": "Protect .kiro from .gitignore (create)",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|[\\\\/])\\.gitignore$",
+      "action": { "type": "command", "command": "node scripts/hooks/run-guards.mjs gitignore" },
+      "timeout": 30,
+      "enabled": true
+    }
+  ]
+}

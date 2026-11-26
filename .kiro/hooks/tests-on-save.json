@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Tests on save",
+      "description": "After the agent saves a TypeScript/JS source or test file, run the Vitest suite (unit + fast-check properties) once. A red run means fix before continuing.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx|mts|mjs)$",
+      "action": { "type": "command", "command": "npm test --silent" },
+      "timeout": 180,
+      "enabled": true
+    }
+  ]
+}

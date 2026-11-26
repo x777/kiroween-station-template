@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Write-up breadcrumb",
+      "description": "After a spec task completes, append a dated note to docs/kiro-notes.md for the Devpost Kiro write-up.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just finished. Append (never rewrite) a short entry to docs/kiro-notes.md, creating the file with a '# Kiro notes' heading if it does not exist. Format: '### YYYY-MM-DD (Kyiv) - <spec name> / <task id and title>' then 2-4 bullets: what changed (files), which requirement or correctness property it covers, any hook or property-based test that failed and what fixed it, and the relative path to the spec under .kiro/specs/. Only record what actually happened. Do not edit other files in docs/."
+      },
+      "enabled": true
+    }
+  ]
+}

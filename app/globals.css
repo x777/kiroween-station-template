@@ -1,0 +1,31 @@
+:root {
+  color-scheme: dark;
+  --bg: #14110f;
+  --fg: #f2e6d0;
+  --muted: #b8a888;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.placeholder {
+  display: grid;
+  place-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  text-align: center;
+}
+
+.placeholder p {
+  color: var(--muted);
+}

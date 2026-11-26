@@ -1,0 +1,26 @@
+# dependencies
+node_modules
+
+# Next.js build output
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# tests
+coverage
+
+# secrets (commit .env.example only)
+.env
+.env.local
+.env.*.local
+
+# local Kiro CLI session logs
+kiro-logs/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+npm-debug.log*
+
+# NOTE: never ignore .kiro/ (Kiroween submission rule; enforced by a hook)

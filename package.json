@@ -1,0 +1,36 @@
+{
+  "name": "godwoken-air",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A 24/7 web radio station with AI DJs, listener requests and a late-night show. Kiroween 2026, Resurrection.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "guards": "node scripts/hooks/run-guards.mjs all",
+    "check": "npm run typecheck && npm run lint && npm run guards && npm test"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "fast-check": "^4.11.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

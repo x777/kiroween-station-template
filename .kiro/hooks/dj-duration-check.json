@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "DJ segment duration check",
+      "description": "After DJ segment audio or the segment manifest is generated, make sure every segment is inside the DJ spec length bounds.",
+      "trigger": "PostFileCreate",
+      "matcher": "((^|[\\\\/])public[\\\\/]audio[\\\\/]dj[\\\\/].*|(^|[\\\\/])content[\\\\/]dj-segments[\\\\/].*)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A DJ segment file was just generated. Check its measured duration against the min/max bounds defined in the DJ + TTS spec (default 8-45 seconds) using the durations manifest in content/dj-segments/ (or by measuring the audio). If a segment is out of bounds, shorten the script and regenerate it, or remove it so the scheduler omits that bed. Also confirm the segment has an allowed 'generated' row with a generator in content/licenses.json and that its text follows .kiro/steering/dj-voice.md (only catalog track/artist names, no brands). Report what you checked."
+      },
+      "enabled": true
+    }
+  ]
+}
