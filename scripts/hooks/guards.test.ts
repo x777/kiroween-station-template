@@ -6,6 +6,9 @@ import {
   checkGitignoreKeepsKiro,
   checkLicenses,
   checkProviderConstruction,
+  checkRequestApiImports,
+  checkRequestEnv,
+  checkRequestPurity,
   checkUiProviderImports,
   isIgnored,
 } from "./guards.mjs";
@@ -101,5 +104,31 @@ describe("ai-dj-tts guards", () => {
     expect(checkEnvVars([f("scripts/x.ts", "process.env.SECRET_THING")], example).join()).toContain("SECRET_THING");
     expect(checkEnvVars([f("src/lib/providers/llm/factory.ts", 'const k = ["GROQ_MODEL"];')], example).join()).toContain("GROQ_MODEL");
     expect(checkEnvVars([f("src/lib/providers/llm/x.ts", "env.NEXT_PUBLIC_GROQ_KEY")], "NEXT_PUBLIC_GROQ_KEY=\n").join()).toContain("NEXT_PUBLIC_");
+  });
+});
+
+describe("listener-requests guards", () => {
+  const f = (path: string, text: string) => ({ path, text });
+
+  it("checkRequestPurity: passes pure request code, flags crypto, fs, React, Next.js, providers and browser globals", () => {
+    expect(checkRequestPurity([f("src/lib/requests/a.ts", 'import { catalogTracks } from "@/lib/dj/catalog";\nimport type { Schedule } from "@/lib/scheduler/types";')])).toEqual([]);
+    for (const spec of ["node:crypto", "crypto", "node:fs", "react", "next/server", "@/lib/providers/llm/factory"]) {
+      expect(checkRequestPurity([f("src/lib/requests/a.ts", `import x from "${spec}";`)]).join()).toContain(spec);
+    }
+    expect(checkRequestPurity([f("src/lib/requests/b.ts", "const s = localStorage.getItem('t');")]).join()).toContain("localStorage");
+    // The route handlers may use node:crypto.
+    expect(checkRequestPurity([f("app/api/requests/_lib/crypto-port.ts", 'import { createHmac } from "node:crypto";')])).toEqual([]);
+  });
+
+  it("checkRequestApiImports: the Request_API may use src/lib/requests but no provider", () => {
+    expect(checkRequestApiImports([f("app/api/requests/route.ts", 'import { submitRequest } from "@/lib/requests/submit";')])).toEqual([]);
+    expect(checkRequestApiImports([f("app/api/requests/[id]/route.ts", 'import { createTtsProvider } from "@/lib/providers/tts/factory";')]).length).toBe(1);
+  });
+
+  it("checkRequestEnv: both variables are listed and no NEXT_PUBLIC_ name is used", () => {
+    const example = "REQUESTS_HASH_SALT=\nREQUEST_STORE=memory\n";
+    expect(checkRequestEnv([f("app/api/requests/_lib/context.ts", "env.REQUESTS_HASH_SALT")], example)).toEqual([]);
+    expect(checkRequestEnv([], "REQUEST_STORE=memory\n").join()).toContain("REQUESTS_HASH_SALT");
+    expect(checkRequestEnv([f("src/lib/requests/x.ts", "process.env.NEXT_PUBLIC_REQUESTS_HASH_SALT")], example).join()).toContain("NEXT_PUBLIC_");
   });
 });

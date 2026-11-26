@@ -276,3 +276,71 @@ export function checkEnvVars(files, envExample) {
   }
   return problems;
 }
+
+// ---------------------------------------------------------------------------
+// listener-requests guards (Req 10.1, 10.2, 10.6, 10.7).
+
+const REQUEST_FORBIDDEN = [
+  /^react(\/|$)/,
+  /^react-dom(\/|$)/,
+  /^next(\/|$)/,
+  /^(node:)?crypto$/,
+  /^(node:)?fs(\/|$)/,
+  /^(node:)?child_process$/,
+  /(^@\/lib\/providers)|(\/lib\/providers(\/|$))/,
+];
+const PROVIDER_IMPORT = /(^@\/lib\/providers)|(\/lib\/providers(\/|$))/;
+
+/** @param {string} p */
+const isRequestLib = (p) => p.startsWith("src/lib/requests/") && /\.(ts|tsx|mts|js|mjs)$/.test(p);
+/** @param {string} p */
+const isRequestApi = (p) => p.startsWith("app/api/requests/") && /\.(ts|tsx|mts|js|mjs)$/.test(p);
+
+/** src/lib/requests imports no React, Next.js, crypto, fs or provider module and uses no browser globals. */
+/** @param {SourceFile[]} files */
+export function checkRequestPurity(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    if (!isRequestLib(f.path)) continue;
+    for (const spec of importsOf(f.text)) {
+      if (REQUEST_FORBIDDEN.some((re) => re.test(spec))) problems.push(`${f.path}: imports "${spec}" (src/lib/requests must stay pure; inject ports instead)`);
+    }
+    const m = BROWSER_GLOBALS.exec(stripComments(f.text));
+    if (m) problems.push(`${f.path}: uses browser global "${m[1]}"`);
+  }
+  return problems;
+}
+
+/** app/api/requests never imports an LLM or TTS provider (no provider call while serving a request). */
+/** @param {SourceFile[]} files */
+export function checkRequestApiImports(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    if (!isRequestApi(f.path)) continue;
+    for (const spec of importsOf(f.text)) {
+      if (PROVIDER_IMPORT.test(spec)) problems.push(`${f.path}: imports "${spec}" (no LLM/TTS provider in the Request_API)`);
+    }
+  }
+  return problems;
+}
+
+export const REQUEST_ENV_VARS = ["REQUESTS_HASH_SALT", "REQUEST_STORE"];
+
+/**
+ * REQUESTS_HASH_SALT and REQUEST_STORE are listed in .env.example, and no NEXT_PUBLIC_ name
+ * appears in request-line code.
+ * @param {SourceFile[]} files
+ * @param {string} envExample
+ */
+export function checkRequestEnv(files, envExample) {
+  const listed = envExampleNames(envExample);
+  /** @type {string[]} */
+  const problems = REQUEST_ENV_VARS.filter((n) => !listed.has(n)).map((n) => `.env.example: missing ${n} (listener requests)`);
+  for (const f of files) {
+    if (!(isRequestLib(f.path) || isRequestApi(f.path)) || isTestPath(f.path)) continue;
+    if (/NEXT_PUBLIC_/.test(stripComments(f.text))) problems.push(`${f.path}: request-line code must not use NEXT_PUBLIC_ variables`);
+  }
+  return problems;
+}

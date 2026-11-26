@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: node scripts/hooks/run-guards.mjs [license|gitignore|dj|all]
+// Usage: node scripts/hooks/run-guards.mjs [license|gitignore|dj|requests|all]
 // Exit code 0 = OK, 1 = problems found (printed to stderr).
 // Used by Kiro hooks in .kiro/hooks/ and by `npm run guards`.
 import { execFileSync } from "node:child_process";
@@ -13,6 +13,9 @@ import {
   checkGitignoreKeepsKiro,
   checkLicenses,
   checkProviderConstruction,
+  checkRequestApiImports,
+  checkRequestEnv,
+  checkRequestPurity,
   checkUiProviderImports,
   isMediaFile,
   toPosix,
@@ -83,17 +86,25 @@ function djGuard() {
   return [...checkDjPurity(files), ...checkUiProviderImports(files), ...checkProviderConstruction(files), ...checkEnvVars(files, envExample)];
 }
 
+function requestsGuard() {
+  const files = sources("src", "app");
+  const envPath = join(root, ".env.example");
+  const envExample = existsSync(envPath) ? readFileSync(envPath, "utf8") : "";
+  return [...checkRequestPurity(files), ...checkRequestApiImports(files), ...checkRequestEnv(files, envExample)];
+}
+
 const mode = process.argv[2] ?? "all";
 const guards = {
   license: ["License guard", licenseGuard],
   gitignore: [".kiro gitignore guard", gitignoreGuard],
   dj: ["DJ/provider purity, env and import guard", djGuard],
+  requests: ["Request-line purity, provider and env guard", requestsGuard],
 };
 const selected =
   mode === "all" ? Object.values(guards) : guards[/** @type {keyof typeof guards} */ (mode)] ? [guards[/** @type {keyof typeof guards} */ (mode)]] : null;
 
 if (!selected) {
-  console.error(`Unknown guard "${mode}". Use license | gitignore | dj | all.`);
+  console.error(`Unknown guard "${mode}". Use license | gitignore | dj | requests | all.`);
   process.exit(1);
 }
 

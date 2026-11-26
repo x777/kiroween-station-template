@@ -55,6 +55,38 @@ export default defineConfig([
     },
   },
   {
+    // Request logic stays pure: no crypto, files, providers, React or Next.js (listener-requests Req 10.6, 10.7).
+    // Hashing and ids come through an injected CryptoPort.
+    files: ["src/lib/requests/**/*.{ts,tsx,mts,js,mjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "react", message: "src/lib must stay pure: no React." },
+            { name: "react-dom", message: "src/lib must stay pure: no React." },
+            { name: "next", message: "src/lib must stay pure: no Next.js." },
+            ...["node:crypto", "crypto"].map((name) => ({
+              name,
+              message: "src/lib/requests must not use crypto directly; inject a CryptoPort.",
+            })),
+            ...["node:fs", "fs", "node:fs/promises", "fs/promises"].map((name) => ({
+              name,
+              message: "src/lib/requests must not touch files; the route handlers load content.",
+            })),
+          ],
+          patterns: [
+            { group: ["next/*", "react/*", "react-dom/*"], message: "src/lib must stay pure." },
+            {
+              group: ["@/lib/providers", "@/lib/providers/*", "**/lib/providers", "**/lib/providers/*"],
+              message: "No LLM/TTS provider while serving a request (listener-requests Req 10.6).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // UI never constructs or calls LLM/TTS providers (ai-dj-tts Req 12.4).
     files: ["app/**/*.{ts,tsx,mts,js,mjs}", "src/components/**/*.{ts,tsx,mts,js,mjs}"],
     rules: {

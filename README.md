@@ -78,6 +78,24 @@ It reads `content/personas/*.json` (hosts, fallback lines, request-read template
 
 A missing key or binary falls back to the mock with a warning. Speech is only synthesized with voices that have `publicUseAllowed: true` in `content/personas/voices.json`; both listed voices are `false` until their model cards are reviewed, so real TTS output stays text-only until then.
 
+## Listener requests (`/api/requests`)
+
+The request line runs on the server with no paid service, no LLM and no TTS call: moderation is rule-based (`content/requests/moderation.json` plus `content/personas/banned-terms.json`) and the host's read is filled from the persona's request-read templates. Every request ends `aired` or `rejected` with a fixed reason within 30 minutes.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/requests` | Submit `{ trackFile, displayName, dedication?, listenerToken }` (at most 2048 bytes). Returns `{ requestId, status }` or a reject code and text. |
+| `GET /api/requests/:id` | Status of your request; send the same token in the `x-listener-token` header. |
+| `GET /api/requests/air-log` | The shared Air_Log every client applies to the base Schedule, plus server time. |
+| `GET /api/requests/catalog` | Requestable CC0 tracks for the request slip. |
+
+**No key is needed.** Two optional server-only variables, both in `.env.example`:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `REQUESTS_HASH_SALT` | unset | Salt for the keyed hashes of listener tokens and network addresses. Unset: a random salt per process with a warning, so rate limits reset on restart. Set a long random value in production. |
+| `REQUEST_STORE` | `memory` | Request storage. Only the in-memory store exists until the host is chosen; any other value falls back to it with a warning. |
+
 ## License
 
 Recommended: **MIT**. Add a `LICENSE` file with GitHub’s “Add a license” / About-section flow so the open-source license is detectable and visible at the top of the repository page. Kiroween requires a public GitHub repo with an open-source license visible in About, and a `/.kiro` directory at the repo root that is **not** gitignored.
