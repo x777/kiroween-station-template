@@ -23,6 +23,37 @@ Planning and specs first. The working app, public URL, and demo video will be li
 - `docs/03-STEERING-HOOKS-MCP.md` — steering, hooks, MCP, PBT, demo notes
 - `docs/04-KIRO-USAGE-LOG.md` — fill this in as you build
 
+## Audio content: placeholders now, real CC0 tracks later
+
+The broadcast engine runs end to end on **placeholder audio**. Nothing in `public/audio/` is a real song yet.
+
+- `scripts/generate-placeholder-audio.mjs` writes soft sine-tone WAV files (8 kHz, 8-bit, mono, about 1.7 MB in total). The tones are original to this project and dedicated CC0. Re-run with `node scripts/generate-placeholder-audio.mjs`.
+- Every placeholder has a row in `content/licenses.json` with `"placeholder": true`. Titles read "Placeholder Tone, …" so no one mistakes them for real tracks.
+- `content/dj-segments/manifest.json` has three text-only placeholder DJ segments (no audio yet). The client reads them with browser speech synthesis until the DJ + TTS spec produces real audio.
+
+To replace the placeholders before launch, add these real CC0 files:
+
+| Slot | What to find | How many |
+| --- | --- | --- |
+| Evening music (`blockId: evening`) | Warm, mellow instrumentals: lounge, soft jazz, lo-fi, light piano. 2 to 6 minutes each. | 15 to 25 |
+| Late-night music (`blockId: late-night`) | Quiet ambient, drones, slow piano, music-box textures. Uncanny but calm. | 8 to 12 |
+| Station idents | Short chimes or tones, 3 to 6 seconds. One per block. | 2 |
+| Beds | Quiet pads or room tone, 10 to 30 seconds, to fill gaps. One or two per block. | 2 to 4 |
+
+Where to look (filter for CC0 / public domain, then check the license on each track's own page):
+
+- Free Music Archive, filtered to the CC0 license
+- FreePD.com (public domain music)
+- OpenGameArt.org, filtered to CC0
+- Freesound.org, filtered to CC0 (good for idents and beds)
+
+Do not use CC-BY, NC/ND, "royalty-free", Pixabay-license or "free for personal use" tracks. For each file:
+
+1. Put it under `public/audio/music/` or `public/audio/idents/`.
+2. Add a `content/licenses.json` row with `license: "CC0-1.0"`, a `sourceUrl` to the page that states the CC0 dedication, and `allowed: true` (see `.kiro/steering/licensing.md`).
+3. Add it to `content/schedule/playlist.json` (music) or a block's `beds` in `content/schedule/block-config.json`, with the measured `durationMs`.
+4. Remove the matching placeholder file, its manifest row and its playlist entry. `npm run guards` must stay green.
+
 ## License
 
 Recommended: **MIT**. Add a `LICENSE` file with GitHub’s “Add a license” / About-section flow so the open-source license is detectable and visible at the top of the repository page. Kiroween requires a public GitHub repo with an open-source license visible in About, and a `/.kiro` directory at the repo root that is **not** gitignored.

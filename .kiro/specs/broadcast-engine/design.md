@@ -237,11 +237,16 @@ export interface TimeWindow {
   endHhMm: string;   // "HH:MM" UTC; end < start means the window crosses midnight
 }
 
+export interface BedEntry {
+  file: string;
+  durationMs: number; // measured; the scheduler needs it to fill time
+}
+
 export interface BlockDefinition {
   blockId: BlockId;
   personaId: string;
   window?: TimeWindow;     // present for late-night; evening is the complement
-  beds: string[];          // ident/bed asset files
+  beds: BedEntry[];        // ident/bed assets with durations
   playlistRules: {
     minTrackGapForDj?: number;
     allowDjSlots: boolean;
@@ -302,8 +307,13 @@ Input: `ScheduleInputs`. Output: `BuildResult`.
    - Between two music items (or at the first position of a block occurrence) optionally insert one DJ segment slot per the placement rule below (Requirement 9.5), never two in a row (Requirement 9.6).
    - If no approved music exists for a block, fill with approved idents and beds separated by `silence` items ≤ N (Requirement 4.5).
    - Advance `cursor` by each appended item's duration so items stay contiguous (Requirement 3.4). Insert a `silence` item (≤ N, never consecutive) only where a small gap is unavoidable, keeping every gap ≤ N (Requirements 5.2, 5.3, 5.4).
-5. **Stop** once `cursor` reaches or passes next-midnight; the final item may overrun past midnight and becomes the next day's `carryOverItem` (Requirements 3.5, 2.5).
+5. **Stop** once `cursor` reaches next-midnight. Every item must end at or before next midnight (a hard limit alongside the block limits), so a day ends exactly at midnight. The near-midnight gap is filled with idents/beds cut to fit or one bounded silence. `carryOverItem` stays supported as an input (Requirements 3.5, 2.5), but the engine itself never produces an overrun, so the next day depends on at most one previous day.
 6. **Emit** the schedule, the `excluded` list, and the `blockOccurrences` (Requirement 8.2).
+
+Implementation notes:
+- Idents and beds used as fill may be cut short to fit a limit; music and DJ segments are never cut by the scheduler.
+- A `dj` item carries `assetFile` only when the segment audio is an Approved_Asset. A segment with stored text but no approved audio is scheduled as a text-only slot, and the client reads it with speech synthesis.
+- Block occurrences are the runs of consecutive items with the same `blockId`.
 
 ### Late-night window handling (midnight crossing + overrun)
 
@@ -325,7 +335,7 @@ Input: `Schedule`, `Station_Time` `T`, `unavailable` set, optional `ResolveConte
 
 1. **Locate the item.** Binary-search for the item with `startMs <= T < endMs` (Requirement 2.1). If `T` is exactly an item boundary, the later item wins with offset 0 (Requirement 2.4). `offset = T - item.startMs` (Requirement 2.2). Because location depends only on `(schedule, T)`, two listeners at the same `T` get the same pair (Requirement 2.3, join-in-progress consistency).
 2. **Check playability.** A `silence` item is playable as-is. Otherwise the item's asset must be an Approved_Asset (checked with `context.licenses.isApproved` when a context is given) and not in `unavailable` (Requirement 6.2).
-3. **Substitute a fallback** when the located item is unplayable, covering only the remaining time `[T, item.endMs)` so the next scheduled item still starts on time (Requirement 6.4). Fallback order (Requirement 6.3): next approved music track allowed in the current block and not unavailable → station ident → short DJ bed → `silence` ≤ N. Idents and beds come from the current block's `beds` in `context.blockConfig` when a context is given, otherwise from ident/bed items in the schedule. For a `dj` slot whose audio is unavailable, return the slot with `status: 'speech-fallback'` and the item's `speechText`, which the scheduler copied from the Segment_Manifest (Requirement 6.7).
+3. **Substitute a fallback** when the located item is unplayable, covering only the replaced slot `[item.startMs, item.endMs)` so the next scheduled item still starts on time (Requirement 6.4). The slot is tiled from its own start with the chosen candidates in order, each piece cut to the slot end, so every listener computes the same piece at the same `T`. Fallback order (Requirement 6.3): next approved music track allowed in the current block and not unavailable → station ident → short DJ bed → `silence` ≤ N. Idents and beds come from the current block's `beds` in `context.blockConfig` when a context is given, otherwise from ident/bed items in the schedule. For a `dj` slot whose audio is unavailable, return the slot with `status: 'speech-fallback'` and the item's `speechText`, which the scheduler copied from the Segment_Manifest (Requirement 6.7).
 4. **No-legal-audio.** If all music/ident/bed assets are unavailable, return a `silence` item ≤ N with `status: 'no-legal-audio'` (Requirement 6.6).
 5. **Mark unavailability.** The caller adds a reported-missing path to `unavailable`; the resolver treats membership as persistent for the session (Requirement 6.1). The resolver itself stays pure by taking `unavailable` as an argument.
 6. **Always return a Playable_Item** with `blockId` and `personaId` populated (Requirements 6.5, 8.3).

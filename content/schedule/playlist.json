@@ -1,0 +1,9 @@
+{
+  "entries": [
+    { "file": "public/audio/music/placeholder-evening-01.wav", "blockId": "evening", "durationMs": 30000 },
+    { "file": "public/audio/music/placeholder-evening-02.wav", "blockId": "evening", "durationMs": 36000 },
+    { "file": "public/audio/music/placeholder-evening-03.wav", "blockId": "evening", "durationMs": 42000 },
+    { "file": "public/audio/music/placeholder-late-night-01.wav", "blockId": "late-night", "durationMs": 33000 },
+    { "file": "public/audio/music/placeholder-late-night-02.wav", "blockId": "late-night", "durationMs": 45000 }
+  ]
+}

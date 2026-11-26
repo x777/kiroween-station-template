@@ -1,4 +1,113 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "file": "public/audio/music/placeholder-evening-01.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Evening 1",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+    },
+    {
+      "file": "public/audio/music/placeholder-evening-02.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Evening 2",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+    },
+    {
+      "file": "public/audio/music/placeholder-evening-03.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Evening 3",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+    },
+    {
+      "file": "public/audio/music/placeholder-late-night-01.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Late Night 1",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+    },
+    {
+      "file": "public/audio/music/placeholder-late-night-02.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Late Night 2",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+    },
+    {
+      "file": "public/audio/idents/placeholder-evening-ident.wav",
+      "kind": "ident",
+      "title": "Placeholder Evening Ident",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "generated",
+      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "sourceUrl": "",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true
+    },
+    {
+      "file": "public/audio/idents/placeholder-evening-bed.wav",
+      "kind": "sfx",
+      "title": "Placeholder Evening Bed",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "generated",
+      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "sourceUrl": "",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true
+    },
+    {
+      "file": "public/audio/idents/placeholder-late-night-ident.wav",
+      "kind": "ident",
+      "title": "Placeholder Late-Night Ident",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "generated",
+      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "sourceUrl": "",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true
+    },
+    {
+      "file": "public/audio/idents/placeholder-late-night-bed.wav",
+      "kind": "sfx",
+      "title": "Placeholder Late-Night Bed",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "generated",
+      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "sourceUrl": "",
+      "dateAdded": "2026-11-26",
+      "allowed": true,
+      "placeholder": true
+    }
+  ]
 }

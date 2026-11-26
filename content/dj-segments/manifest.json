@@ -1,0 +1,31 @@
+{
+  "segments": [
+    {
+      "segmentId": "placeholder-evening-ident-01",
+      "personaId": "evening-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "You're on Godwoken Air. Stay close to the dial, there's more on the way.",
+      "durationMs": 9000,
+      "blockId": "evening"
+    },
+    {
+      "segmentId": "placeholder-late-night-hand-off-01",
+      "personaId": "late-night-host",
+      "kind": "hand-off",
+      "assetFile": "",
+      "text": "The evening has gone quiet. This is Godwoken Air after dark. Keep the lamp low and listen with me a while.",
+      "durationMs": 12000,
+      "blockId": "late-night"
+    },
+    {
+      "segmentId": "placeholder-late-night-ident-01",
+      "personaId": "late-night-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "Still here. Still Godwoken Air. The night is long and the dial is warm.",
+      "durationMs": 10000,
+      "blockId": "late-night"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "lateNightOverrunMs": 600000,
+  "blocks": [
+    {
+      "blockId": "evening",
+      "personaId": "evening-host",
+      "beds": [
+        { "file": "public/audio/idents/placeholder-evening-ident.wav", "durationMs": 4000 },
+        { "file": "public/audio/idents/placeholder-evening-bed.wav", "durationMs": 10000 }
+      ],
+      "playlistRules": { "allowDjSlots": true, "minTrackGapForDj": 2 }
+    },
+    {
+      "blockId": "late-night",
+      "personaId": "late-night-host",
+      "window": { "startHhMm": "23:00", "endHhMm": "03:00" },
+      "beds": [
+        { "file": "public/audio/idents/placeholder-late-night-ident.wav", "durationMs": 4000 },
+        { "file": "public/audio/idents/placeholder-late-night-bed.wav", "durationMs": 10000 }
+      ],
+      "playlistRules": { "allowDjSlots": true, "minTrackGapForDj": 3 }
+    }
+  ]
+}
