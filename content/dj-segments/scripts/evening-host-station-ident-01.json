@@ -1,0 +1,9 @@
+{
+  "segmentId": "evening-host-station-ident-01",
+  "personaId": "evening-host",
+  "blockId": "evening",
+  "kind": "station-ident",
+  "text": "This is Godwoken Air. You found the station that talks back. The signal is warm and steady. Stay close to the dial. Thank you for tuning in. Right here with you. More music soon.",
+  "mentions": [],
+  "provider": "mock"
+}

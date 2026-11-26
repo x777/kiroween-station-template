@@ -1,0 +1,9 @@
+{
+  "segmentId": "evening-host-back-announce-02",
+  "personaId": "evening-host",
+  "blockId": "evening",
+  "kind": "back-announce",
+  "text": "This is Godwoken Air. That last song is still drifting around the room. Thank you for staying with me through that one. Another song is already warming up on the dial. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

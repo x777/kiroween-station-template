@@ -1,0 +1,22 @@
+{
+  "voices": [
+    {
+      "provider": "piper",
+      "voiceId": "en_US-ljspeech-high",
+      "licenseName": "Public domain (LJ Speech dataset)",
+      "licenseUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/high/MODEL_CARD",
+      "publicUseAllowed": false,
+      "synthetic": true,
+      "notes": "Model card read 2026-11-26: single US English speaker trained on the public-domain LJ Speech dataset. The card does not state that the voice is not a likeness of the real reader, so this stays false until the project owner reviews it. Flip to true only after that review."
+    },
+    {
+      "provider": "cloudflare",
+      "voiceId": "en",
+      "licenseName": "MeloTTS (MyShell.ai) via Cloudflare Workers AI",
+      "licenseUrl": "https://developers.cloudflare.com/workers-ai/models/melotts/",
+      "publicUseAllowed": false,
+      "synthetic": true,
+      "notes": "Model page read 2026-11-26: @cf/myshell-ai/melotts, English via lang=en, marked deprecated on 2026-11-20. The page states no voice or dataset license and nothing about speaker likeness, so this stays false."
+    }
+  ]
+}

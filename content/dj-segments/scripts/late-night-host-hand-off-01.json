@@ -1,0 +1,9 @@
+{
+  "segmentId": "late-night-host-hand-off-01",
+  "personaId": "late-night-host",
+  "blockId": "late-night",
+  "kind": "hand-off",
+  "text": "This is Godwoken Air. The evening host has stepped away from the desk. The night program takes the dial from here. Keep the lamp low and listen with me. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

@@ -3,7 +3,7 @@ export { DAY_MS, addDays, blockAt, midnightUtc, resolveBlockIntervals, utcDateOf
 export { buildSchedule, occurrencesOf } from "./build-schedule";
 export { resolvePlayback } from "./resolve-playback";
 export { scheduleForStationTime, type BaseScheduleInputs } from "./schedule-for-time";
-export { markUnavailable } from "./unavailable";
+export { markUnavailable, speechUnavailableKey } from "./unavailable";
 export { ScheduleParseError, parseSchedule, serializeSchedule } from "./schedule-json";
 export { InputError, parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "./load-inputs";
 export type * from "./types";

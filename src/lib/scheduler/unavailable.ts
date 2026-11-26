@@ -8,3 +8,8 @@ export function markUnavailable(set: ReadonlySet<string>, path: string): Readonl
   next.add(path);
   return next;
 }
+
+/** Unavailable-set key the client adds when browser speech fails for a DJ item (ai-dj-tts Req 10.3). */
+export function speechUnavailableKey(itemId: string): string {
+  return `speech:${itemId}`;
+}

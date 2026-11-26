@@ -54,6 +54,30 @@ Do not use CC-BY, NC/ND, "royalty-free", Pixabay-license or "free for personal u
 3. Add it to `content/schedule/playlist.json` (music) or a block's `beds` in `content/schedule/block-config.json`, with the measured `durationMs`.
 4. Remove the matching placeholder file, its manifest row and its playlist entry. `npm run guards` must stay green.
 
+## AI DJ segments (`npm run dj:generate`)
+
+DJ copy and speech are made ahead of time, never per listener. Run:
+
+```
+npm run dj:generate            # default seed "godwoken"
+npm run dj:generate -- --seed x
+```
+
+It reads `content/personas/*.json` (hosts, fallback lines, request-read templates), `content/personas/banned-terms.json`, `content/personas/voices.json`, `.kiro/steering/dj-voice.md` and the schedule content, then writes `content/dj-segments/manifest.json`, `content/dj-segments/scripts/*.json` and `content/dj-segments/generation-report.json`. Generated audio goes to `public/audio/dj/` with a matching `dj` row in `content/licenses.json`. Every line is checked before it is voiced: no invented titles, no ads or brands, no links or markup, and a length between 8 and 45 seconds. Rejected copy falls back to the persona's own fallback line.
+
+**No key is needed.** With nothing set, a deterministic mock writes the copy and the segments stay text-only; the browser reads them with `speechSynthesis`. Optional free-tier keys, all in `.env.example` (copy to `.env.local`, never commit):
+
+| Purpose | Variables |
+| --- | --- |
+| Choose the LLM | `LLM_PROVIDER` = `mock` \| `cloudflare` \| `groq` \| `gemini` |
+| Cloudflare Workers AI (LLM and TTS) | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_LLM_MODEL`, `CLOUDFLARE_TTS_MODEL` |
+| Groq | `GROQ_API_KEY`, `GROQ_MODEL` |
+| Gemini | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| Choose the TTS | `TTS_PROVIDER` = `mock` \| `cloudflare` \| `piper` |
+| Local Piper | `PIPER_BIN`, `PIPER_VOICE_MODEL` (paths to the binary and the `.onnx` voice) |
+
+A missing key or binary falls back to the mock with a warning. Speech is only synthesized with voices that have `publicUseAllowed: true` in `content/personas/voices.json`; both listed voices are `false` until their model cards are reviewed, so real TTS output stays text-only until then.
+
 ## License
 
 Recommended: **MIT**. Add a `LICENSE` file with GitHub’s “Add a license” / About-section flow so the open-source license is detectable and visible at the top of the repository page. Kiroween requires a public GitHub repo with an open-source license visible in About, and a `/.kiro` directory at the repo root that is **not** gitignored.

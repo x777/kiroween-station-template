@@ -1,6 +1,14 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { checkGitignoreKeepsKiro, checkLicenses, isIgnored } from "./guards.mjs";
+import {
+  checkDjPurity,
+  checkEnvVars,
+  checkGitignoreKeepsKiro,
+  checkLicenses,
+  checkProviderConstruction,
+  checkUiProviderImports,
+  isIgnored,
+} from "./guards.mjs";
 
 const cc0Music = {
   file: "public/audio/music/a.mp3",
@@ -61,5 +69,37 @@ describe("gitignore .kiro guard", () => {
 
   it("honours negation (last match wins)", () => {
     expect(isIgnored(".*\n!.kiro\n", ".kiro")).toBe(false);
+  });
+});
+
+describe("ai-dj-tts guards", () => {
+  const f = (path: string, text: string) => ({ path, text });
+
+  it("checkDjPurity: passes pure DJ code, flags fs, React and browser globals", () => {
+    expect(checkDjPurity([f("src/lib/dj/a.ts", 'import { x } from "@/lib/scheduler/prng";\n// window.alert is only a comment\n')])).toEqual([]);
+    expect(checkDjPurity([f("src/lib/dj/a.ts", 'import { readFileSync } from "node:fs";')]).join()).toContain("node:fs");
+    expect(checkDjPurity([f("src/lib/providers/llm/types.ts", 'import React from "react";')]).join()).toContain("react");
+    expect(checkDjPurity([f("src/lib/dj/b.ts", "const s = window.speechSynthesis;")]).join()).toContain("window");
+    expect(checkDjPurity([f("src/lib/providers/tts/piper.ts", 'import { spawn } from "node:child_process";')])).toEqual([]);
+  });
+
+  it("checkUiProviderImports: UI may use src/lib but not providers", () => {
+    expect(checkUiProviderImports([f("src/components/radio/x.ts", 'import { speechStartAt } from "@/lib/dj/speech-offset";')])).toEqual([]);
+    expect(checkUiProviderImports([f("app/page.tsx", 'import { createLlmProvider } from "@/lib/providers/llm/factory";')]).length).toBe(1);
+    expect(checkUiProviderImports([f("src/components/a.ts", 'import x from "../../lib/providers/tts/mock";')]).length).toBe(1);
+  });
+
+  it("checkProviderConstruction: only the factories construct providers", () => {
+    expect(checkProviderConstruction([f("src/lib/providers/llm/factory.ts", "return new GroqLlmProvider(cfg);")])).toEqual([]);
+    expect(checkProviderConstruction([f("src/lib/providers/llm/mock.test.ts", "new MockLlmProvider()")])).toEqual([]);
+    expect(checkProviderConstruction([f("scripts/dj-generate.ts", "const tts = new PiperTtsProvider(cfg);")]).length).toBe(1);
+  });
+
+  it("checkEnvVars: every env read is in .env.example and providers use no NEXT_PUBLIC_", () => {
+    const example = "LLM_PROVIDER=mock\nGROQ_API_KEY=\n";
+    expect(checkEnvVars([f("src/lib/providers/llm/factory.ts", 'env.LLM_PROVIDER; const req = ["GROQ_API_KEY"];')], example)).toEqual([]);
+    expect(checkEnvVars([f("scripts/x.ts", "process.env.SECRET_THING")], example).join()).toContain("SECRET_THING");
+    expect(checkEnvVars([f("src/lib/providers/llm/factory.ts", 'const k = ["GROQ_MODEL"];')], example).join()).toContain("GROQ_MODEL");
+    expect(checkEnvVars([f("src/lib/providers/llm/x.ts", "env.NEXT_PUBLIC_GROQ_KEY")], "NEXT_PUBLIC_GROQ_KEY=\n").join()).toContain("NEXT_PUBLIC_");
   });
 });

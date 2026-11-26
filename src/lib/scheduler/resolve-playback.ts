@@ -2,6 +2,7 @@ import type { LicenseKind } from "../licenses/types";
 import { findBlock } from "./blocks";
 import { DEAD_AIR_BOUND_MS } from "./constants";
 import type { BlockId, EpochMs, ItemType, NowPlaying, ResolveContext, Schedule, ScheduleItem } from "./types";
+import { speechUnavailableKey } from "./unavailable";
 
 interface Candidate {
   type: "music" | "ident" | "bed";
@@ -131,7 +132,7 @@ export function resolvePlayback(
 
     if (item.type === "silence" && item.durationMs <= DEAD_AIR_BOUND_MS) return nowPlaying(item, t, "ok");
     if (item.type !== "silence" && playable(item.assetFile, item.type)) return nowPlaying(item, t, "ok");
-    if (item.type === "dj" && typeof item.speechText === "string" && item.speechText.trim() !== "") {
+    if (item.type === "dj" && typeof item.speechText === "string" && item.speechText.trim() !== "" && !isUnavailable(speechUnavailableKey(item.id))) {
       return nowPlaying(item, t, "speech-fallback", { speechText: item.speechText });
     }
 

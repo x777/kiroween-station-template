@@ -31,4 +31,44 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // DJ logic and provider interfaces also stay free of file and process access (ai-dj-tts Req 10.6, 12.5).
+    files: ["src/lib/dj/**/*.{ts,tsx,mts,js,mjs}", "src/lib/providers/**/types.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "react", message: "src/lib must stay pure: no React." },
+            { name: "react-dom", message: "src/lib must stay pure: no React." },
+            { name: "next", message: "src/lib must stay pure: no Next.js." },
+            ...["node:fs", "fs", "node:fs/promises", "fs/promises", "node:child_process", "child_process"].map((name) => ({
+              name,
+              message: "src/lib/dj and provider interfaces must not touch files or processes; inject ports instead.",
+            })),
+          ],
+          patterns: [
+            { group: ["next/*", "react/*", "react-dom/*"], message: "src/lib must stay pure." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // UI never constructs or calls LLM/TTS providers (ai-dj-tts Req 12.4).
+    files: ["app/**/*.{ts,tsx,mts,js,mjs}", "src/components/**/*.{ts,tsx,mts,js,mjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/lib/providers", "@/lib/providers/*", "**/lib/providers", "**/lib/providers/*"],
+              message: "UI must not import LLM/TTS providers (no provider calls while serving listeners).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

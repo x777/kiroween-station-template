@@ -1,0 +1,52 @@
+// Copy_Prompt construction (Req 3.1). Deterministic rendering to provider-neutral strings.
+import { bannedSummary } from "./content-rules";
+import { STATION_NAME } from "./constants";
+import type { ContentRules, CopyPrompt, Persona, SegmentKind, SegmentPlanItem } from "./types";
+
+export const KIND_PURPOSE: Readonly<Record<SegmentKind, string>> = {
+  intro: "Open a stretch of music: greet the listener and set the mood before the next song.",
+  "back-announce": "Come back on air after a song ends and gently lead into the next one.",
+  "request-read": "Read a listener request on air and introduce the requested song.",
+  "hand-off": "Take over the station as the late-night show begins after the evening host leaves.",
+  "station-ident": "Say the station name and remind the listener where they are on the dial.",
+};
+
+export function buildCopyPrompt(item: SegmentPlanItem, persona: Persona, rules: ContentRules, maxWords: number): CopyPrompt {
+  const selected = item.styleRuleIndexes.map((i) => persona.styleRules[i]).filter((r): r is string => typeof r === "string");
+  return {
+    persona: {
+      personaId: persona.personaId,
+      displayName: persona.displayName,
+      tone: persona.tone,
+      styleRules: selected.length ? selected : [...persona.styleRules],
+    },
+    kind: item.kind,
+    allowedMentions: [...item.allowedMentions],
+    maxWords,
+    contentRules: `${rules.voiceRules}\n\n${bannedSummary(rules)}`,
+  };
+}
+
+export function renderPrompt(prompt: CopyPrompt): { system: string; user: string } {
+  const p = prompt.persona;
+  const system = [
+    `You are ${p.displayName}, a fictional radio host on ${STATION_NAME}.`,
+    `Tone: ${p.tone}`,
+    "Style rules:",
+    ...p.styleRules.map((r) => `- ${r}`),
+    "",
+    "Content rules:",
+    prompt.contentRules,
+  ].join("\n");
+  const mentions = prompt.allowedMentions.length
+    ? `You may mention only these exact song titles and artists: ${JSON.stringify(prompt.allowedMentions)}.`
+    : "Mention no song titles or artists.";
+  const user = [
+    `Segment kind: ${prompt.kind}. ${KIND_PURPOSE[prompt.kind]}`,
+    mentions,
+    `Write at most ${prompt.maxWords} words of spoken copy as plain text.`,
+    "Put any song title in double quotes. Use no other double quotes.",
+    "No links, email addresses, markup, lists or stage directions. Reply with the spoken words only.",
+  ].join("\n");
+  return { system, user };
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEAD_AIR_BOUND_MS } from "./constants";
 import { resolvePlayback } from "./resolve-playback";
 import type { Schedule, ScheduleItem } from "./types";
-import { markUnavailable } from "./unavailable";
+import { markUnavailable, speechUnavailableKey } from "./unavailable";
 
 const T0 = Date.UTC(2026, 10, 26, 20, 0, 0);
 
@@ -43,6 +43,16 @@ describe("resolvePlayback examples", () => {
   it("reads the stored text when DJ audio is unavailable (Req 6.7)", () => {
     const r = resolvePlayback(schedule, dj.startMs + 1_000, new Set([dj.assetFile!]));
     expect(r).toMatchObject({ item: dj, status: "speech-fallback", speechText: "Still with you on Godwoken Air.", offsetMs: 1_000 });
+  });
+
+  it("falls through to a legal fallback once speech:<id> is unavailable (ai-dj-tts Req 10.3)", () => {
+    const unavailable = new Set([dj.assetFile!, speechUnavailableKey(dj.id)]);
+    expect(speechUnavailableKey("dj")).toBe("speech:dj");
+    const r = resolvePlayback(schedule, dj.startMs + 1_000, unavailable);
+    expect(r.status).toBe("fallback");
+    expect(r.item.type).toBe("music");
+    expect(r.item.startMs).toBeGreaterThanOrEqual(dj.startMs);
+    expect(r.item.endMs).toBeLessThanOrEqual(dj.endMs);
   });
 
   it("keeps a path unavailable on later resolves once marked (Req 6.1)", () => {

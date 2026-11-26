@@ -9,5 +9,6 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "app/**/*.test.ts"],
     watch: false,
+    setupFiles: ["src/test/no-network.setup.ts"],
   },
 });

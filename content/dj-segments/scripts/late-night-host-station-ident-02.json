@@ -1,0 +1,9 @@
+{
+  "segmentId": "late-night-host-station-ident-02",
+  "personaId": "late-night-host",
+  "blockId": "late-night",
+  "kind": "station-ident",
+  "text": "This is Godwoken Air. The signal is warm and steady. You found the station that talks back. Stay close to the dial. Thank you for tuning in. Right here with you. More music soon. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

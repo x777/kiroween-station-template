@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "guards": "node scripts/hooks/run-guards.mjs all",
-    "check": "npm run typecheck && npm run lint && npm run guards && npm test"
+    "check": "npm run typecheck && npm run lint && npm run guards && npm test",
+    "dj:generate": "tsx scripts/dj-generate.ts"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -30,6 +31,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "fast-check": "^4.11.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

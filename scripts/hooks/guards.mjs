@@ -161,3 +161,118 @@ export function checkGitignoreKeepsKiro(gitignore) {
     (p) => `.gitignore ignores "${p}". The .kiro folder must be committed (Kiroween submission rule).`,
   );
 }
+
+// ---------------------------------------------------------------------------
+// ai-dj-tts guards (Req 2.4, 6.3, 10.6, 11.8, 12.1, 12.2, 12.4, 12.5).
+// Each takes `{ path, text }[]` (repo-relative posix paths) and returns problems.
+
+/** @typedef {{ path: string, text: string }} SourceFile */
+
+const IMPORT_RE = /(?:import|export)\s[^'"`;]*?from\s*["']([^"']+)["']|import\s*\(\s*["']([^"']+)["']\s*\)|require\(\s*["']([^"']+)["']\s*\)|^\s*import\s*["']([^"']+)["']/gm;
+
+/** @param {string} text */
+export function importsOf(text) {
+  /** @type {string[]} */
+  const out = [];
+  for (const m of text.matchAll(IMPORT_RE)) out.push(m[1] ?? m[2] ?? m[3] ?? m[4] ?? "");
+  return out.filter(Boolean);
+}
+
+/** Drop line and block comments so prose in comments does not trip the scans. */
+/** @param {string} text */
+export function stripComments(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+}
+
+const PURE_FORBIDDEN = [/^react(\/|$)/, /^react-dom(\/|$)/, /^next(\/|$)/, /^(node:)?fs(\/|$)/, /^(node:)?child_process$/];
+const BROWSER_GLOBALS = /\b(window|document|navigator|localStorage|sessionStorage|speechSynthesis)\s*\./;
+
+/** @param {string} p */
+const isPureDjFile = (p) => (p.startsWith("src/lib/dj/") || /^src\/lib\/providers\/(llm|tts)\/types\.ts$/.test(p)) && /\.(ts|tsx|mts|js|mjs)$/.test(p);
+
+/** src/lib/dj and provider interface files import no React, Next.js, fs or child_process and use no browser globals. */
+/** @param {SourceFile[]} files */
+export function checkDjPurity(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    if (!isPureDjFile(f.path)) continue;
+    for (const spec of importsOf(f.text)) {
+      if (PURE_FORBIDDEN.some((re) => re.test(spec))) problems.push(`${f.path}: imports "${spec}" (src/lib/dj and provider interfaces must stay pure)`);
+    }
+    const m = BROWSER_GLOBALS.exec(stripComments(f.text));
+    if (m) problems.push(`${f.path}: uses browser global "${m[1]}"`);
+  }
+  return problems;
+}
+
+/** app/ and src/components/ never import LLM or TTS providers. */
+/** @param {SourceFile[]} files */
+export function checkUiProviderImports(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    if (!(f.path.startsWith("app/") || f.path.startsWith("src/components/"))) continue;
+    for (const spec of importsOf(f.text)) {
+      if (/(^@\/lib\/providers)|(\/lib\/providers(\/|$))/.test(spec)) problems.push(`${f.path}: imports "${spec}" (no LLM/TTS provider while serving listeners)`);
+    }
+  }
+  return problems;
+}
+
+export const PROVIDER_FACTORY_FILES = ["src/lib/providers/llm/factory.ts", "src/lib/providers/tts/factory.ts"];
+const CONSTRUCT_RE = /\bnew\s+(Mock|Cloudflare|Groq|Gemini|Piper)(Llm|Tts)Provider\s*\(/;
+
+/** @param {string} p */
+const isTestPath = (p) => /\.test\.(ts|tsx|mts|js|mjs)$/.test(p) || /\/testing\//.test(p) || p.startsWith("src/test/");
+
+/** Concrete providers are constructed only in the two factory files (tests excepted). */
+/** @param {SourceFile[]} files */
+export function checkProviderConstruction(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    if (PROVIDER_FACTORY_FILES.includes(f.path) || isTestPath(f.path)) continue;
+    const m = CONSTRUCT_RE.exec(stripComments(f.text));
+    if (m) problems.push(`${f.path}: constructs ${m[1]}${m[2]}Provider; use createLlmProvider / createTtsProvider`);
+  }
+  return problems;
+}
+
+/** @param {string} envExample */
+export function envExampleNames(envExample) {
+  return new Set(
+    envExample
+      .split(/\r?\n/)
+      .map((l) => /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(l)?.[1])
+      .filter(Boolean),
+  );
+}
+
+const ENV_READ_RE = /\benv\s*(?:\.\s*([A-Z][A-Z0-9_]*)|\[\s*["']([A-Z][A-Z0-9_]*)["']\s*\])/g;
+const ENV_NAME_LITERAL_RE = /["']((?:CLOUDFLARE|GROQ|GEMINI|PIPER|LLM|TTS)_[A-Z0-9_]+)["']/g;
+
+/**
+ * Every env variable read in src/lib/providers and scripts is listed in .env.example, and no
+ * NEXT_PUBLIC_ name appears in provider code.
+ * @param {SourceFile[]} files
+ * @param {string} envExample
+ */
+export function checkEnvVars(files, envExample) {
+  const listed = envExampleNames(envExample);
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    const inProviders = f.path.startsWith("src/lib/providers/");
+    if (!(inProviders || f.path.startsWith("scripts/")) || isTestPath(f.path)) continue;
+    const code = stripComments(f.text);
+    const names = new Set();
+    for (const m of code.matchAll(ENV_READ_RE)) names.add(m[1] ?? m[2]);
+    if (inProviders) for (const m of code.matchAll(ENV_NAME_LITERAL_RE)) names.add(m[1]);
+    for (const name of names) {
+      if (!listed.has(/** @type {string} */ (name))) problems.push(`${f.path}: reads ${name}, which is not listed in .env.example`);
+    }
+    if (inProviders && /NEXT_PUBLIC_/.test(code)) problems.push(`${f.path}: provider code must not use NEXT_PUBLIC_ variables`);
+  }
+  return problems;
+}

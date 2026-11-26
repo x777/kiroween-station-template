@@ -899,3 +899,17 @@ Generator notes:
 - Real network providers and the real Piper binary: external services and processes. They get 1 to 3 fake-`fetch` or fake-process unit tests, and a manual run of `npm run dj:generate` with real keys before the demo. Tests never need a key.
 - The now-playing text display (Req 10.5): UI rendering belongs to the retro-UI spec and gets example tests there.
 - Persona tone and "kindness": human review of the Generation_Report and scripts, guided by `.kiro/steering/dj-voice.md` and the `dj-duration-check` hook.
+
+## Implementation notes (2026-11-26)
+
+Where the code differs from or adds to the text above:
+
+- `PersonaErrorCode` also has `invalid-template` (a request-read template lacks its placeholders) and `request-read-too-short` (template words without placeholders plus the closing line stay under `MIN_WORDS_FOR_SEGMENT`).
+- `GenerationInput` carries the `seed` for the report. `report.counts.failures` counts segments that ended on a Fallback_Line or whose last TTS attempt failed.
+- `runGeneration` maps a provider result failure or a rejected promise to `llm-*` / `tts-*` codes. A provider that throws synchronously aborts the run; the script then writes nothing (covered by `scripts/dj-generate.test.ts`).
+- The voice check runs only for non-mock TTS providers; the mock never synthesizes audio. Only files under `public/audio/dj/` are ever put in `filesToDelete`.
+- The Mock_LlmProvider seeds from the whole rendered prompt (system and user), so plan items with different style rules get different copy, and aims for 20 to 36 words ("say less").
+- The factories log exactly one line whenever they return the mock, including for an explicit `mock` value; a received value equal to a secret in the env is printed as `<redacted>`.
+- The `disallowed-format` check is deliberately strict: besides URLs, `www.`, `name.tld` and emails it rejects any `<`, `>`, `*`, `_`, `#`, `[`, `]`, `|`, backtick or `~~`.
+- Piper runs with `--output_raw`; the provider wraps the 16-bit mono PCM in a WAV header using the sample rate from `<model>.json`.
+- Voice_Registry: both entries (`piper:en_US-ljspeech-high`, `cloudflare:en` for `@cf/myshell-ai/melotts`) are committed with `publicUseAllowed: false`. Neither model card says the voice is not a likeness of a real speaker, and the Workers AI page marks MeloTTS as deprecated on 2026-11-20. With those flags, real TTS runs produce text-only rows with `voice-not-allowed`.

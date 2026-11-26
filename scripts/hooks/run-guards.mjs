@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: node scripts/hooks/run-guards.mjs [license|gitignore|all]
+// Usage: node scripts/hooks/run-guards.mjs [license|gitignore|dj|all]
 // Exit code 0 = OK, 1 = problems found (printed to stderr).
 // Used by Kiro hooks in .kiro/hooks/ and by `npm run guards`.
 import { execFileSync } from "node:child_process";
@@ -8,8 +8,12 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   KIRO_PROBE_PATHS,
+  checkDjPurity,
+  checkEnvVars,
   checkGitignoreKeepsKiro,
   checkLicenses,
+  checkProviderConstruction,
+  checkUiProviderImports,
   isMediaFile,
   toPosix,
 } from "./guards.mjs";
@@ -63,16 +67,33 @@ function gitignoreGuard() {
   return problems;
 }
 
+/** Source files under the given top-level folders, as { path, text }. */
+function sources(...dirs) {
+  return dirs
+    .flatMap((d) => walk(join(root, d)))
+    .map((f) => toPosix(relative(root, f)))
+    .filter((p) => /\.(ts|tsx|mts|js|mjs)$/.test(p) && !p.includes("node_modules/"))
+    .map((p) => ({ path: p, text: readFileSync(join(root, p), "utf8") }));
+}
+
+function djGuard() {
+  const files = sources("src", "app", "scripts");
+  const envPath = join(root, ".env.example");
+  const envExample = existsSync(envPath) ? readFileSync(envPath, "utf8") : "";
+  return [...checkDjPurity(files), ...checkUiProviderImports(files), ...checkProviderConstruction(files), ...checkEnvVars(files, envExample)];
+}
+
 const mode = process.argv[2] ?? "all";
 const guards = {
   license: ["License guard", licenseGuard],
   gitignore: [".kiro gitignore guard", gitignoreGuard],
+  dj: ["DJ/provider purity, env and import guard", djGuard],
 };
 const selected =
   mode === "all" ? Object.values(guards) : guards[/** @type {keyof typeof guards} */ (mode)] ? [guards[/** @type {keyof typeof guards} */ (mode)]] : null;
 
 if (!selected) {
-  console.error(`Unknown guard "${mode}". Use license | gitignore | all.`);
+  console.error(`Unknown guard "${mode}". Use license | gitignore | dj | all.`);
   process.exit(1);
 }
 

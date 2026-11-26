@@ -29,7 +29,8 @@ describe("station content", () => {
     expect(result.excluded).toEqual([]);
     const items = result.schedule.items;
     expect(items.some((it) => it.blockId === "late-night" && it.type === "music")).toBe(true);
-    expect(items.some((it) => it.type === "dj" && it.segmentId === "placeholder-late-night-hand-off-01")).toBe(true);
+    // The first hand-off in the manifest opens the late-night block (generated rows sort first).
+    expect(items.some((it) => it.type === "dj" && it.personaId === "late-night-host" && /hand-off/.test(it.segmentId ?? ""))).toBe(true);
     for (const file of new Set(items.flatMap((it) => (it.assetFile ? [it.assetFile] : [])))) {
       expect(existsSync(join(root, file)), file).toBe(true);
     }
