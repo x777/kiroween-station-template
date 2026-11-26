@@ -326,6 +326,35 @@ export function checkRequestApiImports(files) {
   return problems;
 }
 
+// ---------------------------------------------------------------------------
+// retro-radio-ui guards (Req 12.5, 15.3, 15.4).
+
+const RADIO_FORBIDDEN = [...PURE_FORBIDDEN, PROVIDER_IMPORT];
+const RADIO_GLOBALS =
+  /\b(window|document|navigator|localStorage|sessionStorage|speechSynthesis|crypto)\s*\.|\bfetch\s*\(|\bnew\s+(Audio|AudioContext|SpeechSynthesisUtterance)\s*\(/;
+
+/** @param {string} p */
+const isRadioModel = (p) => p.startsWith("src/lib/radio/") && /\.(ts|tsx|mts|js|mjs)$/.test(p);
+
+/**
+ * The Radio_Model (src/lib/radio) imports no React, Next.js, fs, child_process or provider module and
+ * uses no browser globals (window, document, localStorage, fetch, crypto, Audio, ...). Tests run in Node and are skipped.
+ * @param {SourceFile[]} files
+ */
+export function checkRadioPurity(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    if (!isRadioModel(f.path) || isTestPath(f.path)) continue;
+    for (const spec of importsOf(f.text)) {
+      if (RADIO_FORBIDDEN.some((re) => re.test(spec))) problems.push(`${f.path}: imports "${spec}" (src/lib/radio must stay pure; inject ports instead)`);
+    }
+    const m = RADIO_GLOBALS.exec(stripComments(f.text));
+    if (m) problems.push(`${f.path}: uses browser global "${(m[1] ?? m[2] ?? m[0]).trim()}"`);
+  }
+  return problems;
+}
+
 export const REQUEST_ENV_VARS = ["REQUESTS_HASH_SALT", "REQUEST_STORE"];
 
 /**

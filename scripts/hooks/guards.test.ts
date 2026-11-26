@@ -6,6 +6,7 @@ import {
   checkGitignoreKeepsKiro,
   checkLicenses,
   checkProviderConstruction,
+  checkRadioPurity,
   checkRequestApiImports,
   checkRequestEnv,
   checkRequestPurity,
@@ -130,5 +131,28 @@ describe("listener-requests guards", () => {
     expect(checkRequestEnv([f("app/api/requests/_lib/context.ts", "env.REQUESTS_HASH_SALT")], example)).toEqual([]);
     expect(checkRequestEnv([], "REQUEST_STORE=memory\n").join()).toContain("REQUESTS_HASH_SALT");
     expect(checkRequestEnv([f("src/lib/requests/x.ts", "process.env.NEXT_PUBLIC_REQUESTS_HASH_SALT")], example).join()).toContain("NEXT_PUBLIC_");
+  });
+});
+describe("retro-radio-ui guards", () => {
+  const f = (path: string, text: string) => ({ path, text });
+
+  it("checkRadioPurity: passes a clean Radio_Model file", () => {
+    expect(checkRadioPurity([f("src/lib/radio/dial.ts", 'import { DEAD_AIR_BOUND_MS } from "@/lib/scheduler/constants";\n// window.alert in a comment is fine\nexport const x = 1;')])).toEqual([]);
+  });
+
+  it("checkRadioPurity: flags React, Next.js, fs, providers and browser globals", () => {
+    for (const spec of ["react", "next/navigation", "node:fs", "@/lib/providers/llm/factory"]) {
+      expect(checkRadioPurity([f("src/lib/radio/a.ts", `import x from "${spec}";`)]).join()).toContain(spec);
+    }
+    for (const code of ["const w = window.innerWidth;", "localStorage.getItem('k');", "fetch('/api/time');", "crypto.getRandomValues(b);", "new Audio('x');"]) {
+      expect(checkRadioPurity([f("src/lib/radio/b.ts", code)]).length).toBe(1);
+    }
+    // The session layer in src/components/radio may use browser APIs.
+    expect(checkRadioPurity([f("src/components/radio/browser-ports.ts", "window.localStorage.getItem('k');")])).toEqual([]);
+  });
+
+  it("checkUiProviderImports covers src/components/radio and app/page.tsx", () => {
+    expect(checkUiProviderImports([f("src/components/radio/station-session.ts", 'import { createTtsProvider } from "@/lib/providers/tts/factory";')]).length).toBe(1);
+    expect(checkUiProviderImports([f("app/page.tsx", 'import { programAt } from "@/lib/radio/program";')])).toEqual([]);
   });
 });

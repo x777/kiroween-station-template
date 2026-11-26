@@ -13,6 +13,7 @@ import {
   checkGitignoreKeepsKiro,
   checkLicenses,
   checkProviderConstruction,
+  checkRadioPurity,
   checkRequestApiImports,
   checkRequestEnv,
   checkRequestPurity,
@@ -93,18 +94,24 @@ function requestsGuard() {
   return [...checkRequestPurity(files), ...checkRequestApiImports(files), ...checkRequestEnv(files, envExample)];
 }
 
+/** Radio_Model purity; UI provider imports (src/components/radio, app/page.tsx) are covered by djGuard. */
+function radioGuard() {
+  return checkRadioPurity(sources("src"));
+}
+
 const mode = process.argv[2] ?? "all";
 const guards = {
   license: ["License guard", licenseGuard],
   gitignore: [".kiro gitignore guard", gitignoreGuard],
   dj: ["DJ/provider purity, env and import guard", djGuard],
   requests: ["Request-line purity, provider and env guard", requestsGuard],
+  radio: ["Radio_Model purity guard", radioGuard],
 };
 const selected =
   mode === "all" ? Object.values(guards) : guards[/** @type {keyof typeof guards} */ (mode)] ? [guards[/** @type {keyof typeof guards} */ (mode)]] : null;
 
 if (!selected) {
-  console.error(`Unknown guard "${mode}". Use license | gitignore | dj | requests | all.`);
+  console.error(`Unknown guard "${mode}". Use license | gitignore | dj | requests | radio | all.`);
   process.exit(1);
 }
 

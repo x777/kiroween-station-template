@@ -96,6 +96,20 @@ The request line runs on the server with no paid service, no LLM and no TTS call
 | `REQUESTS_HASH_SALT` | unset | Salt for the keyed hashes of listener tokens and network addresses. Unset: a random salt per process with a warning, so rate limits reset on restart. Set a long random value in production. |
 | `REQUEST_STORE` | `memory` | Request storage. Only the in-memory store exists until the host is chosen; any other value falls back to it with a warning. |
 
+## The radio (`/`)
+
+The page is a haunted valve radio. Press **Tune in** and the station plays from the shared clock, already in progress. Turn the dial (drag, or arrow keys / Page Up / Page Down / Home / End) and you get generated static off 96.6 MHz. The lamp lights only while station audio is really audible. During the late-night block the cabinet turns cold and shows the late-night show label. Wisp, a small ghost, walks first-time listeners through Tune in, the dial and the request slip, and failures show short spooky messages that still say what happened.
+
+- UI decisions (dial, lamp, now-playing text, theme, guide, messages, request slip) are pure TypeScript in `src/lib/radio`, with fast-check properties next to each module.
+- `src/components/radio/station-session.ts` drives audio through injected ports, so it is tested in Node. Only `browser-ports.ts` touches `<audio>`, Web Audio, `speechSynthesis`, `localStorage` and `crypto`.
+- No media file is added: static and the 100 ms priming blip are generated in the browser.
+
+**No key is needed.** The radio uses one existing, non-secret flag:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_DEBUG_CLOCK` | `false` | `true` only in preview builds: shows a "Preview clock" control that jumps to 30 s before the late-night show, for the demo. |
+
 ## License
 
 Recommended: **MIT**. Add a `LICENSE` file with GitHub’s “Add a license” / About-section flow so the open-source license is detectable and visible at the top of the repository page. Kiroween requires a public GitHub repo with an open-source license visible in About, and a `/.kiro` directory at the repo root that is **not** gitignored.
