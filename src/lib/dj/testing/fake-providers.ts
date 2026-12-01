@@ -109,7 +109,7 @@ export const arbGenCase: fc.Arbitrary<GenCase> = fc
     blockConfig: arbBlockConfig,
     seed: fc.string({ maxLength: 8 }),
     ttsName: fc.constantFrom<TtsProviderName>("mock", "piper", "cloudflare"),
-    llmName: fc.constantFrom<LlmProviderName>("mock", "groq", "gemini", "cloudflare"),
+    llmName: fc.constantFrom<LlmProviderName>("mock", "groq", "gemini", "cloudflare", "ollama"),
     llmOutcomes: fc.array(arbLlmOutcome, { minLength: 1, maxLength: 12 }),
     ttsOutcomes: fc.array(arbTtsOutcome, { minLength: 1, maxLength: 12 }),
     latencies: fc.array(fc.integer({ min: 0, max: 3_000 }), { minLength: 1, maxLength: 5 }),

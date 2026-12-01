@@ -17,10 +17,12 @@ import type { Persona } from "@/lib/dj/types";
 import { parseVoiceRegistry } from "@/lib/dj/voices";
 import { indexManifest } from "@/lib/licenses/index-manifest";
 import { createLlmProvider } from "@/lib/providers/llm/factory";
+import { resolveOllamaEnv, type OllamaPorts } from "@/lib/providers/llm/ollama-select";
 import type { LlmProvider } from "@/lib/providers/llm/types";
 import { createTtsProvider } from "@/lib/providers/tts/factory";
 import type { TtsProvider } from "@/lib/providers/tts/types";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist } from "@/lib/scheduler/load-inputs";
+import { nodeOllamaPorts } from "./ollama-probe";
 
 const PERSONA_DIR = "content/personas";
 const NON_PERSONA_FILES = new Set(["banned-terms.json", "voices.json"]);
@@ -37,6 +39,8 @@ export interface MainOptions {
   /** Test seams. A provider that throws synchronously aborts the run before anything is written. */
   llm?: LlmProvider;
   tts?: TtsProvider;
+  /** Hardware and local Ollama probes for LLM_PROVIDER=ollama (local-ollama Req 2.1). */
+  ollamaPorts?: OllamaPorts;
   today?: string;
 }
 
@@ -70,7 +74,7 @@ export async function main(options: MainOptions = {}): Promise<number> {
   const { seed } = parseArgs(options.argv ?? process.argv.slice(2));
   const errors: string[] = [];
 
-  const llm = options.llm ?? createLlmProvider(env, log);
+  const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
   const tts = options.tts ?? createTtsProvider(env, log, { fileExists: (p) => existsSync(p) });
 
   // Inputs.

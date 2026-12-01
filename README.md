@@ -69,12 +69,17 @@ It reads `content/personas/*.json` (hosts, fallback lines, request-read template
 
 | Purpose | Variables |
 | --- | --- |
-| Choose the LLM | `LLM_PROVIDER` = `mock` \| `cloudflare` \| `groq` \| `gemini` |
+| Choose the LLM | `LLM_PROVIDER` = `mock` \| `cloudflare` \| `groq` \| `gemini` \| `ollama` |
 | Cloudflare Workers AI (LLM and TTS) | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_LLM_MODEL`, `CLOUDFLARE_TTS_MODEL` |
 | Groq | `GROQ_API_KEY`, `GROQ_MODEL` |
 | Gemini | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| Local Ollama (no key) | `OLLAMA_HOST` (empty = `http://127.0.0.1:11434`, loopback only), `OLLAMA_MODEL` (`auto` or a model name) |
 | Choose the TTS | `TTS_PROVIDER` = `mock` \| `cloudflare` \| `piper` |
 | Local Piper | `PIPER_BIN`, `PIPER_VOICE_MODEL` (paths to the binary and the `.onnx` voice) |
+
+### Local models with Ollama
+
+With `LLM_PROVIDER=ollama` the DJ copy is written by a model on your own machine and no text leaves it. Run `npm run ollama:setup` once: it reads total RAM, the GPU's VRAM (`nvidia-smi`) or Apple unified memory, lists the models installed in Ollama, and picks the largest text model that fits (85% of VRAM minus 512 MiB on a GPU, at most 6 GiB on CPU only). Cloud, embedding and abliterated/uncensored models are skipped. If nothing installed fits it recommends a Qwen3 size (Apache-2.0); `npm run ollama:setup -- --pull` downloads it. `npm run dj:generate` makes the same choice at start when `OLLAMA_MODEL` is `auto`. If Ollama is not running or the model is missing, generation continues on the mock with one warning. Speech still comes from Piper or the mock; Ollama does not do TTS.
 
 A missing key or binary falls back to the mock with a warning. Speech is only synthesized with voices that have `publicUseAllowed: true` in `content/personas/voices.json`; both listed voices are `false` until their model cards are reviewed, so real TTS output stays text-only until then.
 

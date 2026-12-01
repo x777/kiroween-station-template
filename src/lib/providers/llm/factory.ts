@@ -2,6 +2,8 @@
 import type { FetchLike } from "../http";
 import { MockLlmProvider } from "./mock";
 import { CloudflareLlmProvider, GeminiLlmProvider, GroqLlmProvider } from "./network";
+import { OllamaLlmProvider } from "./ollama";
+import { isAutoModel, parseOllamaHost } from "./ollama-select";
 import type { LlmProvider } from "./types";
 
 export type Env = Readonly<Record<string, string | undefined>>;
@@ -29,11 +31,25 @@ export function createLlmProvider(env: Env, log: (msg: string) => void, deps: { 
     log("LLM: using the deterministic mock (LLM_PROVIDER=mock).");
     return new MockLlmProvider();
   }
+  if (name === "ollama") {
+    const host = parseOllamaHost(env.OLLAMA_HOST);
+    if (!host.ok) {
+      log(`Warning: LLM_PROVIDER=ollama: ${host.reason}; using the mock LLM.`);
+      return new MockLlmProvider();
+    }
+    if (isAutoModel(env.OLLAMA_MODEL)) {
+      log("Warning: LLM_PROVIDER=ollama needs OLLAMA_MODEL, which is not set or not resolved (auto-selection runs in npm run dj:generate); using the mock LLM.");
+      return new MockLlmProvider();
+    }
+    const model = env.OLLAMA_MODEL!.trim();
+    log(`LLM: using ollama (${safeValue(model, env)} at ${host.url}).`);
+    return new OllamaLlmProvider({ host: host.url, model }, deps.fetch ? { fetch: deps.fetch } : {});
+  }
   if (name !== "cloudflare" && name !== "groq" && name !== "gemini") {
     log(
       raw === undefined || raw.trim() === ""
         ? "Warning: LLM_PROVIDER is unset; using the mock LLM."
-        : `Warning: LLM_PROVIDER=${safeValue(raw, env)} is not one of cloudflare, groq, gemini, mock; using the mock LLM.`,
+        : `Warning: LLM_PROVIDER=${safeValue(raw, env)} is not one of cloudflare, groq, gemini, ollama, mock; using the mock LLM.`,
     );
     return new MockLlmProvider();
   }

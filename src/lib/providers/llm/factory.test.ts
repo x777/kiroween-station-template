@@ -53,4 +53,22 @@ describe("createLlmProvider (Req 2.1 to 2.3)", () => {
   it("accepts the value case-insensitively", () => {
     expect(run({ ...full, LLM_PROVIDER: " Groq " }).p.name).toBe("groq");
   });
+
+  it("returns ollama for a resolved model on a loopback host (local-ollama Req 1.1)", () => {
+    const { p, logs } = run({ LLM_PROVIDER: "Ollama", OLLAMA_MODEL: "qwen3:8b", OLLAMA_HOST: "localhost" });
+    expect(p.name).toBe("ollama");
+    expect(p.network).toBe(false);
+    expect(logs).toEqual(['LLM: using ollama ("qwen3:8b" at http://localhost:11434).']);
+  });
+
+  it.each([
+    [{ OLLAMA_MODEL: "qwen3:8b", OLLAMA_HOST: "203.0.113.7" }, "this machine"],
+    [{ OLLAMA_MODEL: "auto" }, "OLLAMA_MODEL"],
+    [{ OLLAMA_MODEL: "" }, "OLLAMA_MODEL"],
+  ])("falls back to the mock for ollama with %o (local-ollama Req 1.2, 1.3)", (vars, needle) => {
+    const { p, logs } = run({ LLM_PROVIDER: "ollama", ...vars });
+    expect(p.name).toBe("mock");
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toContain(needle);
+  });
 });

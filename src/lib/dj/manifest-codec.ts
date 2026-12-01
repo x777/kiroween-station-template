@@ -14,7 +14,7 @@ export class SegmentManifestParseError extends Error {
 }
 
 const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
-const LLM_NAMES = ["cloudflare", "groq", "gemini", "mock", "fallback"];
+const LLM_NAMES = ["cloudflare", "groq", "gemini", "ollama", "mock", "fallback"];
 const TTS_NAMES = ["cloudflare", "piper", "mock", "none"];
 const STRING_FIELDS = ["segmentId", "personaId", "kind", "assetFile", "text"] as const;
 

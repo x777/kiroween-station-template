@@ -13,7 +13,7 @@ export const arbDjRow: fc.Arbitrary<DjSegmentRow> = fc
       blockId: fc.constantFrom("evening" as const, "late-night" as const),
       mentions: fc.array(fc.string({ maxLength: 10 }), { maxLength: 3 }),
       generator: fc.record({
-        llm: fc.constantFrom("cloudflare" as const, "groq" as const, "gemini" as const, "mock" as const, "fallback" as const),
+        llm: fc.constantFrom("cloudflare" as const, "groq" as const, "gemini" as const, "ollama" as const, "mock" as const, "fallback" as const),
         tts: fc.constantFrom("cloudflare" as const, "piper" as const, "mock" as const, "none" as const),
       }),
     },

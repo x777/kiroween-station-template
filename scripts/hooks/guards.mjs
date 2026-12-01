@@ -221,7 +221,7 @@ export function checkUiProviderImports(files) {
 }
 
 export const PROVIDER_FACTORY_FILES = ["src/lib/providers/llm/factory.ts", "src/lib/providers/tts/factory.ts"];
-const CONSTRUCT_RE = /\bnew\s+(Mock|Cloudflare|Groq|Gemini|Piper)(Llm|Tts)Provider\s*\(/;
+const CONSTRUCT_RE = /\bnew\s+(Mock|Cloudflare|Groq|Gemini|Ollama|Piper)(Llm|Tts)Provider\s*\(/;
 
 /** @param {string} p */
 const isTestPath = (p) => /\.test\.(ts|tsx|mts|js|mjs)$/.test(p) || /\/testing\//.test(p) || p.startsWith("src/test/");
@@ -250,7 +250,7 @@ export function envExampleNames(envExample) {
 }
 
 const ENV_READ_RE = /\benv\s*(?:\.\s*([A-Z][A-Z0-9_]*)|\[\s*["']([A-Z][A-Z0-9_]*)["']\s*\])/g;
-const ENV_NAME_LITERAL_RE = /["']((?:CLOUDFLARE|GROQ|GEMINI|PIPER|LLM|TTS)_[A-Z0-9_]+)["']/g;
+const ENV_NAME_LITERAL_RE = /["']((?:CLOUDFLARE|GROQ|GEMINI|OLLAMA|PIPER|LLM|TTS)_[A-Z0-9_]+)["']/g;
 
 /**
  * Every env variable read in src/lib/providers and scripts is listed in .env.example, and no

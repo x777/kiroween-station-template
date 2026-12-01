@@ -1,0 +1,22 @@
+# Implementation Plan: Local Ollama DJ copy
+
+- [x] 1. Provider name and codec
+  - Add `ollama` to `LlmProviderName`, the manifest codec's `LLM_NAMES` and the test arbitraries
+  - _Requirements: 1.8_
+- [x] 2. Pure selection module `src/lib/providers/llm/ollama-select.ts`
+  - [x] 2.1 `parseOllamaHost`, `memoryBudget`, `eligibility`, `selectOllamaModel`, `OLLAMA_CATALOG`
+    - _Requirements: 1.1, 1.2, 2.2 to 2.7_
+  - [x] 2.2 `resolveOllamaEnv` with injected ports
+    - _Requirements: 2.1, 2.8 to 2.10_
+  - [x] 2.3 Example tests and Properties 1 to 5
+- [x] 3. `OllamaLlmProvider` in `src/lib/providers/llm/ollama.ts` with `stripThinking`, plus example tests with a fake fetch
+  - _Requirements: 1.4 to 1.7_
+- [x] 4. Factory branch for `ollama` and factory tests; extend the provider-construction and env-name guards
+  - _Requirements: 1.1 to 1.3, 4.3, 4.4_
+- [x] 5. `scripts/ollama-probe.ts` (hardware, tags, parsers) with parser tests; `scripts/ollama-setup.ts` and `npm run ollama:setup`
+  - _Requirements: 3.1 to 3.3, 4.2_
+- [x] 6. Call `resolveOllamaEnv` in `scripts/dj-generate.ts` before the factory
+  - _Requirements: 2.1_
+- [x] 7. `.env.example`, README, usage log row
+  - _Requirements: 4.3_
+- [x] 8. Checkpoint: `npm run check` and `npm run build`; one real local run against the installed Ollama

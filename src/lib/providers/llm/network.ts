@@ -12,7 +12,7 @@ export interface NetworkLlmOptions {
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object";
 /** Generous token budget: about 1.5 tokens per word plus headroom. */
-const maxTokens = (prompt: CopyPrompt) => Math.ceil(prompt.maxWords * 2) + 32;
+export const maxTokens = (prompt: CopyPrompt) => Math.ceil(prompt.maxWords * 2) + 32;
 
 function toResult(out: HttpOutcome<string>): LlmResult {
   if (out.ok) return { ok: true, text: out.value };
