@@ -20,8 +20,12 @@ inclusion: always
 ## Text generation (DJ copy)
 
 - LLM access goes through a **provider interface** (`LlmProvider`), never a direct SDK call from feature code.
-- Implementations: Cloudflare Workers AI, Groq, Gemini (all free tier), plus a **deterministic mock**.
-- Provider selected by `LLM_PROVIDER` env var. If the selected provider's key is missing, fall back to the mock and log a warning. The app and tests must never require a real key.
+- Implementations: Cloudflare Workers AI, Groq, Gemini (all free tier), local **Ollama** (no key, no account), plus a **deterministic mock**.
+- Provider selected by `LLM_PROVIDER` env var (`mock` | `cloudflare` | `groq` | `gemini` | `ollama`). If the selected provider's key is missing, fall back to the mock and log a warning. The app and tests must never require a real key.
+- **Ollama** (spec `.kiro/specs/local-ollama/`): DJ text never leaves this machine.
+  - `OLLAMA_HOST` must be loopback (`localhost`, `127.x.x.x`, `::1`; empty = `http://127.0.0.1:11434`). Any other host falls back to the mock.
+  - `OLLAMA_MODEL=auto`: `npm run dj:generate` picks the largest installed text model that fits this PC's RAM and GPU memory; `npm run ollama:setup` shows the choice and can pull a model. Cloud, embedding and abliterated or uncensored models are never picked.
+  - Ollama not running, or the model not installed: continue on the mock with one warning. Hardware probing (`nvidia-smi`, `node:os`) stays in `scripts/`; tests never need a running Ollama.
 - LLM calls happen at **build/pre-generation time** (scripts), not per listener request at runtime.
 
 ## Speech (TTS)

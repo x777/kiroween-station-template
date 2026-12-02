@@ -3,7 +3,7 @@
   "personaId": "late-night-host",
   "blockId": "late-night",
   "kind": "back-announce",
-  "text": "This is Godwoken Air. Thank you for staying with me through that one. Another song is already warming up on the dial. Right here with you. More music soon.",
+  "text": "still awake are you there listening softly through the quiet hum. the air feels a little different tonight doesn't it a gentle weight just behind the edges of things. we drift onward now to another quiet shape in the night.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "ollama"
 }

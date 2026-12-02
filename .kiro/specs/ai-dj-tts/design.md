@@ -147,7 +147,11 @@ sequenceDiagram
   end
   alt duration > 45000 and retries < 2
     G->>G: maxWords = floor(maxWords * 0.75); repeat from prompt
-  else duration outside [8000, 45000]
+  end
+  opt duration < 8000 and the copy came from the LlmProvider
+    G->>G: report too-short; text = fallback line; speak it again (Req 7.6)
+  end
+  alt duration outside [8000, 45000]
     G->>G: report out-of-bounds; omit row; drop staged audio
   else in bounds
     G->>G: emit row (+ staged audio + license row)
@@ -325,7 +329,8 @@ Row building per outcome:
 |---|---|---|---|---|
 | audio measured, in bounds | `public/audio/dj/<id>.<ext>` | Measured_Duration | added (Req 9.3) | none, or LLM/validator codes |
 | text-only (mock TTS, voice not allowed, TTS failure), estimate in bounds | `""` | Estimated_Duration | none | `voice-not-allowed` / `tts-*` |
-| out of bounds after retries, or below min | row omitted | n/a | removed if one existed | `out-of-bounds` + duration |
+| LLM copy below min, Fallback_Line in bounds | as for the Fallback_Line's speech | duration of the Fallback_Line | as above | `too-short` + the copy's duration (Req 7.6) |
+| out of bounds after retries and the too-short replacement | row omitted | n/a | removed if one existed | `out-of-bounds` + duration |
 
 ### `src/lib/dj/merge.ts`
 
@@ -616,7 +621,7 @@ export interface SegmentScript {
 export type ReportCode =
   | "llm-timeout" | "llm-rate-limited" | "llm-error" | ViolationCode
   | "voice-not-allowed" | "tts-timeout" | "tts-error" | "tts-unmeasurable"
-  | "length-retry" | "out-of-bounds";
+  | "length-retry" | "too-short" | "out-of-bounds";
 export interface GenerationReport {
   seed: string;
   providers: { llm: LlmProviderName; tts: TtsProviderName };
@@ -690,7 +695,7 @@ Unless stated otherwise, "the generator" means `runGeneration` called with fake 
 
 ### Property 6: Copy prompts carry every required part
 
-*For any* plan item, Persona, Content_Rules and `maxWords`, `renderPrompt(buildCopyPrompt(...))` contains the persona display name, tone and every style rule selected for the item, the Segment_Kind, every Allowed_Mention verbatim, the decimal `maxWords`, and the Content_Rules text.
+*For any* plan item, Persona, Content_Rules and `maxWords`, `renderPrompt(buildCopyPrompt(...))` contains the persona display name, tone and every style rule selected for the item, the Segment_Kind, every Allowed_Mention verbatim, the decimal `maxWords`, the decimal minimum word count `min(MIN_WORDS_FOR_SEGMENT, maxWords)` whenever it is below `maxWords`, and the Content_Rules text.
 
 **Validates: Requirements 3.1**
 
@@ -820,6 +825,12 @@ Unless stated otherwise, "the generator" means `runGeneration` called with fake 
 
 **Validates: Requirements 11.3**
 
+### Property 28: Copy too short for a segment falls back to the persona line
+
+*For any* plan and any fake provider behavior (including valid copy far below `MIN_WORDS_FOR_SEGMENT`), every `too-short` code in the Generation_Report carries a duration below `DJ_SEGMENT_MIN_MS` and its segment ends on a Fallback_Line of its Persona and Segment_Kind with `llm` equal to `"fallback"`; no segment is omitted with an `out-of-bounds` duration below `DJ_SEGMENT_MIN_MS` while its final copy came from the LlmProvider; and with text-only speech, every segment whose accepted LLM copy has an Estimated_Duration below the minimum is written with its Fallback_Line.
+
+**Validates: Requirements 7.4, 7.6**
+
 ## Error Handling
 
 All errors are values in `src/lib/dj`; only the script turns them into exit codes. Nothing in the runtime path throws to the UI.
@@ -834,7 +845,8 @@ All errors are values in `src/lib/dj`; only the script turns them into exit code
 | Voice not in Voice_Registry with public use | generator | Text-only row, `voice-not-allowed` | Browser voice reads the text |
 | TTS timeout (60 s), error, or unmeasurable bytes | TtsProvider, `measureAudioDurationMs` | Bytes discarded (never staged), text-only row with estimate, code recorded | Browser voice reads the text |
 | Duration above max | generator | Up to 2 retries at 75 % word count, then omit | Scheduler picks another valid segment or a bed |
-| Duration below min after all steps | generator | Omit, delete old audio and license row, `out-of-bounds` | Same |
+| LLM copy below min (common with small local models) | generator | Fallback_Line, spoken again; `too-short` + duration (Req 7.6) | Segment uses persona fallback copy |
+| Duration below min after all steps | generator | Omit, delete old audio and license row, `out-of-bounds` | Scheduler picks another valid segment or a bed |
 | Run interrupted before commit | script | Nothing under `public/audio/dj/`, `licenses.json` or `manifest.json` is touched | None |
 | Manifest JSON invalid | `parseDjSegmentManifest` | `SegmentManifestParseError` with row index and field; script exits 1 | None |
 | Request track not in catalog | `composeRequestRead` | `track-not-in-catalog` | Requests feature rejects the request with a visible reason |
@@ -864,7 +876,7 @@ Rule from the product steering: when unsure, the station says less. Every failur
 | 1, 2 | `src/lib/dj/persona.p01-…`, `persona.p02-…` |
 | 3 | `src/lib/providers/factory.p03-fallback.property.test.ts` (covers both factories) |
 | 4 | `src/lib/providers/llm/mock.p04-…` |
-| 5, 11, 13, 14, 15, 17, 18 | `src/lib/dj/generate.pNN-…` |
+| 5, 11, 13, 14, 15, 17, 18, 28 | `src/lib/dj/generate.pNN-…` |
 | 6 | `src/lib/dj/copy-prompt.p06-…` |
 | 7, 12 | `src/lib/dj/segment-plan.p07-…`, `segment-plan.p12-…` (P12 also runs the generator for written rows) |
 | 8, 9, 10 | `src/lib/dj/copy-validator.p08-…`, `p09-…`, `p10-…` |
@@ -880,6 +892,7 @@ Generator notes:
 - Copy strings mix words, Allowed_Mentions, double and curly quotes, apostrophes, URLs, emails, tags and Markdown so Property 8 sees the edge cases from Req 4.
 - Persona generators include `maxWords` at 19, 20, 112 and 113 and fallback lines near the 20-word minimum (Req 1.6 edge cases).
 - Fake TTS durations are drawn around 8000 and 45000 ms to exercise retries and omission (Req 7.3, 7.4).
+- Fake LLM outcomes include valid 5-word copy, far below `MIN_WORDS_FOR_SEGMENT`, to exercise the too-short fallback (Req 7.6).
 - Request generators include long dedications, names near 32 characters, and short templates, covering Req 11.4 and 11.5.
 
 ### Example and unit tests
@@ -891,6 +904,7 @@ Generator notes:
 - Mock phrase bank contains no quotes, URLs, markup or Banned_Terms.
 - `speech-fallback-player.test.ts` with a fake `SpeechSynthesis` and fake timers: starts from the sentence index, cancels at `endMs`, picks an `en` voice or the default, reports `speech:<id>` on missing API and on error events (Req 10.1 to 10.4).
 - `resolve-playback.test.ts`: one example for the `speech:` key (decision 7).
+- `generate.test.ts`: with an LLM that always writes 5-word copy, every planned segment of the committed content is still written with its Fallback_Line; short copy that comes back as short audio is spoken again as the Fallback_Line (Req 7.6).
 - Script integration test (`scripts/dj-generate.test.ts`): runs the script's `main` against a temp copy of `content/` and `public/audio/` with mock env; asserts files are written under `content/dj-segments/`, counts are printed, and a provider that throws mid-run leaves the temp `manifest.json`, `licenses.json` and `public/audio/dj/` unchanged (Req 5.1, 5.6, 8.3, 9.5, 12.3).
 - Guard additions in `scripts/hooks/guards.mjs` with tests in `guards.test.ts`: `src/lib/dj` and provider interface files import no React, Next.js, `node:fs` or browser globals; `app/` and `src/components/` import nothing from `src/lib/providers`; every `process.env.X` / `env.X` read in `src/lib/providers` and `scripts/` is listed in `.env.example`; no `NEXT_PUBLIC_` name appears in provider code (Req 2.4, 6.3, 10.6, 11.8, 12.1, 12.2, 12.4, 12.5).
 
@@ -912,4 +926,11 @@ Where the code differs from or adds to the text above:
 - The factories log exactly one line whenever they return the mock, including for an explicit `mock` value; a received value equal to a secret in the env is printed as `<redacted>`.
 - The `disallowed-format` check is deliberately strict: besides URLs, `www.`, `name.tld` and emails it rejects any `<`, `>`, `*`, `_`, `#`, `[`, `]`, `|`, backtick or `~~`.
 - Piper runs with `--output_raw`; the provider wraps the 16-bit mono PCM in a WAV header using the sample rate from `<model>.json`.
+
+## Implementation notes (2026-12-01): short copy from local models
+
+The first `dj:generate` run on a local Ollama model (`nemotron3.5-bolt-e4b`) dropped 7 of 13 segments: the validator accepted the copy, but it had 10 to 16 words (4000 to 6400 ms), below `DJ_SEGMENT_MIN_MS`, and only over-long copy was retried. Two changes:
+
+- `renderPrompt` now asks for "at least `min(MIN_WORDS_FOR_SEGMENT, maxWords)` and at most `maxWords` words" (Req 3.1). The Mock_LlmProvider seeds from the rendered prompt, so mock copy differs from the copy committed before this change; a fresh mock run rewrites it.
+- LLM copy below the minimum is replaced by the Fallback_Line and spoken again, with the code `too-short` (Req 7.6, Property 28). It counts in `report.counts.failures`, like any segment that ends on a Fallback_Line. The voice lookup now runs once per segment, so `voice-not-allowed` is recorded once even when a segment is spoken more than once.
 - Voice_Registry: both entries (`piper:en_US-ljspeech-high`, `cloudflare:en` for `@cf/myshell-ai/melotts`) are committed with `publicUseAllowed: false`. Neither model card says the voice is not a likeness of a real speaker, and the Workers AI page marks MeloTTS as deprecated on 2026-11-20. With those flags, real TTS runs produce text-only rows with `voice-not-allowed`.

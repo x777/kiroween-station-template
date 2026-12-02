@@ -3,7 +3,7 @@
   "personaId": "late-night-host",
   "blockId": "late-night",
   "kind": "hand-off",
-  "text": "This is Godwoken Air. The evening host has stepped away from the desk. The night program takes the dial from here. Keep the lamp low and listen with me. Listen.",
+  "text": "The evening host has gone home and left the lamp on. This is Godwoken Air after dark, and I am the Night Clerk. Keep your voice low. The late show begins now.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

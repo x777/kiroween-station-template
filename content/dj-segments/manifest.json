@@ -5,12 +5,12 @@
       "personaId": "evening-host",
       "kind": "back-announce",
       "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for staying with me through that one. Let it settle for a moment before the next one. Right here with you. Stay close.",
-      "durationMs": 11600,
+      "text": "It is so good to hear from you. I am glad you are here. We are keeping the lamp on for you. Your music is playing now. Enjoy this moment. We have more good music coming next. Just relax and listen.",
+      "durationMs": 16400,
       "blockId": "evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -19,12 +19,12 @@
       "personaId": "evening-host",
       "kind": "back-announce",
       "assetFile": "",
-      "text": "This is Godwoken Air. That last song is still drifting around the room. Thank you for staying with me through that one. Another song is already warming up on the dial. Listen.",
-      "durationMs": 12800,
+      "text": "I hear you. Godwoken Air is here for you. Just taking a little moment. Thinking of you always. The next song is ready now. Enjoy this moment with us.",
+      "durationMs": 11600,
       "blockId": "evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -33,12 +33,12 @@
       "personaId": "evening-host",
       "kind": "intro",
       "assetFile": "",
-      "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. Let the next stretch of music carry you for a while. Listen.",
-      "durationMs": 9600,
+      "text": "Hello there, just you and me here on Godwoken Air. Hope your moment is feeling warm and easy. I'm keeping the lamp on for you right now. Let this next track settle in and just be with it.",
+      "durationMs": 15200,
       "blockId": "evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -47,12 +47,12 @@
       "personaId": "evening-host",
       "kind": "intro",
       "assetFile": "",
-      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Stay with me, there is more music waiting. Stay close.",
+      "text": "Hello there. Godwoken Air is here for you. Let the music ease you now. Just take a breath. Everything feels softer tonight. Enjoy this moment.",
       "durationMs": 10000,
       "blockId": "evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -61,12 +61,12 @@
       "personaId": "evening-host",
       "kind": "station-ident",
       "assetFile": "",
-      "text": "This is Godwoken Air. You found the station that talks back. The signal is warm and steady. Stay close to the dial. Thank you for tuning in. Right here with you. More music soon.",
-      "durationMs": 13600,
+      "text": "Godwoken Air is here for you. You are right on the dial. We are keeping the lamp lit for you tonight. Glad you tuned in. Stay with us.",
+      "durationMs": 11200,
       "blockId": "evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -75,12 +75,12 @@
       "personaId": "evening-host",
       "kind": "station-ident",
       "assetFile": "",
-      "text": "This is Godwoken Air. The signal is warm and steady. Stay close to the dial. You found the station that talks back. Thank you for tuning in. Right here with you. Listen.",
-      "durationMs": 12800,
+      "text": "Godwoken Air is here for you. You are right here on the dial. Keep listening friend. We are keeping the lamp on for you tonight.",
+      "durationMs": 10000,
       "blockId": "evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -89,12 +89,12 @@
       "personaId": "late-night-host",
       "kind": "back-announce",
       "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for staying with me through that one. Another song is already warming up on the dial. Right here with you. More music soon.",
-      "durationMs": 11600,
+      "text": "still awake are you there listening softly through the quiet hum. the air feels a little different tonight doesn't it a gentle weight just behind the edges of things. we drift onward now to another quiet shape in the night.",
+      "durationMs": 16000,
       "blockId": "late-night",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -103,12 +103,12 @@
       "personaId": "late-night-host",
       "kind": "back-announce",
       "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for staying with me through that one. Right here with you. More music soon.",
-      "durationMs": 8000,
+      "text": "The quiet deepens now. A soft hum. Just listen. The shadows move slow. Another gentle sound approaches. A moment of still air. Then music returns.",
+      "durationMs": 10000,
       "blockId": "late-night",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -117,12 +117,12 @@
       "personaId": "late-night-host",
       "kind": "hand-off",
       "assetFile": "",
-      "text": "This is Godwoken Air. The evening host has stepped away from the desk. The night program takes the dial from here. Keep the lamp low and listen with me. Listen.",
-      "durationMs": 12000,
+      "text": "The evening host has gone home and left the lamp on. This is Godwoken Air after dark, and I am the Night Clerk. Keep your voice low. The late show begins now.",
+      "durationMs": 12800,
       "blockId": "late-night",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "fallback",
         "tts": "none"
       }
     },
@@ -131,12 +131,12 @@
       "personaId": "late-night-host",
       "kind": "intro",
       "assetFile": "",
-      "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. Let the next stretch of music carry you for a while. Stay with me, there is more music waiting. More music soon.",
-      "durationMs": 13600,
+      "text": "You are still here. A quiet space. The night holds soft things. Listen closely now. Just the air. Just the music. Let the sound settle in.",
+      "durationMs": 10400,
       "blockId": "late-night",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -145,12 +145,12 @@
       "personaId": "late-night-host",
       "kind": "intro",
       "assetFile": "",
-      "text": "This is Godwoken Air. The lamp is on and the room is quiet. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Listen.",
-      "durationMs": 12000,
+      "text": "Hello... still awake, aren't you. The quiet hours have a way of settling in... a soft, gentle kind of hush. Just listen to the way the music breathes now. Let it drift around you like mist... before the next one begins.",
+      "durationMs": 16400,
       "blockId": "late-night",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -159,12 +159,12 @@
       "personaId": "late-night-host",
       "kind": "station-ident",
       "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for tuning in. The signal is warm and steady. Stay close to the dial. Listen.",
-      "durationMs": 8400,
+      "text": "Godwoken Air. You are here on the dial. Still listening... in the quiet spaces between the hours. A soft hum in the deep night. Just breathe. We are with you here.",
+      "durationMs": 12400,
       "blockId": "late-night",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "ollama",
         "tts": "none"
       }
     },
@@ -173,12 +173,12 @@
       "personaId": "late-night-host",
       "kind": "station-ident",
       "assetFile": "",
-      "text": "This is Godwoken Air. The signal is warm and steady. You found the station that talks back. Stay close to the dial. Thank you for tuning in. Right here with you. More music soon. Listen.",
-      "durationMs": 14000,
+      "text": "Still here. Still Godwoken Air. The night is long and the dial is warm. If you hear something soft behind the music, it is only the station breathing.",
+      "durationMs": 11200,
       "blockId": "late-night",
       "mentions": [],
       "generator": {
-        "llm": "mock",
+        "llm": "fallback",
         "tts": "none"
       }
     },

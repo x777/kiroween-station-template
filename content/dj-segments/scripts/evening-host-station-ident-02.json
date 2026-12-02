@@ -3,7 +3,7 @@
   "personaId": "evening-host",
   "blockId": "evening",
   "kind": "station-ident",
-  "text": "This is Godwoken Air. The signal is warm and steady. Stay close to the dial. You found the station that talks back. Thank you for tuning in. Right here with you. Listen.",
+  "text": "Godwoken Air is here for you. You are right here on the dial. Keep listening friend. We are keeping the lamp on for you tonight.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "ollama"
 }

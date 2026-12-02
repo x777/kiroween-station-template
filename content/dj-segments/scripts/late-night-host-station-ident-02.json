@@ -3,7 +3,7 @@
   "personaId": "late-night-host",
   "blockId": "late-night",
   "kind": "station-ident",
-  "text": "This is Godwoken Air. The signal is warm and steady. You found the station that talks back. Stay close to the dial. Thank you for tuning in. Right here with you. More music soon. Listen.",
+  "text": "Still here. Still Godwoken Air. The night is long and the dial is warm. If you hear something soft behind the music, it is only the station breathing.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

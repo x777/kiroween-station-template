@@ -312,9 +312,26 @@ Each correctness property from `design.md` gets its own fast-check test file (`*
 - [x] 17. Final checkpoint
   - Run `npm run check`. Ensure all tests pass, ask the user if questions arise.
 
+- [x] 18. Short LLM copy falls back to the persona line (follow-up, 2026-12-01)
+  - The first local Ollama run dropped 7 of 13 segments: the copy passed validation but had 10 to 16 words, below `DJ_SEGMENT_MIN_MS`
+  - [x] 18.1 Ask for the minimum word count in `renderPrompt` (`src/lib/dj/copy-prompt.ts`)
+    - "Write at least `min(MIN_WORDS_FOR_SEGMENT, maxWords)` and at most `maxWords` words"; extend the Property 6 test to check it
+    - _Requirements: 3.1_
+  - [x] 18.2 Replace LLM copy below the minimum with the Fallback_Line in `runGeneration` (`src/lib/dj/generate.ts`)
+    - Record `too-short` with the duration, speak the Fallback_Line again, omit only if it is still out of bounds; add `too-short` to `ReportCode`
+    - _Requirements: 7.4, 7.6_
+  - [x] 18.3 Write property test `src/lib/dj/generate.p28-too-short.property.test.ts`
+    - Add a `too-short` outcome (valid 5-word copy) to the fake LLM in `src/lib/dj/testing/fake-providers.ts`
+    - **Property 28: Copy too short for a segment falls back to the persona line**
+    - **Validates: Requirements 7.4, 7.6**
+  - [x] 18.4 Write example tests in `src/lib/dj/generate.test.ts`
+    - Committed content with an LLM that always writes short copy keeps every planned segment; short audio makes the generator speak the Fallback_Line again
+    - _Requirements: 7.6_
+  - [x] 18.5 Run `npm run check`
+
 ## Notes
 
-- Tasks marked with `*` are optional. All 27 property tests are required by project steering and are not marked optional. Example tests that are the only check for a requirement (1.1, 5.1, 5.6, 6.6, 9.5, 10.1 to 10.5, 12.2, 12.4, 12.5, 12.7, and the `speech:` resolver example from design decision 7) are also required.
+- Tasks marked with `*` are optional. All 28 property tests are required by project steering and are not marked optional. Example tests that are the only check for a requirement (1.1, 5.1, 5.6, 6.6, 9.5, 10.1 to 10.5, 12.2, 12.4, 12.5, 12.7, and the `speech:` resolver example from design decision 7) are also required.
 - Every property test uses fast-check with `{ numRuns: NUM_RUNS }` (100) and starts with the tag comment `// Feature: ai-dj-tts, Property {n}: {property title}`.
 - Property test files are split one per property so they can be written in parallel without touching the same file. Shared helpers live in `src/lib/dj/testing/` (arbitraries, oracles, audio encoders, fake providers) and are written before the tests that use them.
 - No real network provider or Piper binary runs in tests. A manual `npm run dj:generate` with real keys before the demo is outside this plan.
@@ -348,7 +365,10 @@ Each correctness property from `design.md` gets its own fast-check test file (`*
     { "id": 18, "tasks": ["14.1", "15.1", "15.3", "16.1"] },
     { "id": 19, "tasks": ["14.2", "14.3", "14.4", "14.5", "15.2", "15.4", "15.5", "16.2"] },
     { "id": 20, "tasks": ["15.6"] },
-    { "id": 21, "tasks": ["17"] }
+    { "id": 21, "tasks": ["17"] },
+    { "id": 22, "tasks": ["18.1", "18.2"] },
+    { "id": 23, "tasks": ["18.3", "18.4"] },
+    { "id": 24, "tasks": ["18.5"] }
   ]
 }
 ```

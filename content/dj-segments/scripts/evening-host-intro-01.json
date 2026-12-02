@@ -3,7 +3,7 @@
   "personaId": "evening-host",
   "blockId": "evening",
   "kind": "intro",
-  "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. Let the next stretch of music carry you for a while. Listen.",
+  "text": "Hello there, just you and me here on Godwoken Air. Hope your moment is feeling warm and easy. I'm keeping the lamp on for you right now. Let this next track settle in and just be with it.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "ollama"
 }

@@ -3,6 +3,7 @@ import fc from "fast-check";
 import { describe, it } from "vitest";
 import { NUM_RUNS, ok } from "../scheduler/testing/helpers";
 import { buildContentRules } from "./content-rules";
+import { MIN_WORDS_FOR_SEGMENT } from "./constants";
 import { buildCopyPrompt, renderPrompt } from "./copy-prompt";
 import { PLANNED_KINDS, arbCatalogString, arbPersona, arbWords } from "./testing/arbitraries";
 import type { SegmentPlanItem } from "./types";
@@ -43,6 +44,9 @@ describe("Copy_Prompt", () => {
         for (const m of item.allowedMentions) ok(all.includes(m), () => `mention missing: ${m}`);
         if (item.allowedMentions.length === 0) ok(all.includes("Mention no song titles or artists."), "no-mentions sentence missing");
         ok(new RegExp(`\\b${maxWords}\\b`).test(all), "maxWords missing");
+        // The minimum word count that fills DJ_SEGMENT_MIN_MS, capped at maxWords (Req 3.1, 7.6).
+        const minWords = Math.min(MIN_WORDS_FOR_SEGMENT, maxWords);
+        if (minWords < maxWords) ok(user.includes(`at least ${minWords} and at most ${maxWords} words`), "minimum word count missing");
         ok(all.includes(rules.voiceRules), "content rules missing");
         for (const t of terms) ok(all.includes(t), () => `banned term missing: ${t}`);
         ok(JSON.stringify(renderPrompt(structuredClone(prompt))) === JSON.stringify({ system, user }), "rendering is not deterministic");

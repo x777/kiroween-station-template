@@ -3,7 +3,7 @@
   "personaId": "late-night-host",
   "blockId": "late-night",
   "kind": "intro",
-  "text": "This is Godwoken Air. The lamp is on and the room is quiet. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Listen.",
+  "text": "Hello... still awake, aren't you. The quiet hours have a way of settling in... a soft, gentle kind of hush. Just listen to the way the music breathes now. Let it drift around you like mist... before the next one begins.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "ollama"
 }

@@ -1,6 +1,6 @@
 // Copy_Prompt construction (Req 3.1). Deterministic rendering to provider-neutral strings.
 import { bannedSummary } from "./content-rules";
-import { STATION_NAME } from "./constants";
+import { MIN_WORDS_FOR_SEGMENT, STATION_NAME } from "./constants";
 import type { ContentRules, CopyPrompt, Persona, SegmentKind, SegmentPlanItem } from "./types";
 
 export const KIND_PURPOSE: Readonly<Record<SegmentKind, string>> = {
@@ -41,10 +41,16 @@ export function renderPrompt(prompt: CopyPrompt): { system: string; user: string
   const mentions = prompt.allowedMentions.length
     ? `You may mention only these exact song titles and artists: ${JSON.stringify(prompt.allowedMentions)}.`
     : "Mention no song titles or artists.";
+  // Ask for enough words to fill DJ_SEGMENT_MIN_MS (Req 3.1, 7.6); never more than maxWords.
+  const minWords = Math.min(MIN_WORDS_FOR_SEGMENT, prompt.maxWords);
+  const length =
+    minWords < prompt.maxWords
+      ? `Write at least ${minWords} and at most ${prompt.maxWords} words of spoken copy as plain text.`
+      : `Write at most ${prompt.maxWords} words of spoken copy as plain text.`;
   const user = [
     `Segment kind: ${prompt.kind}. ${KIND_PURPOSE[prompt.kind]}`,
     mentions,
-    `Write at most ${prompt.maxWords} words of spoken copy as plain text.`,
+    length,
     "Put any song title in double quotes. Use no other double quotes.",
     "No links, email addresses, markup, lists or stage directions. Reply with the spoken words only.",
   ].join("\n");

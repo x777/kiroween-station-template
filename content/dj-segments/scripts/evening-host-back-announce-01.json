@@ -3,7 +3,7 @@
   "personaId": "evening-host",
   "blockId": "evening",
   "kind": "back-announce",
-  "text": "This is Godwoken Air. Thank you for staying with me through that one. Let it settle for a moment before the next one. Right here with you. Stay close.",
+  "text": "It is so good to hear from you. I am glad you are here. We are keeping the lamp on for you. Your music is playing now. Enjoy this moment. We have more good music coming next. Just relax and listen.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "ollama"
 }

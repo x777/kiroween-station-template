@@ -88,7 +88,7 @@ All LLM and TTS calls happen in build-time scripts, never per listener request. 
 
 #### Acceptance Criteria
 
-1. WHEN the Segment_Generator builds a Copy_Prompt, THE Segment_Generator SHALL include the persona card, the Segment_Kind, the Allowed_Mentions, the maximum word count of the Persona, and the Content_Rules.
+1. WHEN the Segment_Generator builds a Copy_Prompt, THE Segment_Generator SHALL include the persona card, the Segment_Kind, the Allowed_Mentions, the maximum word count of the Persona, the minimum word count `MIN_WORDS_FOR_SEGMENT` (or the maximum when that is lower), and the Content_Rules.
 2. THE Segment_Generator SHALL set the Allowed_Mentions of each segment only from License_Manifest title and artist strings of Catalog_Tracks.
 3. WHEN a Segment_Kind is `station-ident`, THE Segment_Generator SHALL build a Copy_Prompt with empty Allowed_Mentions.
 4. WHEN a Segment_Kind is `hand-off`, THE Segment_Generator SHALL build the Copy_Prompt from the `late-night-host` Persona.
@@ -145,8 +145,9 @@ All LLM and TTS calls happen in build-time scripts, never per listener request. 
 1. WHEN a TtsProvider writes an audio file, THE Segment_Generator SHALL set the segment `durationMs` to the Measured_Duration of that file rounded to a whole millisecond.
 2. WHEN a segment is text-only, THE Segment_Generator SHALL set the segment `durationMs` to the Estimated_Duration of the segment text.
 3. IF a segment duration exceeds `DJ_SEGMENT_MAX_MS`, THEN THE Segment_Generator SHALL regenerate the segment with a maximum word count reduced by 25 percent, up to 2 retries.
-4. IF a segment duration is still outside the Segment_Length_Bounds after the retries, or is below `DJ_SEGMENT_MIN_MS`, THEN THE Segment_Generator SHALL omit the segment from the Segment_Manifest, delete its generated audio file, and record the code `out-of-bounds` with the duration in the Generation_Report.
+4. IF a segment duration is still outside the Segment_Length_Bounds after the retries and after the Fallback_Line replacement of criterion 6, THEN THE Segment_Generator SHALL omit the segment from the Segment_Manifest, delete its generated audio file, and record the code `out-of-bounds` with the duration in the Generation_Report.
 5. FOR ALL Segment_Manifests written by the Segment_Generator, THE Segment_Generator SHALL write only rows whose `durationMs` is an integer within the Segment_Length_Bounds.
+6. IF the duration of copy from the LlmProvider is below `DJ_SEGMENT_MIN_MS`, THEN THE Segment_Generator SHALL replace the copy with a Fallback_Line of the same Persona and Segment_Kind, record the code `too-short` with the duration in the Generation_Report, and produce speech and duration for the Fallback_Line again, so that short LLM copy never removes a segment on its own.
 
 ### Requirement 8: TTS failure handling
 

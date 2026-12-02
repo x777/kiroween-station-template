@@ -124,6 +124,7 @@ export type ReportCode =
   | "tts-error"
   | "tts-unmeasurable"
   | "length-retry"
+  | "too-short"
   | "out-of-bounds";
 
 export interface ReportEntry {

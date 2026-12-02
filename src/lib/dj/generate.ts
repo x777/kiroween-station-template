@@ -71,6 +71,21 @@ const KIND_LABEL: Record<PlannedKind, string> = {
   "hand-off": "Hand-off",
 };
 
+/** Measured, recognised audio for a segment; only this is ever staged. */
+interface SpokenAudio {
+  bytes: Uint8Array;
+  ext: "wav" | "mp3";
+  durationMs: number;
+  voiceId: string;
+  licenseUrl: string;
+}
+
+/** Speech for one text: the audio when there is any, and the duration its row would get. */
+interface Spoken {
+  audio?: SpokenAudio;
+  durationMs: number;
+}
+
 /** Run `fn` with an abort signal; resolve to `onTimeout` after `ms`, or `onError` if it throws. */
 async function withTimeout<T>(fn: (signal: AbortSignal) => Promise<T>, ms: number, onTimeout: T, onError: T): Promise<T> {
   const controller = new AbortController();
@@ -123,9 +138,57 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
     let text = "";
     let mentions: string[] = [];
     let llmName: LlmProviderName | "fallback" = "fallback";
-    let audio: { bytes: Uint8Array; ext: "wav" | "mp3"; durationMs: number; voiceId: string; licenseUrl: string } | undefined;
-    let durationMs = 0;
 
+    // The voice depends only on the persona and the TTS provider, so it is looked up once per segment.
+    let voiceId = "";
+    let licenseUrl = "";
+    let canSpeak = tts.name === "mock";
+    if (tts.name !== "mock") {
+      const voice = allowedVoice(input.voices, tts.name, persona.voices[tts.name]);
+      if (!voice) {
+        entry.codes.push({ code: "voice-not-allowed", detail: `${tts.name}:${persona.voices[tts.name] ?? "(none)"}` });
+      } else {
+        voiceId = voice.voiceId;
+        licenseUrl = voice.licenseUrl;
+        canSpeak = true;
+      }
+    }
+
+    /** Speech and duration for `spokenText` (Req 6, 7.1, 7.2, 8.1). Records TTS outcome and codes on the entry. */
+    const speak = async (spokenText: string): Promise<Spoken> => {
+      let audio: SpokenAudio | undefined;
+      if (!canSpeak) {
+        entry.tts = "skipped";
+      } else {
+        const ttsResult: TtsResult = await withTimeout(
+          (signal) => tts.synthesize(spokenText, voiceId, signal),
+          TTS_TIMEOUT_MS,
+          { ok: false as const, code: "tts-timeout" as const },
+          { ok: false as const, code: "tts-error" as const, detail: "provider threw" },
+        );
+        if (!ttsResult.ok) {
+          entry.codes.push({ code: ttsResult.code, ...(ttsResult.detail !== undefined ? { detail: ttsResult.detail } : {}) });
+          entry.tts = "failed";
+        } else if (ttsResult.kind === "text-only") {
+          entry.tts = "text-only";
+        } else {
+          const measured = measureAudioDurationMs(ttsResult.bytes);
+          const ext = sniffAudioFormat(ttsResult.bytes);
+          if (measured === undefined || ext === undefined) {
+            entry.codes.push({ code: "tts-unmeasurable" });
+            entry.tts = "failed";
+          } else {
+            audio = { bytes: ttsResult.bytes, ext, durationMs: measured, voiceId, licenseUrl };
+            entry.tts = "audio";
+          }
+        }
+      }
+      const durationMs = audio ? audio.durationMs : estimateDurationMs(spokenText);
+      entry.durationMs = durationMs;
+      return audio ? { audio, durationMs } : { durationMs };
+    };
+
+    let spoken: Spoken = { durationMs: 0 };
     for (let attempt = 0; ; attempt++) {
       // Copy.
       const prompt = buildCopyPrompt(item, persona, input.rules, maxWords);
@@ -159,54 +222,28 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
       entry.validation = accepted ? "accepted" : "fallback";
 
       // Speech.
-      audio = undefined;
-      let ttsResult: TtsResult | undefined;
-      let voiceId = "";
-      let licenseUrl = "";
-      if (tts.name !== "mock") {
-        const voice = allowedVoice(input.voices, tts.name, persona.voices[tts.name]);
-        if (!voice) {
-          entry.codes.push({ code: "voice-not-allowed", detail: `${tts.name}:${persona.voices[tts.name] ?? "(none)"}` });
-          entry.tts = "skipped";
-        } else {
-          voiceId = voice.voiceId;
-          licenseUrl = voice.licenseUrl;
-        }
-      }
-      if (tts.name === "mock" || voiceId) {
-        ttsResult = await withTimeout(
-          (signal) => tts.synthesize(text, voiceId, signal),
-          TTS_TIMEOUT_MS,
-          { ok: false as const, code: "tts-timeout" as const },
-          { ok: false as const, code: "tts-error" as const, detail: "provider threw" },
-        );
-        if (!ttsResult.ok) {
-          entry.codes.push({ code: ttsResult.code, ...(ttsResult.detail !== undefined ? { detail: ttsResult.detail } : {}) });
-          entry.tts = "failed";
-        } else if (ttsResult.kind === "text-only") {
-          entry.tts = "text-only";
-        } else {
-          const measured = measureAudioDurationMs(ttsResult.bytes);
-          const ext = sniffAudioFormat(ttsResult.bytes);
-          if (measured === undefined || ext === undefined) {
-            entry.codes.push({ code: "tts-unmeasurable" });
-            entry.tts = "failed";
-          } else {
-            audio = { bytes: ttsResult.bytes, ext, durationMs: measured, voiceId, licenseUrl };
-            entry.tts = "audio";
-          }
-        }
-      }
-      durationMs = audio ? audio.durationMs : estimateDurationMs(text);
-      entry.durationMs = durationMs;
+      spoken = await speak(text);
 
-      if (durationMs > DJ_SEGMENT_MAX_MS && attempt < LENGTH_RETRY_LIMIT) {
-        entry.codes.push({ code: "length-retry", detail: String(durationMs) });
+      if (spoken.durationMs > DJ_SEGMENT_MAX_MS && attempt < LENGTH_RETRY_LIMIT) {
+        entry.codes.push({ code: "length-retry", detail: String(spoken.durationMs) });
         maxWords = Math.floor(maxWords * LENGTH_RETRY_WORD_FACTOR);
         continue;
       }
       break;
     }
+
+    // LLM copy too short to fill a segment is replaced by the Fallback_Line instead of being dropped
+    // (Req 7.6). Small local models often write fewer words than the prompt asks for.
+    if (spoken.durationMs < DJ_SEGMENT_MIN_MS && llmName !== "fallback" && fallbackLine !== "") {
+      entry.codes.push({ code: "too-short", detail: String(spoken.durationMs) });
+      text = fallbackLine;
+      mentions = extractMentions(fallbackLine, item.allowedMentions);
+      llmName = "fallback";
+      entry.llm = llmName;
+      entry.validation = "fallback";
+      spoken = await speak(text);
+    }
+    const { audio, durationMs } = spoken;
 
     const previous = existingById.get(item.segmentId);
     const inBounds = Number.isInteger(durationMs) && durationMs >= DJ_SEGMENT_MIN_MS && durationMs <= DJ_SEGMENT_MAX_MS;

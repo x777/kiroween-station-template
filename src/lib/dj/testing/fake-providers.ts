@@ -20,10 +20,12 @@ export class VirtualClock {
   };
 }
 
-export type LlmOutcome = "valid" | "invalid" | "too-long" | "llm-timeout" | "llm-rate-limited" | "llm-error";
+export type LlmOutcome = "valid" | "invalid" | "too-long" | "too-short" | "llm-timeout" | "llm-rate-limited" | "llm-error";
 export type TtsOutcome = { kind: "audio"; ms: number } | { kind: "text-only" } | { kind: "tts-error" } | { kind: "tts-timeout" } | { kind: "garbage" };
 
 export const INVALID_COPY = 'Visit https://example.org for "Invented Song" tonight.';
+/** Valid copy far below the 20-word minimum, as small local models often write (5 words, 2000 ms). */
+export const SHORT_COPY = "Still here on Godwoken Air.";
 
 export class FakeLlm implements LlmProvider {
   readonly calls: { prompt: CopyPrompt; startMs: number }[] = [];
@@ -45,6 +47,7 @@ export class FakeLlm implements LlmProvider {
     if (outcome === "valid") result = { ok: true, text: mockCopy(prompt) };
     else if (outcome === "invalid") result = { ok: true, text: INVALID_COPY };
     else if (outcome === "too-long") result = { ok: true, text: Array.from({ length: prompt.maxWords + 3 }, () => "still").join(" ") };
+    else if (outcome === "too-short") result = { ok: true, text: SHORT_COPY };
     else result = { ok: false, code: outcome };
     this.results.push({ outcome, result });
     return result;
@@ -76,7 +79,7 @@ export const arbAudioMs = fc.oneof(
   fc.integer({ min: 1_000, max: 90_000 }),
 );
 
-export const arbLlmOutcome = fc.constantFrom<LlmOutcome>("valid", "valid", "valid", "invalid", "too-long", "llm-timeout", "llm-rate-limited", "llm-error");
+export const arbLlmOutcome = fc.constantFrom<LlmOutcome>("valid", "valid", "valid", "invalid", "too-long", "too-short", "llm-timeout", "llm-rate-limited", "llm-error");
 export const arbTtsOutcome: fc.Arbitrary<TtsOutcome> = fc.oneof(
   { arbitrary: arbAudioMs.map((ms) => ({ kind: "audio" as const, ms })), weight: 4 },
   { arbitrary: fc.constant({ kind: "text-only" as const }), weight: 1 },

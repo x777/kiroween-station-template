@@ -1,22 +1,22 @@
 {
   "seed": "godwoken",
   "providers": {
-    "llm": "mock",
+    "llm": "ollama",
     "tts": "mock"
   },
   "segments": [
     {
       "segmentId": "evening-host-intro-01",
-      "llm": "mock",
+      "llm": "ollama",
       "validation": "accepted",
       "tts": "text-only",
       "outcome": "written",
       "codes": [],
-      "durationMs": 9600
+      "durationMs": 15200
     },
     {
       "segmentId": "evening-host-intro-02",
-      "llm": "mock",
+      "llm": "ollama",
       "validation": "accepted",
       "tts": "text-only",
       "outcome": "written",
@@ -25,61 +25,16 @@
     },
     {
       "segmentId": "evening-host-back-announce-01",
-      "llm": "mock",
+      "llm": "ollama",
       "validation": "accepted",
       "tts": "text-only",
       "outcome": "written",
       "codes": [],
-      "durationMs": 11600
+      "durationMs": 16400
     },
     {
       "segmentId": "evening-host-back-announce-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 12800
-    },
-    {
-      "segmentId": "evening-host-station-ident-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 13600
-    },
-    {
-      "segmentId": "evening-host-station-ident-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 12800
-    },
-    {
-      "segmentId": "late-night-host-intro-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 13600
-    },
-    {
-      "segmentId": "late-night-host-intro-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 12000
-    },
-    {
-      "segmentId": "late-night-host-back-announce-01",
-      "llm": "mock",
+      "llm": "ollama",
       "validation": "accepted",
       "tts": "text-only",
       "outcome": "written",
@@ -87,46 +42,101 @@
       "durationMs": 11600
     },
     {
-      "segmentId": "late-night-host-back-announce-02",
-      "llm": "mock",
+      "segmentId": "evening-host-station-ident-01",
+      "llm": "ollama",
       "validation": "accepted",
       "tts": "text-only",
       "outcome": "written",
       "codes": [],
-      "durationMs": 8000
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "evening-host-station-ident-02",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "late-night-host-intro-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10400
+    },
+    {
+      "segmentId": "late-night-host-intro-02",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 16400
+    },
+    {
+      "segmentId": "late-night-host-back-announce-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 16000
+    },
+    {
+      "segmentId": "late-night-host-back-announce-02",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
     },
     {
       "segmentId": "late-night-host-station-ident-01",
-      "llm": "mock",
+      "llm": "ollama",
       "validation": "accepted",
       "tts": "text-only",
       "outcome": "written",
       "codes": [],
-      "durationMs": 8400
+      "durationMs": 12400
     },
     {
       "segmentId": "late-night-host-station-ident-02",
-      "llm": "mock",
-      "validation": "accepted",
+      "llm": "fallback",
+      "validation": "fallback",
       "tts": "text-only",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 14000
+      "codes": [
+        {
+          "code": "too-short",
+          "detail": "7600"
+        }
+      ],
+      "durationMs": 11200
     },
     {
       "segmentId": "late-night-host-hand-off-01",
-      "llm": "mock",
-      "validation": "accepted",
+      "llm": "fallback",
+      "validation": "fallback",
       "tts": "text-only",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Track Name"
+        }
+      ],
+      "durationMs": 12800
     }
   ],
   "counts": {
     "withAudio": 0,
     "textOnly": 13,
     "omitted": 0,
-    "failures": 0
+    "failures": 2
   }
 }

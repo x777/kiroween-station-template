@@ -14,7 +14,7 @@ src/
     requests/             request lifecycle, moderation, reject-reason vocabulary, TTL
     licenses/             manifest loading and lookups
     providers/
-      llm/                LlmProvider interface + cloudflare/groq/gemini/mock
+      llm/                LlmProvider interface + cloudflare/groq/gemini/ollama/mock
       tts/                TtsProvider interface + workers-ai/piper/mock
   components/
     radio/                retro radio UI (dial, lamp, now-playing, request slip)
@@ -38,7 +38,7 @@ docs/                     plan, idea, usage log (user-owned; only append to 04-K
 - Pure broadcast logic lives in `src/lib/**` and must not import React, Next.js, or browser globals. UI calls into it; it never calls into UI.
 - Tests sit next to the code: `*.test.ts` for examples, `*.property.test.ts` for fast-check properties.
 - Feature code depends on provider interfaces, not concrete providers. Concrete providers are chosen in one factory that reads env vars.
-- Specs live under `.kiro/specs/<feature>/` (requirements, design, tasks). One spec per area: broadcast engine, DJ + TTS, requests, retro UI.
+- Specs live under `.kiro/specs/<feature>/` (requirements, design, tasks). One spec per area: broadcast engine, DJ + TTS, requests, retro UI, local Ollama.
 - Kiro write-up breadcrumbs go to `docs/kiro-notes.md`; the main log is `docs/04-KIRO-USAGE-LOG.md` (append rows only).
 - Do not rewrite or delete files in `docs/` that the user wrote.
 - Import alias: `@/*` maps to `src/*`.
