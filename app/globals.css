@@ -962,6 +962,17 @@ button:disabled {
   gap: 0.5rem;
 }
 
+/* ---------- Music credit ---------- */
+
+.radio__credit {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  color: var(--radio-muted);
+  text-align: center;
+}
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 639px) {

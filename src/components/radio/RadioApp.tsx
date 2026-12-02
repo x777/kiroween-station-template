@@ -7,6 +7,7 @@ import { INITIAL_GUIDE, guideReducer, type GuideEvent, type GuideState } from "@
 import { nowPlayingText } from "@/lib/radio/now-playing-text";
 import { lampAttr, lampOf } from "@/lib/radio/radio-state";
 import { lateNightLabel, themeName } from "@/lib/radio/theme";
+import { generatedMusicCredit } from "@/lib/music/credits";
 import { createStorage } from "./browser-ports";
 import { GhostGuide } from "./GhostGuide";
 import { HauntedNotice } from "./HauntedNotice";
@@ -30,9 +31,11 @@ export interface RadioInitial {
   themeFlag: boolean;
 }
 
-const { personaNames } = loadRadioContent();
+const { personaNames, program } = loadRadioContent();
 const TEXT_CTX = { personaNames };
 const LATE_LABEL = lateNightLabel(personaNames["late-night-host"]);
+/** Visible disclosure while generated music is in the catalog (generated-music Req 7.1). */
+const MUSIC_CREDIT = generatedMusicCredit(program.base.manifest);
 
 function Radio({ initial, onRemount }: { initial: RadioInitial; onRemount: () => void }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -117,6 +120,11 @@ function Radio({ initial, onRemount }: { initial: RadioInitial; onRemount: () =>
         />
         <PreviewClock offsetMs={view?.debugOffsetMs ?? 0} onJump={actions.jumpToLateNight} onReset={actions.resetDebugClock} />
       </div>
+      {MUSIC_CREDIT ? (
+        <p className="radio__credit" data-music-credit="generated">
+          {MUSIC_CREDIT}
+        </p>
+      ) : null}
     </div>
   );
 }

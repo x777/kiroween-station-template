@@ -33,7 +33,7 @@ export default defineConfig([
   },
   {
     // DJ logic and provider interfaces also stay free of file and process access (ai-dj-tts Req 10.6, 12.5).
-    files: ["src/lib/dj/**/*.{ts,tsx,mts,js,mjs}", "src/lib/providers/**/types.ts"],
+    files: ["src/lib/dj/**/*.{ts,tsx,mts,js,mjs}", "src/lib/music/**/*.{ts,tsx,mts,js,mjs}", "src/lib/providers/**/types.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

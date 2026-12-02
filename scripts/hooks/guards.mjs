@@ -188,9 +188,9 @@ const PURE_FORBIDDEN = [/^react(\/|$)/, /^react-dom(\/|$)/, /^next(\/|$)/, /^(no
 const BROWSER_GLOBALS = /\b(window|document|navigator|localStorage|sessionStorage|speechSynthesis)\s*\./;
 
 /** @param {string} p */
-const isPureDjFile = (p) => (p.startsWith("src/lib/dj/") || /^src\/lib\/providers\/(llm|tts)\/types\.ts$/.test(p)) && /\.(ts|tsx|mts|js|mjs)$/.test(p);
+const isPureDjFile = (p) => (p.startsWith("src/lib/dj/") || p.startsWith("src/lib/music/") || /^src\/lib\/providers\/(llm|tts|music)\/types\.ts$/.test(p)) && /\.(ts|tsx|mts|js|mjs)$/.test(p);
 
-/** src/lib/dj and provider interface files import no React, Next.js, fs or child_process and use no browser globals. */
+/** src/lib/dj, src/lib/music and provider interface files import no React, Next.js, fs or child_process and use no browser globals. */
 /** @param {SourceFile[]} files */
 export function checkDjPurity(files) {
   /** @type {string[]} */
@@ -220,8 +220,8 @@ export function checkUiProviderImports(files) {
   return problems;
 }
 
-export const PROVIDER_FACTORY_FILES = ["src/lib/providers/llm/factory.ts", "src/lib/providers/tts/factory.ts"];
-const CONSTRUCT_RE = /\bnew\s+(Mock|Cloudflare|Groq|Gemini|Ollama|Piper)(Llm|Tts)Provider\s*\(/;
+export const PROVIDER_FACTORY_FILES = ["src/lib/providers/llm/factory.ts", "src/lib/providers/tts/factory.ts", "src/lib/providers/music/factory.ts"];
+const CONSTRUCT_RE = /\bnew\s+(Mock|Cloudflare|Groq|Gemini|Ollama|Piper|ComfyUi)(Llm|Tts|Music)Provider\s*\(/;
 
 /** @param {string} p */
 const isTestPath = (p) => /\.test\.(ts|tsx|mts|js|mjs)$/.test(p) || /\/testing\//.test(p) || p.startsWith("src/test/");
@@ -250,7 +250,7 @@ export function envExampleNames(envExample) {
 }
 
 const ENV_READ_RE = /\benv\s*(?:\.\s*([A-Z][A-Z0-9_]*)|\[\s*["']([A-Z][A-Z0-9_]*)["']\s*\])/g;
-const ENV_NAME_LITERAL_RE = /["']((?:CLOUDFLARE|GROQ|GEMINI|OLLAMA|PIPER|LLM|TTS)_[A-Z0-9_]+)["']/g;
+const ENV_NAME_LITERAL_RE = /["']((?:CLOUDFLARE|GROQ|GEMINI|OLLAMA|PIPER|LLM|TTS|MUSIC|COMFYUI)_[A-Z0-9_]+)["']/g;
 
 /**
  * Every env variable read in src/lib/providers and scripts is listed in .env.example, and no

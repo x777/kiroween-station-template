@@ -27,6 +27,8 @@ export interface ScheduleItem {
   segmentId?: string;
   /** DJ items: stored segment text for speech fallback (Req 6.7). */
   speechText?: string;
+  /** DJ items only: the music file the very next item plays; set for track intros (generated-music Req 5). */
+  introFor?: string;
 }
 
 export interface Schedule {
@@ -65,6 +67,8 @@ export interface SegmentRow {
   /** Measured duration. */
   durationMs: number;
   blockId: BlockId;
+  /** Track intro: the music file this segment leads straight into (generated-music Req 4, 5). */
+  trackFile?: string;
 }
 
 export interface SegmentManifest {

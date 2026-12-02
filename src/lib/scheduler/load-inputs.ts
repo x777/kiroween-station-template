@@ -42,7 +42,7 @@ export function parseSegmentManifest(json: unknown): SegmentManifest {
   const segments = arr(json as Obj, "segments", "segments").map((s, i): SegmentRow => {
     const where = `segments[${i}]`;
     if (!isObj(s)) return fail(where, "must be an object");
-    return {
+    const row: SegmentRow = {
       segmentId: str(s, "segmentId", where),
       personaId: str(s, "personaId", where),
       kind: str(s, "kind", where),
@@ -51,6 +51,11 @@ export function parseSegmentManifest(json: unknown): SegmentManifest {
       durationMs: posInt(s, "durationMs", where),
       blockId: blockId(s, where),
     };
+    if (s.trackFile !== undefined) {
+      if (typeof s.trackFile !== "string" || s.trackFile === "") fail(`${where}.trackFile`, "must be a non-empty string");
+      row.trackFile = s.trackFile as string;
+    }
+    return row;
   });
   return { segments };
 }

@@ -24,6 +24,7 @@ export function buildCopyPrompt(item: SegmentPlanItem, persona: Persona, rules: 
     allowedMentions: [...item.allowedMentions],
     maxWords,
     contentRules: `${rules.voiceRules}\n\n${bannedSummary(rules)}`,
+    ...(item.trackNote ? { trackNote: item.trackNote } : {}),
   };
 }
 
@@ -49,6 +50,7 @@ export function renderPrompt(prompt: CopyPrompt): { system: string; user: string
       : `Write at most ${prompt.maxWords} words of spoken copy as plain text.`;
   const user = [
     `Segment kind: ${prompt.kind}. ${KIND_PURPOSE[prompt.kind]}`,
+    ...(prompt.trackNote ? [`This intro leads straight into the next song, which the station made itself. About it: ${prompt.trackNote}. Introduce it by name.`] : []),
     mentions,
     length,
     "Put any song title in double quotes. Use no other double quotes.",

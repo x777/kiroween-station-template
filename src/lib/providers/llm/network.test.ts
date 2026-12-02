@@ -89,3 +89,19 @@ describe("network LlmProviders (Req 2.7)", () => {
     expect(JSON.stringify(r)).not.toContain(SECRET);
   });
 });
+
+describe("network LlmProviders: complete (generated-music Req 1.2)", () => {
+  it("every network provider sends the given system and user prompts with the given budget", async () => {
+    const cases = [
+      [new CloudflareLlmProvider({ accountId: "a", apiToken: SECRET, model: "m" }, { fetch: fakeFetch(200, { result: { response: "ok" } }) }), "max_tokens"],
+      [new GroqLlmProvider({ apiKey: SECRET, model: "m" }, { fetch: fakeFetch(200, { choices: [{ message: { content: "ok" } }] }) }), "max_tokens"],
+    ] as const;
+    for (const [p, field] of cases) expect(await p.complete({ system: "S", user: "U", maxTokens: 99 }, signal()), field).toEqual({ ok: true, text: "ok" });
+    const calls: Call[] = [];
+    const g = new GeminiLlmProvider({ apiKey: SECRET, model: "m" }, { fetch: fakeFetch(200, { candidates: [{ content: { parts: [{ text: "ok" }] } }] }, calls) });
+    expect(await g.complete({ system: "S", user: "U", maxTokens: 99 }, signal())).toEqual({ ok: true, text: "ok" });
+    const body = JSON.parse(calls[0]!.init.body);
+    expect(body.systemInstruction.parts[0].text).toBe("S");
+    expect(body.generationConfig.maxOutputTokens).toBe(99);
+  });
+});

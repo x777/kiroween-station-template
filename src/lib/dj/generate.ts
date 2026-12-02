@@ -276,10 +276,20 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
         text,
         durationMs,
         blockId: item.blockId,
+        ...(item.trackFile ? { trackFile: item.trackFile } : {}),
         mentions,
         generator: { llm: llmName, tts: audio ? tts.name : "none" },
       });
-      scripts.push({ segmentId: item.segmentId, personaId: item.personaId, blockId: item.blockId, kind: item.kind, text, mentions, provider: llmName });
+      scripts.push({
+        segmentId: item.segmentId,
+        personaId: item.personaId,
+        blockId: item.blockId,
+        kind: item.kind,
+        text,
+        mentions,
+        provider: llmName,
+        ...(item.trackFile ? { trackFile: item.trackFile } : {}),
+      });
     }
     // Old audio of this planned segment that the new row no longer uses (Req 7.4, 9.4).
     // Only generated files under public/audio/dj/ are ever deleted.

@@ -39,6 +39,8 @@ interface BlockRuntime {
   startSegment: (rng: Rng) => SegmentRow | undefined;
   /** Valid segments for a slot between two music items. */
   midSegments: SegmentRow[];
+  /** Track intros whose track is approved music of this block; each plays only right before its track (generated-music Req 5). */
+  trackIntros: SegmentRow[];
   lastMusicFile?: string;
   lastFillFile?: string;
 }
@@ -67,9 +69,13 @@ function blockRuntime(
   const personaId = def?.personaId ?? blockId;
   const allowDj = def?.playlistRules?.allowDjSlots === true;
   const gap = def?.playlistRules?.minTrackGapForDj;
-  const segments = (Array.isArray(inputs.segments?.segments) ? inputs.segments.segments : []).filter((s) =>
+  const valid = (Array.isArray(inputs.segments?.segments) ? inputs.segments.segments : []).filter((s) =>
     isValidSegment(s, licenses, blockId, personaId),
   );
+  const blockMusic = music.filter((t) => t.blockId === blockId);
+  // Track intros never stand in for a generic segment; intros of missing tracks are ignored.
+  const segments = valid.filter((s) => s.trackFile === undefined);
+  const trackIntros = allowDj ? valid.filter((s) => s.trackFile !== undefined && s.kind !== "hand-off" && blockMusic.some((t) => t.file === s.trackFile)) : [];
   const handOff = findHandOff(segments, blockId, personaId);
   const intros = segments.filter((s) => s.kind === "intro");
   return {
@@ -77,11 +83,12 @@ function blockRuntime(
     personaId,
     allowDj,
     minTracksBetweenDj: Number.isInteger(gap) && gap! >= 0 ? gap! : DEFAULT_MIN_TRACKS_BETWEEN_DJ,
-    music: music.filter((t) => t.blockId === blockId),
+    music: blockMusic,
     fill: approvedFill(inputs.blockConfig, blockId, licenses),
     // A hand-off always opens its block when one exists (Req 7.8); intros only when DJ slots are on.
     startSegment: (rng) => handOff ?? (allowDj ? chooseSegment(rng, intros) : undefined),
     midSegments: allowDj ? segments.filter((s) => s.kind !== "hand-off") : [],
+    trackIntros,
   };
 }
 
@@ -154,6 +161,7 @@ export function buildSchedule(inputs: ScheduleInputs): BuildResult {
       durationMs: s.durationMs,
       segmentId: s.segmentId,
       ...(hasStoredText(s) ? { speechText: s.text } : {}),
+      ...(s.trackFile !== undefined ? { introFor: s.trackFile } : {}),
     });
   };
 
@@ -186,8 +194,23 @@ export function buildSchedule(inputs: ScheduleInputs): BuildResult {
     // 2. Music, optionally preceded by a DJ slot between two music items (Req 9.5, 9.6).
     const fits = fitsAt(cursor);
     if (fits.length) {
-      if (prevType === "music" && musicSinceDj >= b.minTracksBetweenDj && b.midSegments.length && rng.nextFloat() < DJ_SLOT_CHANCE) {
-        const s = chooseSegment(rng, b.midSegments)!;
+      if (prevType === "music" && musicSinceDj >= b.minTracksBetweenDj && (b.midSegments.length || b.trackIntros.length) && rng.nextFloat() < DJ_SLOT_CHANCE) {
+        // A track intro is a candidate only when its own track fits right after it (generated-music Req 5.1).
+        const linked = b.trackIntros.filter((t) => {
+          const after = cursor + t.durationMs;
+          return after < iv.endMs && fitsAt(after).some((m) => m.file === t.trackFile);
+        });
+        const pool = linked.length ? [...b.midSegments, ...linked] : b.midSegments;
+        const s = chooseSegment(rng, pool);
+        if (s && s.trackFile !== undefined) {
+          pushDj(b, s);
+          pushMusic(b, b.music.find((m) => m.file === s.trackFile)!);
+          continue;
+        }
+        if (!s) {
+          pushMusic(b, pickTrack(b, fits));
+          continue;
+        }
         const afterDj = cursor + s.durationMs;
         // Keep the following music inside the same block occurrence; otherwise omit the slot (Req 9.7).
         const fitsAfter = afterDj < iv.endMs ? fitsAt(afterDj) : [];

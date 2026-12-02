@@ -16,6 +16,7 @@ import { buildSegmentPlan } from "@/lib/dj/segment-plan";
 import type { Persona } from "@/lib/dj/types";
 import { parseVoiceRegistry } from "@/lib/dj/voices";
 import { indexManifest } from "@/lib/licenses/index-manifest";
+import { EMPTY_CATALOG, parseMusicCatalog } from "@/lib/music/catalog";
 import { createLlmProvider } from "@/lib/providers/llm/factory";
 import { resolveOllamaEnv, type OllamaPorts } from "@/lib/providers/llm/ollama-select";
 import type { LlmProvider } from "@/lib/providers/llm/types";
@@ -106,20 +107,24 @@ export async function main(options: MainOptions = {}): Promise<number> {
   const blockConfig = tryRead("content/schedule/block-config.json", () => parseBlockConfig(readJson(root, "content/schedule/block-config.json")));
   const playlist = tryRead("content/schedule/playlist.json", () => parsePlaylist(readJson(root, "content/schedule/playlist.json")));
   const licenses = tryRead("content/licenses.json", () => parseLicenseManifest(readJson(root, "content/licenses.json")));
+  // Generated tracks get one intro each (generated-music Req 4).
+  const musicCatalog = tryRead("content/music/tracks.json", () =>
+    existsSync(join(root, "content/music/tracks.json")) ? parseMusicCatalog(readJson(root, "content/music/tracks.json")) : EMPTY_CATALOG,
+  );
   const manifestPath = "content/dj-segments/manifest.json";
   const existing = tryRead(manifestPath, () =>
     existsSync(join(root, manifestPath)) ? parseDjSegmentManifest(readFileSync(join(root, manifestPath), "utf8")) : { segments: [] },
   );
   if (blockConfig) errors.push(...checkPersonas(personas, blockConfig).map((e) => e.message));
 
-  if (errors.length || !banned?.ok || !voices?.ok || voiceRules === undefined || !blockConfig || !playlist || !licenses || !existing) {
+  if (errors.length || !banned?.ok || !voices?.ok || voiceRules === undefined || !blockConfig || !playlist || !licenses || !existing || !musicCatalog) {
     log("dj:generate stopped. Nothing was written. Problems:");
     for (const e of errors) log(`  - ${e}`);
     return 1;
   }
 
   // Generate (no writes yet).
-  const plan = buildSegmentPlan({ personas, blockConfig, playlist, licenses: indexManifest(licenses), seed });
+  const plan = buildSegmentPlan({ personas, blockConfig, playlist, licenses: indexManifest(licenses), seed, tracks: musicCatalog.tracks });
   const out = await runGeneration(
     {
       plan,

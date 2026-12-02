@@ -155,6 +155,8 @@ export function selectRequests(input: SelectorInput): SelectionResult {
       const trackMs = catalogTrackDuration(r.trackFile, slot.blockId, playlist, licenses);
       if (trackMs === undefined) continue;
       if (isHandOffSlot(items, idx)) continue;
+      // A track intro announces the very next track; a request read must not replace it (generated-music Req 6).
+      if (idx > 0 && items[idx - 1]!.type === "dj" && items[idx - 1]!.introFor !== undefined) continue;
       if (!slotOk(idx, minTrackGap(blockConfig, slot.blockId))) continue;
 
       const composed = composeRequestRead({

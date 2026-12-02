@@ -30,6 +30,16 @@ Every media file under `public/audio/` needs one entry in `content/licenses.json
 - `sourceUrl` points to the page that states the CC0 dedication. Keep it reachable.
 - `allowed: false` keeps a row for history but the scheduler must never play it.
 
+## Generated music (spec `.kiro/specs/generated-music/`)
+
+The station may make its own tracks with `npm run music:generate`. That music is allowed only under these rules:
+
+- **Local model with an open licence.** The model runs on this machine and its licence claims no rights in the output and allows public and commercial use. Approved today: MiniMax-Music3 (MiniMax-Music3 Community License) on the local ComfyUI. Not allowed: paid or cloud music APIs, and models under non-commercial licences (YuE, MusicGen, MAGNeT: CC-BY-NC). A new model needs this check first and goes in as a new `MusicProvider`.
+- **Instrumental only.** The caption forbids vocals, singing and spoken words; the lyrics are section tags only.
+- **The project dedicates each track CC0.** The script writes the row; do not hand-edit it: `kind: "music"`, `license: "CC0-1.0"`, `sourceUrl: "https://creativecommons.org/publicdomain/zero/1.0/"`, `allowed: true`, `artist: "Godwoken Air House Band"`, `generator: "<provider>:<model>"` (for example `comfyui:minimax-music3`), and `notes` that say the track is machine-generated.
+- **Disclosure on air.** While generated music is in the manifest, the radio shows visible text that the music is machine-generated, names the model and says CC0. The MiniMax-Music3 licence requires both: "MiniMax-Music3" shown in the UI of a commercial product, and machine-generated content in public clearly disclosed (Acceptable Use Policy).
+- **Known risk, accepted by the owner.** MiniMax does not publish the music the model was trained on. If a rendered track sounds like an existing song, take it off air: delete its file, licence row and playlist entry.
+
 ## Enforcement
 
 - `npm run guards` (and the license-guard Kiro hook) fails if any media file lacks an allowed manifest row or a music row is not CC0.

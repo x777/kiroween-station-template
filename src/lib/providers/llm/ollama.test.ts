@@ -55,6 +55,17 @@ describe("OllamaLlmProvider (Req 1.4 to 1.7)", () => {
   });
 });
 
+describe("OllamaLlmProvider.complete (generated-music Req 1.2)", () => {
+  it("sends the rendered prompts and token budget as given", async () => {
+    const calls: Call[] = [];
+    const p = new OllamaLlmProvider({ host: "http://127.0.0.1:11434", model: "qwen3:8b" }, { fetch: fakeFetch(200, { message: { content: '<think>x</think>{"title": "A"}' } }, calls) });
+    expect(await p.complete({ system: "S", user: "U", maxTokens: 220 }, signal())).toEqual({ ok: true, text: '{"title": "A"}' });
+    const body = JSON.parse(calls[0]!.init.body);
+    expect(body.messages).toEqual([{ role: "system", content: "S" }, { role: "user", content: "U" }]);
+    expect(body.options.num_predict).toBe(220);
+  });
+});
+
 describe("stripThinking", () => {
   it.each([
     ["plain", "plain"],

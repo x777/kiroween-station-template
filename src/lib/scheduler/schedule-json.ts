@@ -9,7 +9,7 @@ export class ScheduleParseError extends Error {
 
 const ITEM_TYPES: readonly ItemType[] = ["music", "dj", "ident", "bed", "silence"];
 const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
-const OPTIONAL_STRINGS = ["assetFile", "personaId", "title", "artist", "segmentId", "speechText"] as const;
+const OPTIONAL_STRINGS = ["assetFile", "personaId", "title", "artist", "segmentId", "speechText", "introFor"] as const;
 
 export function serializeSchedule(schedule: Schedule): string {
   return JSON.stringify(schedule);

@@ -49,6 +49,10 @@ export function parseDjSegmentManifest(json: string): DjSegmentManifest {
       durationMs: s.durationMs as number,
       blockId: s.blockId as BlockId,
     };
+    if (s.trackFile !== undefined) {
+      if (typeof s.trackFile !== "string" || s.trackFile === "") fail("trackFile", "must be a non-empty string");
+      row.trackFile = s.trackFile as string;
+    }
     if (s.mentions !== undefined) {
       if (!Array.isArray(s.mentions) || !s.mentions.every((m) => typeof m === "string")) fail("mentions", "must be an array of strings");
       row.mentions = [...(s.mentions as string[])];

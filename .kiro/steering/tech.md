@@ -28,6 +28,12 @@ inclusion: always
   - Ollama not running, or the model not installed: continue on the mock with one warning. Hardware probing (`nvidia-smi`, `node:os`) stays in `scripts/`; tests never need a running Ollama.
 - LLM calls happen at **build/pre-generation time** (scripts), not per listener request at runtime.
 
+## Generated music
+
+- Spec `.kiro/specs/generated-music/`. `npm run music:generate` asks the LLM for a brief per track (title, mood, tempo, instruments), renders an instrumental through a **`MusicProvider`** and adds it to the catalog with its licence row (see `licensing.md`). `npm run dj:generate` then writes an intro per track; the scheduler airs an intro only right before its own track.
+- `MUSIC_PROVIDER` = `mock` | `comfyui`. `comfyui` renders MiniMax-Music3 on a ComfyUI on this machine; `COMFYUI_HOST` must be loopback (empty = `http://127.0.0.1:8188`). Anything else falls back to the deterministic mock with one warning. Tests never need ComfyUI, a GPU or the network.
+- Pre-generation only, never per listener. Renders take minutes per track, so progress is cached in `.cache/music/` (gitignored) and nothing under `public/` or `content/` changes until every track was tried.
+
 ## Speech (TTS)
 
 - DJ segments are **pre-generated** to audio files (Workers AI TTS or local Piper) by a script, with measured durations stored in a manifest.

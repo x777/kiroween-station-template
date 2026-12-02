@@ -3,7 +3,7 @@ import { LLM_TIMEOUT_MS } from "../../dj/constants";
 import { renderPrompt } from "../../dj/copy-prompt";
 import type { CopyPrompt } from "../../dj/types";
 import { defaultFetch, postWithTimeout, type FetchLike, type HttpOutcome } from "../http";
-import type { LlmProvider, LlmProviderName, LlmResult } from "./types";
+import type { LlmProvider, LlmProviderName, LlmResult, TextRequest } from "./types";
 
 export interface NetworkLlmOptions {
   fetch?: FetchLike;
@@ -29,11 +29,17 @@ abstract class RestLlmProvider implements LlmProvider {
     this.fetch = opts.fetch ?? defaultFetch();
     this.timeoutMs = opts.timeoutMs ?? LLM_TIMEOUT_MS;
   }
-  protected abstract request(prompt: CopyPrompt): { url: string; headers: Record<string, string>; body: unknown };
+  /** Request for rendered system and user prompts with a token budget. */
+  protected abstract request(req: TextRequest): { url: string; headers: Record<string, string>; body: unknown };
   protected abstract extract(json: unknown): string | undefined;
 
   async generate(prompt: CopyPrompt, signal: AbortSignal): Promise<LlmResult> {
-    const req = this.request(prompt);
+    const { system, user } = renderPrompt(prompt);
+    return this.complete({ system, user, maxTokens: maxTokens(prompt) }, signal);
+  }
+
+  async complete(request: TextRequest, signal: AbortSignal): Promise<LlmResult> {
+    const req = this.request(request);
     const out = await postWithTimeout<string>({
       fetch: this.fetch,
       ...req,
@@ -56,12 +62,11 @@ export class CloudflareLlmProvider extends RestLlmProvider {
   ) {
     super(opts);
   }
-  protected request(prompt: CopyPrompt) {
-    const { system, user } = renderPrompt(prompt);
+  protected request({ system, user, maxTokens: max }: TextRequest) {
     return {
       url: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(this.cfg.accountId)}/ai/run/${this.cfg.model}`,
       headers: { Authorization: `Bearer ${this.cfg.apiToken}`, "Content-Type": "application/json" },
-      body: { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: maxTokens(prompt) },
+      body: { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: max },
     };
   }
   protected extract(json: unknown) {
@@ -78,8 +83,7 @@ export class GroqLlmProvider extends RestLlmProvider {
   ) {
     super(opts);
   }
-  protected request(prompt: CopyPrompt) {
-    const { system, user } = renderPrompt(prompt);
+  protected request({ system, user, maxTokens: max }: TextRequest) {
     return {
       url: "https://api.groq.com/openai/v1/chat/completions",
       headers: { Authorization: `Bearer ${this.cfg.apiKey}`, "Content-Type": "application/json" },
@@ -87,7 +91,7 @@ export class GroqLlmProvider extends RestLlmProvider {
         model: this.cfg.model,
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
         temperature: 0.7,
-        max_tokens: maxTokens(prompt),
+        max_tokens: max,
       },
     };
   }
@@ -106,8 +110,7 @@ export class GeminiLlmProvider extends RestLlmProvider {
   ) {
     super(opts);
   }
-  protected request(prompt: CopyPrompt) {
-    const { system, user } = renderPrompt(prompt);
+  protected request({ system, user, maxTokens: max }: TextRequest) {
     return {
       // The key goes in a header, not the URL, so it never shows up in URL logs.
       url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.cfg.model)}:generateContent`,
@@ -115,7 +118,7 @@ export class GeminiLlmProvider extends RestLlmProvider {
       body: {
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: { maxOutputTokens: maxTokens(prompt), temperature: 0.7 },
+        generationConfig: { maxOutputTokens: max, temperature: 0.7 },
       },
     };
   }

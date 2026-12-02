@@ -78,6 +78,10 @@ export interface SegmentPlanItem {
   allowedMentions: string[];
   fallbackIndex: number;
   styleRuleIndexes: number[];
+  /** Track intro: the generated music file this intro leads into (generated-music Req 4). */
+  trackFile?: string;
+  /** Track intro: what the track is, for the prompt (title, mood, tempo, instruments). */
+  trackNote?: string;
 }
 
 export interface CopyPrompt {
@@ -86,6 +90,8 @@ export interface CopyPrompt {
   allowedMentions: string[];
   maxWords: number;
   contentRules: string;
+  /** Track intro: description of the song that plays right after this copy. */
+  trackNote?: string;
 }
 
 export interface DjSegmentGenerator {
@@ -110,6 +116,8 @@ export interface SegmentScript {
   text: string;
   mentions: string[];
   provider: LlmProviderName | "fallback";
+  /** Track intros only. */
+  trackFile?: string;
 }
 
 export type ViolationCode = "empty" | "too-long" | "unknown-mention" | "mention-not-in-text" | "banned-term" | "disallowed-format";

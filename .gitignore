@@ -15,6 +15,9 @@ coverage
 .env.local
 .env.*.local
 
+# generated-music render cache (npm run music:generate resumes from it)
+.cache/
+
 # local Kiro CLI session logs
 kiro-logs/
 

@@ -4,7 +4,7 @@ import { renderPrompt } from "../../dj/copy-prompt";
 import type { CopyPrompt } from "../../dj/types";
 import { defaultFetch, postWithTimeout, type FetchLike } from "../http";
 import { maxTokens } from "./network";
-import type { LlmProvider, LlmResult } from "./types";
+import type { LlmProvider, LlmResult, TextRequest } from "./types";
 
 /** Local calls may include loading the model into memory, so they get longer than LLM_TIMEOUT_MS. */
 export const OLLAMA_TIMEOUT_MS = 120_000;
@@ -33,17 +33,25 @@ export class OllamaLlmProvider implements LlmProvider {
 
   async generate(prompt: CopyPrompt, signal: AbortSignal): Promise<LlmResult> {
     const { system, user } = renderPrompt(prompt);
+    return this.chat({ system, user, maxTokens: maxTokens(prompt) }, signal);
+  }
+
+  async complete(request: TextRequest, signal: AbortSignal): Promise<LlmResult> {
+    return this.chat(request, signal);
+  }
+
+  private async chat(req: TextRequest, signal: AbortSignal): Promise<LlmResult> {
     const out = await postWithTimeout<string>({
       fetch: this.fetch,
       url: `${this.cfg.host}/api/chat`,
       headers: { "Content-Type": "application/json" },
       body: {
         model: this.cfg.model,
-        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        messages: [{ role: "system", content: req.system }, { role: "user", content: req.user }],
         stream: false,
         think: false,
         keep_alive: "10m",
-        options: { temperature: 0.7, num_predict: maxTokens(prompt) },
+        options: { temperature: 0.7, num_predict: req.maxTokens },
       },
       timeoutMs: this.timeoutMs,
       signal,

@@ -18,7 +18,8 @@
     "guards": "node scripts/hooks/run-guards.mjs all",
     "check": "npm run typecheck && npm run lint && npm run guards && npm test",
     "dj:generate": "tsx scripts/dj-generate.ts",
-    "ollama:setup": "tsx scripts/ollama-setup.ts"
+    "ollama:setup": "tsx scripts/ollama-setup.ts",
+    "music:generate": "tsx scripts/music-generate.ts"
   },
   "dependencies": {
     "next": "^16.4.6",
