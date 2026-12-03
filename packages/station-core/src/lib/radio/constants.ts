@@ -22,10 +22,9 @@ export const DEAD_AIR_RETRY_MS = 5000;
 /** Clock resync while healthy and while degraded. */
 export const CLOCK_RESYNC_MS = 300_000;
 export const CLOCK_RESYNC_DEGRADED_MS = 30_000;
-/** Preview clock lands this long before the late-night start (Req 13.1). */
+/** Preview clock lands this long before the next themed block's start (Req 13.1). */
 export const DEBUG_JUMP_LEAD_MS = 30_000;
 /** Longest Haunted_Message in characters (Req 8.3). */
 export const HAUNTED_MESSAGE_MAX = 160;
 /** Longest Ghost_Guide step text in characters (Req 9.6). */
 export const GUIDE_STEP_MAX = 140;
-export const STATION_DISPLAY_NAME = "Godwoken Air";

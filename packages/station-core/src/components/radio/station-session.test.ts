@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createStationClock } from "../../lib/clock/station-clock";
 import { AIR_LOG_POLL_MS, DEAD_AIR_RETRY_MS, DEBUG_JUMP_LEAD_MS, JOINING_BOUND_MS, TICK_MS } from "../../lib/radio/constants";
-import { LEGACY_DIAL, STATION_FREQUENCY_TENTHS } from "../../test/legacy-station";
+import { LEGACY_DIAL, LEGACY_THEMES, STATION_FREQUENCY_TENTHS } from "../../test/legacy-station";
 import { loadRadioContent } from "../../test/radio-content";
 import { nextLateNightStart } from "../../lib/radio/debug-clock";
 import { EMPTY_AIR_LOG, assetUrl, programAt } from "../../lib/radio/program";
@@ -97,6 +97,7 @@ function harness(opts: { syncFails?: boolean; airLog?: () => Promise<AirLog>; de
     },
     program,
     dialSpec: LEGACY_DIAL,
+    themes: LEGACY_THEMES,
     monotonicNow: () => mono,
     setTimer,
     debugEnabled: opts.debugEnabled ?? false,
@@ -339,7 +340,7 @@ describe("Station_Session", () => {
     const h = await tunedIn({ debugEnabled: true });
     const before = h.session.stationNow();
     h.session.jumpToLateNight();
-    const target = nextLateNightStart(before, program.base.blockConfig)! - DEBUG_JUMP_LEAD_MS;
+    const target = nextLateNightStart(before, program.base.blockConfig, LEGACY_THEMES)! - DEBUG_JUMP_LEAD_MS;
     expect(Math.abs(h.view().stationNowMs - target)).toBeLessThan(50);
     expect(h.view().debugOffsetMs).not.toBe(0);
     // The late-night block starts at the first item boundary at or after the window start.

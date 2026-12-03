@@ -6,7 +6,7 @@ import type { LicenseRow } from "../licenses/types";
 import { NUM_RUNS, ok } from "../scheduler/testing/helpers";
 import type { PlaylistEntry } from "../scheduler/types";
 import { generatedFileFor, isGeneratedFile, mergeGeneratedMusic } from "./catalog";
-import { HOUSE_BAND } from "./constants";
+import { HOUSE_BAND } from "../../test/legacy-station";
 import type { GeneratedTrack } from "./types";
 
 const BLOCKS = ["evening", "late-night"] as const;

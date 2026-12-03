@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState, type FormEvent } from "react";
-import { hauntedMessage } from "../../lib/radio/haunted-messages";
+import { hauntedMessage, type NoticeTexts } from "../../lib/radio/notices";
 import { remaining } from "../../lib/radio/request-slip";
 import { DEDICATION_MAX, DISPLAY_NAME_MAX } from "../../lib/requests/constants";
 import type { SlipForm, SlipView } from "./request-slip-controller";
@@ -11,8 +11,24 @@ function minutesText(m: number): string {
   return m <= 0 ? "any moment now" : m === 1 ? "in about a minute" : `in about ${m} minutes`;
 }
 
-/** The request slip (Req 11). All status text is visible; data-request-status exposes it to automation. */
-export function RequestSlip({ view, onSubmit, onRetryCatalog }: { view?: SlipView; onSubmit: (f: SlipForm) => Promise<boolean>; onRetryCatalog: () => void }) {
+/**
+ * The request slip (Req 11). All status text is visible; data-request-status exposes it to automation. Its notices
+ * are skin.copy.notices and its send button reads skin.copy.labels.send of the station config (station-template
+ * tasks 9.10 and 9.12).
+ */
+export function RequestSlip({
+  view,
+  notices,
+  sendLabel = "Send the slip",
+  onSubmit,
+  onRetryCatalog,
+}: {
+  view?: SlipView;
+  notices: NoticeTexts;
+  sendLabel?: string;
+  onSubmit: (f: SlipForm) => Promise<boolean>;
+  onRetryCatalog: () => void;
+}) {
   const [form, setForm] = useState<SlipForm>(EMPTY);
   const id = useId();
 
@@ -31,7 +47,7 @@ export function RequestSlip({ view, onSubmit, onRetryCatalog }: { view?: SlipVie
       if (accepted) setForm(EMPTY);
     });
   };
-  const msg = d?.message ? hauntedMessage(d.message) : undefined;
+  const msg = d?.message ? hauntedMessage(d.message, notices) : undefined;
 
   return (
     <section className="slip" aria-labelledby={`${id}-title`} data-request-status={status ?? "none"}>
@@ -55,7 +71,7 @@ export function RequestSlip({ view, onSubmit, onRetryCatalog }: { view?: SlipVie
         </select>
         {catalogState === "error" ? (
           <div className="slip__retry">
-            <p>{hauntedMessage("request-network").opening} The record list did not arrive.</p>
+            <p>{hauntedMessage("request-network", notices).opening} The record list did not arrive.</p>
             <button type="button" className="btn btn--small" onClick={onRetryCatalog}>
               Try the list again
             </button>
@@ -90,7 +106,7 @@ export function RequestSlip({ view, onSubmit, onRetryCatalog }: { view?: SlipVie
         </span>
 
         <button type="submit" className="btn btn--primary slip__send" disabled={!canSubmit}>
-          {submitting ? "Sending…" : "Send the slip"}
+          {submitting ? "Sending…" : sendLabel}
         </button>
       </form>
 

@@ -1,20 +1,25 @@
 "use client";
 import { useEffect } from "react";
-import { GUIDE_TEXT, type GuideState } from "../../lib/radio/guide";
-import { hauntedMessage, type HauntedCode } from "../../lib/radio/haunted-messages";
+import { guideStepText, type GuideCopy, type GuideState } from "../../lib/radio/guide";
+import { hauntedMessage, type HauntedCode, type NoticeTexts } from "../../lib/radio/notices";
 
 /**
- * Wisp, the ghost guide (Req 9.1 to 9.8). The bubble never blocks controls: the wrapper has
- * pointer-events: none and only Wisp's own buttons take input.
+ * The station's listener guide (Req 9.1 to 9.8). Its name and the text of each step are skin.copy.guide, and its
+ * comments are skin.copy.notices (station-template task 9.10). The bubble never blocks controls: the wrapper has
+ * pointer-events: none and only the guide's own buttons take input.
  */
 export function GhostGuide({
   guide,
+  copy,
+  notices,
   condition,
   onDismiss,
   onEscape,
   onAskWisp,
 }: {
   guide: GuideState;
+  copy: GuideCopy;
+  notices: NoticeTexts;
   condition?: HauntedCode;
   onDismiss: () => void;
   onEscape: () => void;
@@ -30,9 +35,9 @@ export function GhostGuide({
     return () => document.removeEventListener("keydown", onKey);
   }, [step, onEscape]);
 
-  const msg = condition ? hauntedMessage(condition) : undefined;
+  const msg = condition ? hauntedMessage(condition, notices) : undefined;
   return (
-    <aside className="wisp" aria-label="Wisp, the station ghost" data-guide-step={step ?? "none"}>
+    <aside className="wisp" aria-label={`${copy.name}, the station guide`} data-guide-step={step ?? "none"}>
       <div className="wisp__figure" aria-hidden="true">
         <svg viewBox="0 0 64 72" width="64" height="72">
           <path className="wisp__body" d="M32 4C17 4 8 15 8 30v34l8-6 8 6 8-6 8 6 8-6 8 6V30C56 15 47 4 32 4z" />
@@ -44,9 +49,9 @@ export function GhostGuide({
       <div className="wisp__talk">
         {step ? (
           <div className="wisp__bubble" role="note">
-            <p>{GUIDE_TEXT[step]}</p>
+            <p>{guideStepText(copy, step)}</p>
             <button type="button" className="btn btn--small" onClick={onDismiss}>
-              Got it, Wisp
+              {`Got it, ${copy.name}`}
             </button>
           </div>
         ) : null}
@@ -56,7 +61,7 @@ export function GhostGuide({
           </p>
         ) : null}
         <button type="button" className="btn btn--small wisp__ask" onClick={onAskWisp}>
-          Ask Wisp
+          {`Ask ${copy.name}`}
         </button>
       </div>
     </aside>

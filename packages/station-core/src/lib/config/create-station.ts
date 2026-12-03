@@ -8,10 +8,11 @@ import { buildContentRules, parseBannedTerms } from "../dj/content-rules";
 import { checkPersonas, parsePersona, personaFileName, type PersonaLoadError } from "../dj/persona";
 import type { ContentRules, Persona } from "../dj/types";
 import { indexManifest } from "../licenses/index-manifest";
-import { defaultDialUnit, dialSpecOf, type DialSpec } from "../radio/dial";
+import { radioLookOf, type RadioContent } from "../radio/content";
+import { dialSpecOf } from "../radio/dial";
 import { CSS_VARS } from "../radio/palette";
-import type { ProgramContext } from "../radio/program";
 import { loadModerationRules, type ModerationRules } from "../requests/moderation";
+import { requestRulesOf } from "../requests/rules";
 import type { RequestContent } from "../requests/server/handlers";
 import { normalizeBlocks, type NormalizedBlockConfig } from "../scheduler/block-grid";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "../scheduler/load-inputs";
@@ -33,21 +34,15 @@ export interface ResolvedSkin {
   copy: SkinConfig["copy"];
 }
 
-/** Everything the app, the radio and the Request_API read about one station. */
-export interface Station {
+/**
+ * Everything the app, the radio and the Request_API read about one station: the radio's content (its programme, the
+ * persona names, the dial and every word and look value the UI shows, from the config) plus the loader's extras.
+ */
+export interface Station extends RadioContent {
   config: ValidStationConfig;
-  /** Base schedule inputs, the request overlay and the resolver context: what every client computes the air from. */
-  program: ProgramContext;
   personas: Persona[];
-  /** personaId → fictional display name. */
-  personaNames: Readonly<Record<string, string>>;
-  /** The station's dial as the dial functions take it, with the core's page step when the config names none. */
-  dial: DialSpec;
-  /** The unit the dial prints: skin.copy.labels.dialUnit (such as "kc"), else "MHz" on FM and "kHz" on AM. */
-  dialUnit: string;
-  /** identity.name: the name the dial reads out and the DJ copy may quote. */
-  stationName: string;
   rules: ContentRules;
+  /** The radio's skin plus the palettes and their CSS custom properties. */
   skin: ResolvedSkin;
   /** The content the Request_API route handlers read. */
   requests: RequestContent;
@@ -240,15 +235,15 @@ export function createStation(input: { config: StationConfig; content: StationCo
   const licenses = indexManifest(manifest);
   const base = { seed: config.seed, playlist, manifest, segments, blockConfig };
   return {
+    ...radioLookOf(config),
     config,
     program: { base, overlay: { licenses, blockConfig, playlist }, resolve: { licenses, blockConfig } },
     personas,
     personaNames: Object.freeze(Object.fromEntries(config.personas.map((p) => [p.id, p.displayName]))),
+    // The station's dial, with the core's page step when the config names none.
     dial: dialSpecOf(config.dial),
-    dialUnit: config.skin.copy.labels.dialUnit ?? defaultDialUnit(config.dial.band),
-    stationName: config.identity.name,
     rules,
     skin: resolveSkin(config.skin),
-    requests: { personas, rules, moderation, blockConfig, playlist, licenses, base },
+    requests: { personas, rules, moderation, blockConfig, playlist, licenses, base, requestRules: requestRulesOf(config) },
   };
 }

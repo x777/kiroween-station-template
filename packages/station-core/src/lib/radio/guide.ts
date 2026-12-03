@@ -1,13 +1,20 @@
-// Ghost_Guide ("Wisp") reducer (Req 9.1 to 9.4, 9.6, 9.7, 9.10).
+// The listener guide's reducer (Req 9.1 to 9.4, 9.6, 9.7, 9.10). The steps, their order and the reducer stay in the
+// core; the guide's name and the words of each step come from skin.copy.guide of the station config
+// (station-template task 9.10).
 
 export type GuideStep = "tune-in" | "dial" | "request";
 export const GUIDE_ORDER: readonly GuideStep[] = ["tune-in", "dial", "request"];
 
-export const GUIDE_TEXT: Readonly<Record<GuideStep, string>> = Object.freeze({
-  "tune-in": "Psst, I'm Wisp. Press Tune in and the station will find you. I promise it only haunts a little.",
-  dial: "Turn the dial, or use the arrow keys. Static means nobody's home. The lamp glows when you land on Godwoken Air.",
-  request: "Got a song in mind? Fill in a request slip and send it. The host may read your name on air.",
-});
+/** skin.copy.guide: the guide's name and the text of each step (the Config_Validator requires one per GUIDE_ORDER step). */
+export interface GuideCopy {
+  name: string;
+  steps: readonly { id: string; text: string }[];
+}
+
+/** The station's words for one step of the guide. */
+export function guideStepText(guide: GuideCopy, step: GuideStep): string {
+  return guide.steps.find((s) => s.id === step)?.text ?? "";
+}
 
 export type GuideEvent =
   | { type: "load"; seen: boolean }

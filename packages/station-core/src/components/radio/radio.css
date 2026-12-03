@@ -1,39 +1,16 @@
 /*
- * Godwoken Air: a walnut valve radio for the evening show, a cold phosphor set after dark.
- * Palettes mirror packages/station-core/src/lib/radio/palette.ts exactly (checked by palette.test.ts).
- * Imagery is CSS and inline SVG only; fonts are system fonts (Req 15.1).
+ * The retro radio's structure (station-template task 9.13): layout, sizes, spacing, motion and the colour roles,
+ * read from the --radio-* custom properties. It holds no station's look: each app's skin.css declares the --radio-*
+ * values per [data-theme="<name>"] from skin.themes of its config, the --font-display and --font-type stacks from
+ * skin.fonts, the styles of its skin.effects classes (cabinet--tube-glow, cabinet--grain, cabinet--scanlines,
+ * cabinet--cursor-blink) and any theme-specific decoration. Imagery is CSS and inline SVG only (Req 15.1).
+ * Apps import it as "@station/core/components/radio/radio.css", before their own skin.css.
  */
 
-[data-theme="evening"] {
-  --radio-bg: #1b120c;
-  --radio-surface: #2c1d12;
-  --radio-text: #f4e6cf;
-  --radio-muted: #cdb79a;
-  --radio-accent: #ffb347;
-  --radio-outline: #ffb347;
-  --radio-lamp-on: #ff5a36;
-  --radio-lamp-off: #5a4636;
-}
-
-[data-theme="late-night"] {
-  --radio-bg: #07090d;
-  --radio-surface: #0f1620;
-  --radio-text: #d7e3e8;
-  --radio-muted: #9fb3bd;
-  --radio-accent: #7fe0c4;
-  --radio-outline: #7fe0c4;
-  --radio-lamp-on: #7fe0c4;
-  --radio-lamp-off: #2a3a44;
-}
-
 :root {
-  color-scheme: dark;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font-type: "American Typewriter", "Courier New", Courier, monospace;
   --target: 44px;
   --radius: 14px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 * {
@@ -44,8 +21,6 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background: #07090d;
-  color: #f4e6cf;
   font-family: var(--font-display);
   -webkit-text-size-adjust: 100%;
 }
@@ -78,17 +53,6 @@ body {
   transition: background-color 600ms var(--ease), color 600ms var(--ease);
 }
 
-.radio::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: var(--grain);
-  opacity: 0.18;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-}
-
 @media (min-width: 900px) {
   .radio {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -101,6 +65,7 @@ body {
   min-width: 0;
 }
 
+/* An empty overlay behind the radio; a station's skin.css may give it a look per theme. */
 .radio__fog {
   position: absolute;
   inset: 0;
@@ -108,23 +73,6 @@ body {
   pointer-events: none;
   opacity: 0;
   transition: opacity 900ms var(--ease);
-  background:
-    radial-gradient(ellipse 40% 18% at 20% 85%, rgba(127, 224, 196, 0.08), transparent 70%),
-    radial-gradient(ellipse 50% 22% at 75% 65%, rgba(159, 179, 189, 0.07), transparent 70%);
-}
-
-.radio[data-theme="late-night"] .radio__fog {
-  opacity: 1;
-  animation: fog-drift 38s ease-in-out infinite alternate;
-}
-
-@keyframes fog-drift {
-  from {
-    transform: translate3d(-3%, 0, 0);
-  }
-  to {
-    transform: translate3d(4%, -2%, 0);
-  }
 }
 
 /* ---------- Focus and buttons ---------- */
@@ -195,25 +143,12 @@ button:disabled {
   padding: clamp(1rem, 3vw, 2.25rem);
   padding-bottom: clamp(1.5rem, 4vw, 2.75rem);
   border-radius: 28px 28px 18px 18px;
-  background:
-    repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px),
-    linear-gradient(170deg, color-mix(in srgb, var(--radio-surface) 70%, #5b3a1f) 0%, var(--radio-surface) 45%, color-mix(in srgb, var(--radio-surface) 70%, black) 100%);
+  background: var(--radio-surface);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.08),
     inset 0 -10px 24px rgba(0, 0, 0, 0.45),
     0 30px 60px -20px rgba(0, 0, 0, 0.8),
     0 0 0 1px rgba(0, 0, 0, 0.5);
-}
-
-.cabinet[data-theme="late-night"] {
-  background:
-    repeating-linear-gradient(0deg, rgba(127, 224, 196, 0.03) 0 1px, transparent 1px 4px),
-    linear-gradient(170deg, #142130 0%, var(--radio-surface) 50%, #05080c 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(127, 224, 196, 0.15),
-    inset 0 -10px 24px rgba(0, 0, 0, 0.6),
-    0 0 80px -30px rgba(127, 224, 196, 0.45),
-    0 30px 60px -20px rgba(0, 0, 0, 0.9);
 }
 
 .cabinet__crown {
@@ -245,7 +180,6 @@ button:disabled {
   letter-spacing: -0.01em;
   line-height: 1;
   color: var(--radio-text);
-  text-shadow: 0 0 24px color-mix(in srgb, var(--radio-accent) 35%, transparent);
 }
 
 .cabinet__tagline {
@@ -268,7 +202,6 @@ button:disabled {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--radio-accent);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--radio-accent) 50%, transparent);
 }
 
 .cabinet__body {
@@ -308,7 +241,7 @@ button:disabled {
   width: 42px;
   height: 14px;
   border-radius: 0 0 10px 10px;
-  background: #0b0705;
+  background: color-mix(in srgb, var(--radio-bg) 50%, black);
 }
 
 /* ---------- Lamp ---------- */
@@ -326,7 +259,6 @@ button:disabled {
 
 .lamp__fill {
   fill: var(--radio-lamp-on);
-  filter: drop-shadow(0 0 6px var(--radio-lamp-on)) drop-shadow(0 0 14px var(--radio-lamp-on));
 }
 
 .lamp__ring {
@@ -359,20 +291,6 @@ button:disabled {
   }
 }
 
-.radio[data-theme="late-night"] .lamp[data-lamp="on"] .lamp__fill {
-  animation: lamp-breathe 4.5s ease-in-out infinite;
-}
-
-@keyframes lamp-breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
-
 /* ---------- Controls ---------- */
 
 .controls {
@@ -402,7 +320,7 @@ button:disabled {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f5ddb0, #8a6a3e 55%, #3b2a17);
+  background: radial-gradient(circle at 35% 30%, var(--radio-text), var(--radio-muted) 55%, var(--radio-bg));
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
   transition: transform 200ms var(--ease);
 }
@@ -513,7 +431,6 @@ button:disabled {
   font-weight: 700;
   color: var(--radio-accent);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 12px color-mix(in srgb, var(--radio-accent) 45%, transparent);
 }
 
 .dial__station {
@@ -608,7 +525,6 @@ button:disabled {
   margin-left: -1.5px;
   border-radius: 2px;
   background: var(--radio-lamp-on);
-  box-shadow: 0 0 10px var(--radio-lamp-on);
   transition: left 160ms var(--ease);
 }
 
@@ -713,19 +629,14 @@ button:disabled {
   font-size: 0.95rem;
 }
 
+/* The fault screen sits outside the themed radio; a station's skin.css gives it the --radio-* values. */
 .radio-fault {
   display: grid;
   place-content: center;
   min-height: 100vh;
   padding: 2rem;
-  background: #07090d;
-  color: #d7e3e8;
-  --radio-accent: #7fe0c4;
-  --radio-outline: #7fe0c4;
-  --radio-muted: #9fb3bd;
-  --radio-surface: #0f1620;
-  --radio-text: #d7e3e8;
-  --radio-bg: #07090d;
+  background: var(--radio-bg, black);
+  color: var(--radio-text, white);
 }
 
 /* ---------- Request slip ---------- */
@@ -752,7 +663,7 @@ button:disabled {
   height: 18px;
   margin-left: -9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e9e1d0, #7b6d58);
+  background: radial-gradient(circle at 35% 30%, var(--radio-text), var(--radio-muted));
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
@@ -856,7 +767,7 @@ button:disabled {
   border-style: dashed;
 }
 
-/* ---------- Wisp ---------- */
+/* ---------- Guide ---------- */
 
 .wisp {
   position: relative;
@@ -999,7 +910,7 @@ button:disabled {
   }
 }
 
-/* ---------- Reduced motion (Req 14.4) ---------- */
+/* ---------- Reduced motion (Req 14.4): also stills every animation a skin.css adds ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,

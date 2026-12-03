@@ -7,6 +7,7 @@ import { arbScheduleInputs } from "../scheduler/testing/arbitraries";
 import { DAY, lateWindow } from "../scheduler/testing/helpers";
 import type { BlockConfig } from "../scheduler/types";
 import { readJson } from "../../test/dj-content";
+import { LEGACY_THEMES } from "../../test/legacy-station";
 import { DEBUG_JUMP_LEAD_MS } from "./constants";
 import { jumpOffset, nextLateNightStart } from "./debug-clock";
 import { NUM_RUNS } from "./testing/arbitraries";
@@ -32,7 +33,7 @@ describe("debug clock", () => {
       fc.property(arbConfig, arbT, fc.boolean(), (cfg, t0, nearStart) => {
         // Bias toward just before and after a window start.
         const t = nearStart ? refNext(t0, cfg) - DEBUG_JUMP_LEAD_MS + (t0 % 3) - 1 : t0;
-        const s = nextLateNightStart(t, cfg)!;
+        const s = nextLateNightStart(t, cfg, LEGACY_THEMES)!;
         expect(s).toBe(refNext(t, cfg));
         expect(s).toBeGreaterThan(t + DEBUG_JUMP_LEAD_MS);
         const starts = [utcDateOf(t), addDays(utcDateOf(t), 1)]
@@ -41,7 +42,7 @@ describe("debug clock", () => {
           .map((iv) => iv.startMs);
         expect(starts).toContain(s);
         expect(starts.some((x) => x > t + DEBUG_JUMP_LEAD_MS && x < s)).toBe(false);
-        expect(t + jumpOffset(t, cfg)).toBe(s - DEBUG_JUMP_LEAD_MS);
+        expect(t + jumpOffset(t, cfg, LEGACY_THEMES)).toBe(s - DEBUG_JUMP_LEAD_MS);
       }),
       { numRuns: NUM_RUNS * 3 },
     );

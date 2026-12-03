@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { REQUEST_STATUS_POLL_MS } from "../../lib/radio/constants";
 import { REJECT_REASON_TEXT } from "../../lib/requests/reject-reason";
-import { STORAGE_KEYS, createRequestSlipController, type FetchJson, type JsonResponse, type StoragePort } from "./request-slip-controller";
+import { STORAGE_KEYS } from "../../test/legacy-station";
+import { createRequestSlipController, type FetchJson, type JsonResponse, type StoragePort } from "./request-slip-controller";
 
 const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";
 const NOW = Date.UTC(2026, 10, 26, 20, 0, 0);
@@ -36,6 +37,7 @@ function harness(routes: Record<string, Route>, stored: Record<string, string> =
   const c = createRequestSlipController({
     fetchJson,
     storage,
+    storageKeys: STORAGE_KEYS,
     getListenerToken: () => TOKEN,
     setTimer: (ms, fn) => {
       const t = { ms, fn, alive: true };

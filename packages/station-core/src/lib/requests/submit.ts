@@ -1,11 +1,13 @@
 // Submission pipeline (Req 1, 2, 3, 4). Pure: state in, state out; time, keys and ids are injected.
+// The limits are the station's Request_Rules (station-template task 9.14), today's by default.
 import type { LicenseIndex } from "../licenses/types";
 import type { Playlist } from "../scheduler/types";
 import { isRequestable } from "./catalog";
-import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN, MAX_BODY_BYTES, QUEUE_CAPACITY, REQUEST_ID_BITS } from "./constants";
+import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN, MAX_BODY_BYTES, REQUEST_ID_BITS } from "./constants";
 import { moderate, type ModerationRules } from "./moderation";
 import { recordSubmission, withinRateLimit } from "./rate-limit";
 import { REJECT_REASON_TEXT, type RejectReason } from "./reject-reason";
+import { DEFAULT_REQUEST_RULES, type RequestRules } from "./rules";
 import { isActive } from "./status";
 import type { CryptoPort, RequestRecord2, RequestState, RequestSubmission, SubmitResponse } from "./types";
 
@@ -58,11 +60,11 @@ export function parseSubmission(rawBody: unknown): ParsedSubmission {
 export const listenerKeyOf = (crypto: CryptoPort, token: string) => crypto.keyedHash(`listener:${token}`);
 export const networkKeyOf = (crypto: CryptoPort, address: string) => crypto.keyedHash(`network:${address}`);
 
-function activeCount(state: RequestState, t: number, listenerKey?: string): number {
+function activeCount(state: RequestState, t: number, rules: RequestRules, listenerKey?: string): number {
   let n = 0;
   for (const r of Object.values(state.records)) {
     if (listenerKey !== undefined && r.listenerKey !== listenerKey) continue;
-    if (isActive(r, state.airLog, t)) n++;
+    if (isActive(r, state.airLog, t, rules)) n++;
   }
   return n;
 }
@@ -72,7 +74,12 @@ function activeCount(state: RequestState, t: number, listenerKey?: string): numb
  * then store a `queued` record. A rejected submission is stored as a `rejected` record only
  * when a Listener_Token was present (Req 1.5). The raw token and address never enter state.
  */
-export function submitRequest(state: RequestState, rawBody: unknown, ctx: SubmitContext): { state: RequestState; response: SubmitResponse } {
+export function submitRequest(
+  state: RequestState,
+  rawBody: unknown,
+  ctx: SubmitContext,
+  rules: RequestRules = DEFAULT_REQUEST_RULES,
+): { state: RequestState; response: SubmitResponse } {
   const t = ctx.stationTime;
   const parsed = parseSubmission(rawBody);
   const networkKey = networkKeyOf(ctx.crypto, ctx.networkAddress);
@@ -97,15 +104,15 @@ export function submitRequest(state: RequestState, rawBody: unknown, ctx: Submit
   const sub = parsed.submission;
   const listenerKey = listenerKeyOf(ctx.crypto, sub.listenerToken);
 
-  if (!withinRateLimit(state.counters, listenerKey, networkKey, t)) return reject(state, "rate_limited", sub.listenerToken, sub.trackFile);
+  if (!withinRateLimit(state.counters, listenerKey, networkKey, t, rules)) return reject(state, "rate_limited", sub.listenerToken, sub.trackFile);
   // Counted from here on, even if a later check rejects it (Req 4.4).
-  const counted: RequestState = { ...state, counters: recordSubmission(state.counters, listenerKey, networkKey, t) };
+  const counted: RequestState = { ...state, counters: recordSubmission(state.counters, listenerKey, networkKey, t, rules) };
 
-  if (activeCount(counted, t, listenerKey) > 0) return reject(counted, "rate_limited", sub.listenerToken, sub.trackFile);
-  const mod = moderate(sub.displayName, sub.dedication, ctx.moderation);
+  if (activeCount(counted, t, rules, listenerKey) > 0) return reject(counted, "rate_limited", sub.listenerToken, sub.trackFile);
+  const mod = moderate(sub.displayName, sub.dedication, ctx.moderation, rules);
   if (!mod.ok) return reject(counted, mod.reason, sub.listenerToken, sub.trackFile);
   if (!isRequestable(sub.trackFile, ctx.playlist, ctx.licenses)) return reject(counted, "not_in_catalog", sub.listenerToken, sub.trackFile);
-  if (activeCount(counted, t) >= QUEUE_CAPACITY) return reject(counted, "queue_full", sub.listenerToken, sub.trackFile);
+  if (activeCount(counted, t, rules) >= rules.queueCapacity) return reject(counted, "queue_full", sub.listenerToken, sub.trackFile);
 
   const record: RequestRecord2 = {
     requestId: ctx.crypto.randomId(REQUEST_ID_BITS),

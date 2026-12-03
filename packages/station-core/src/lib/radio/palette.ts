@@ -1,7 +1,8 @@
-// Theme palettes and the WCAG 2.x contrast formula (Req 10.5, 14.3). app/globals.css uses the same
-// values; palette.test.ts checks both, so the contrast test covers the shipped CSS.
-import type { ThemeName } from "./theme";
+// Theme palette tokens and the WCAG 2.x contrast formula (Req 10.5, 14.3). The palettes themselves are station look
+// values: skin.themes of the station config, which a station's skin.css declares as the CSS_VARS custom properties per
+// [data-theme="<name>"] (station-template tasks 9.11 and 9.13). The validator checks every theme's contrast.
 
+/** The eight colour tokens of a theme, each "#rrggbb" (PaletteTokens of the Config_Schema). */
 export interface Palette {
   background: string;
   surface: string;
@@ -12,29 +13,6 @@ export interface Palette {
   lampOn: string;
   lampOff: string;
 }
-
-export const PALETTES: Readonly<Record<ThemeName, Palette>> = Object.freeze({
-  evening: Object.freeze({
-    background: "#1b120c",
-    surface: "#2c1d12",
-    text: "#f4e6cf",
-    mutedText: "#cdb79a",
-    accent: "#ffb347",
-    outline: "#ffb347",
-    lampOn: "#ff5a36",
-    lampOff: "#5a4636",
-  }),
-  "late-night": Object.freeze({
-    background: "#07090d",
-    surface: "#0f1620",
-    text: "#d7e3e8",
-    mutedText: "#9fb3bd",
-    accent: "#7fe0c4",
-    outline: "#7fe0c4",
-    lampOn: "#7fe0c4",
-    lampOff: "#2a3a44",
-  }),
-});
 
 /** CSS custom property name for each palette token. */
 export const CSS_VARS: Readonly<Record<keyof Palette, string>> = Object.freeze({

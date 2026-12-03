@@ -2,9 +2,10 @@
 // Wires the browser fetch and storage to the request-slip controller. No logic beyond wiring.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { browserFetchJson, createListenerToken, createStorage } from "./browser-ports";
-import { createRequestSlipController, type RequestSlipController, type SlipForm, type SlipView } from "./request-slip-controller";
+import { createRequestSlipController, type RequestSlipController, type SlipForm, type SlipView, type StorageKeys } from "./request-slip-controller";
 
-export function useRequestSlip(stationNow: () => number) {
+/** `storageKeys` are the station's (storageKeysFor its identity.name); keep them stable, new keys start a new controller. */
+export function useRequestSlip(stationNow: () => number, storageKeys: StorageKeys) {
   const [view, setView] = useState<SlipView | undefined>(undefined);
   const ref = useRef<RequestSlipController | null>(null);
   const nowRef = useRef(stationNow);
@@ -18,7 +19,8 @@ export function useRequestSlip(stationNow: () => number) {
     const controller = createRequestSlipController({
       fetchJson: browserFetchJson,
       storage,
-      getListenerToken: createListenerToken(storage),
+      storageKeys,
+      getListenerToken: createListenerToken(storage, storageKeys.listenerToken),
       setTimer: (ms, fn) => {
         const id = setTimeout(fn, ms);
         return () => clearTimeout(id);
@@ -33,7 +35,7 @@ export function useRequestSlip(stationNow: () => number) {
       controller.dispose();
       ref.current = null;
     };
-  }, []);
+  }, [storageKeys]);
 
   const actions = useMemo(
     () => ({

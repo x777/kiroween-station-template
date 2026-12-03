@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { NowPlaying, ScheduleItem } from "../scheduler/types";
 import { loadRadioContent } from "../../test/radio-content";
+import { LEGACY_TEXT_CONTEXT } from "../../test/legacy-station";
 import { itemText, nowPlayingText, offAirLine } from "./now-playing-text";
 
 const { personaNames } = loadRadioContent();
-const ctx = { personaNames };
+const ctx = { ...LEGACY_TEXT_CONTEXT, personaNames };
 const base = { startMs: 0, durationMs: 1000, endMs: 1000 };
 const item = (over: Partial<ScheduleItem>): ScheduleItem => ({ id: "2026-11-26#4", type: "music", blockId: "evening", personaId: "evening-host", ...base, ...over });
 const np = (it: ScheduleItem): NowPlaying => ({ item: it, offsetMs: 0, blockId: it.blockId, ...(it.personaId ? { personaId: it.personaId } : {}), status: "ok" });

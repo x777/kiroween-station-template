@@ -1,10 +1,12 @@
 // Honest now-playing text (Req 1.8, 2.9, 6.3 to 6.9, 6.12, 14.6). Text is taken only from the
 // Schedule_Item (titles and artists the scheduler copied from the License_Manifest), the persona
-// display names, and fixed station copy. Anything that looks like a path, id or number run is dropped.
-import type { BlockId, LegacyBlockId, NowPlaying, ScheduleItem } from "../scheduler/types";
-import { STATION_DISPLAY_NAME } from "./constants";
-import { hauntedText } from "./haunted-messages";
+// display names, and the station's own copy. Anything that looks like a path, id or number run is dropped.
+// The station's copy is its config (station-template task 9.11): identity.name, blocks[].name and the
+// skin.copy.notices words, so the text stays visible for every station (Req 9.6).
+import type { BlockId, NowPlaying, ScheduleItem } from "../scheduler/types";
+import { hauntedText, type NoticeTexts } from "./notices";
 import type { RadioState } from "./radio-state";
+import type { ShowText } from "./theme";
 
 export interface NowPlayingText {
   primary: string;
@@ -12,25 +14,46 @@ export interface NowPlayingText {
 }
 
 export interface TextContext {
-  /** personaId → displayName from content/personas. */
+  /** personaId → displayName from the station's personas. */
   personaNames: Readonly<Record<string, string>>;
+  /** identity.name of the station config. */
+  stationName: string;
+  /** blockId → show name, blocks[].name of the station config. */
+  showNames: Readonly<Record<string, string>>;
+  /** skin.copy.notices of the station config: the static dial reads the empty-frequency notice. */
+  notices: NoticeTexts;
 }
 
 export const JOINING_TEXT = "Joining the broadcast…";
 export const UNKNOWN_TRACK_TEXT = "A record from the station library";
-export const STATION_BREAK_TEXT = "Godwoken Air, station break";
 export const UNKNOWN_HOST_TEXT = "Your host";
 export const FADING_SUFFIX = " fading out";
-export const WAITING_TEXT = "Godwoken Air is waiting on the dial.";
+/** The show name of a block the station's grid does not name. */
+export const UNKNOWN_SHOW_TEXT = "the broadcast";
 
-const BLOCK_NAME: Readonly<Record<LegacyBlockId, string>> = { evening: "the evening show", "late-night": "the late-night show" };
+/** What an ident or a bed shows: "<station>, station break". */
+export const stationBreakText = (stationName: string): string => `${stationName}, station break`;
+/** The off line with nothing on air yet: "<station> is waiting on the dial." */
+export const waitingText = (stationName: string): string => `${stationName} is waiting on the dial.`;
 
-/**
- * The show name of any block id. A block the legacy table does not name reads the evening show, as the two-block
- * engine did; station-template task 9.11 takes show names from blocks[].name of the station config.
- */
-export function showNameFor(blockId: BlockId): string {
-  return blockId === "late-night" ? BLOCK_NAME["late-night"] : BLOCK_NAME.evening;
+/** The text context of a station's radio content: its names, show names and notice words. */
+export function textContextOf(content: {
+  personaNames: Readonly<Record<string, string>>;
+  stationName: string;
+  shows: Readonly<Record<string, ShowText>>;
+  skin: { copy: { notices: NoticeTexts } };
+}): TextContext {
+  return {
+    personaNames: content.personaNames,
+    stationName: content.stationName,
+    showNames: Object.fromEntries(Object.entries(content.shows).map(([blockId, show]) => [blockId, show.name])),
+    notices: content.skin.copy.notices,
+  };
+}
+
+/** The show name of a block: blocks[].name of the station config. */
+export function showNameFor(blockId: BlockId, ctx: Pick<TextContext, "showNames">): string {
+  return Object.hasOwn(ctx.showNames, blockId) ? ctx.showNames[blockId]! : UNKNOWN_SHOW_TEXT;
 }
 
 const PATH_FRAGMENT = /public\/|\/audio\/|\.wav|\.mp3|\.json|:\/\//i;
@@ -73,10 +96,10 @@ export function itemText(item: ScheduleItem, ctx: TextContext, previous?: Schedu
     }
     case "ident":
     case "bed":
-      return { primary: STATION_BREAK_TEXT };
+      return { primary: stationBreakText(ctx.stationName) };
     case "silence":
     default: {
-      const before = previous && previous.type !== "silence" ? itemText(previous, ctx).primary : STATION_DISPLAY_NAME;
+      const before = previous && previous.type !== "silence" ? itemText(previous, ctx).primary : ctx.stationName;
       return { primary: `${before}${FADING_SUFFIX}` };
     }
   }
@@ -84,10 +107,10 @@ export function itemText(item: ScheduleItem, ctx: TextContext, previous?: Schedu
 
 /** While off: what the Tune in button will play (Req 1.8). */
 export function offAirLine(np: NowPlaying | undefined, ctx: TextContext): string {
-  if (!np) return WAITING_TEXT;
-  const block = showNameFor(np.blockId);
+  if (!np) return waitingText(ctx.stationName);
+  const block = showNameFor(np.blockId, ctx);
   const host = hostName(np.personaId ?? np.item.personaId, ctx) ?? "your host";
-  return `Now on ${STATION_DISPLAY_NAME}: ${block} with ${host}.`;
+  return `Now on ${ctx.stationName}: ${block} with ${host}.`;
 }
 
 export function nowPlayingText(state: RadioState, np: NowPlaying | undefined, previous: ScheduleItem | undefined, ctx: TextContext): NowPlayingText {
@@ -95,10 +118,10 @@ export function nowPlayingText(state: RadioState, np: NowPlaying | undefined, pr
     case "off":
       return { primary: offAirLine(np, ctx) };
     case "static":
-      return { primary: hauntedText("empty-frequency") };
+      return { primary: hauntedText("empty-frequency", ctx.notices) };
     case "joining":
       return { primary: JOINING_TEXT };
     default:
-      return np ? itemText(np.item, ctx, previous) : { primary: STATION_DISPLAY_NAME };
+      return np ? itemText(np.item, ctx, previous) : { primary: ctx.stationName };
   }
 }

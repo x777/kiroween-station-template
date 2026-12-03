@@ -4,10 +4,10 @@ import { describe, it } from "vitest";
 import { measureAudioDurationMs } from "../dj/audio-duration";
 import { testRules } from "../dj/testing/arbitraries";
 import { NUM_RUNS, ok } from "../scheduler/testing/helpers";
-import { planTracks, templateBrief } from "./brief";
+import { planTracks } from "./brief";
 import { EMPTY_CATALOG } from "./catalog";
 import { MUSIC_MAX_MS, MUSIC_MIN_MS } from "./constants";
-import { renderTracks } from "./generate";
+import { renderTracks, templateBrief } from "../../test/legacy-music";
 import { ScriptedMusic, arbRenderBehavior } from "./testing/fakes";
 
 const signal = new AbortController().signal;

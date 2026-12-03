@@ -12,9 +12,10 @@ import type { BlockConfig, Playlist, Schedule } from "../../scheduler/types";
 import { airLogView } from "../air-log";
 import { advance } from "../advance";
 import { requestableTracks } from "../catalog";
-import { AIR_LEAD_MS, MAX_BODY_BYTES, REQUEST_TTL_MS, STORE_WRITE_RETRIES } from "../constants";
+import { MAX_BODY_BYTES, STORE_WRITE_RETRIES } from "../constants";
 import type { ModerationRules } from "../moderation";
 import { REJECT_REASON_TEXT } from "../reject-reason";
+import { DEFAULT_REQUEST_RULES, type RequestRules } from "../rules";
 import { statusOf } from "../status";
 import { createRequestStore, type RequestStore } from "../store";
 import { listenerKeyOf, submitRequest } from "../submit";
@@ -32,6 +33,8 @@ export interface RequestContent {
   licenses: LicenseIndex;
   /** Inputs for scheduleForStationTime: the same base Schedule every client builds. */
   base: BaseScheduleInputs;
+  /** The station's request limits and cadence (requestRulesOf its config); today's when absent (Req 8.1 to 8.3). */
+  requestRules?: RequestRules;
 }
 
 export interface HandlerDeps {
@@ -98,6 +101,8 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
   const log = deps.log ?? ((m: string) => console.warn(m));
   const store = deps.store ?? createRequestStore(env, log);
   const crypto = deps.crypto ?? createCryptoPort(resolveSalt(env, log));
+  // The station's limits and cadence go to the selector, the submission pipeline, the status and the Air_Log.
+  const requestRules = content.requestRules ?? DEFAULT_REQUEST_RULES;
   const selectorCtx = {
     personas: content.personas,
     blockConfig: content.blockConfig,
@@ -109,7 +114,7 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
   /** Base Schedules covering now through the longest possible Air_Slot (now + lead + TTL). */
   function schedulesFor(t: number): Schedule[] {
     const out: Schedule[] = [];
-    for (const at of [t, t + AIR_LEAD_MS + REQUEST_TTL_MS]) {
+    for (const at of [t, t + requestRules.airLeadMs + requestRules.ttlMs]) {
       const s = scheduleForStationTime(at, content.base).schedule;
       if (!out.some((x) => x.date === s.date)) out.push(s);
     }
@@ -126,7 +131,7 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
       const events: string[] = [];
       let state = loaded;
       for (const schedule of schedulesFor(t)) {
-        const step = advance(state, schedule, t, selectorCtx);
+        const step = advance(state, schedule, t, selectorCtx, requestRules);
         state = step.state;
         for (const a of step.newAssignments) events.push(`${a.requestId} scheduled`);
         for (const r of step.rejections) events.push(`${r.requestId} rejected ${r.reason}`);
@@ -148,14 +153,19 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
       const body = await readBodyCapped(request, MAX_BODY_BYTES);
       const networkAddress = networkAddressOf(request);
       const res = await withState(t, (state) => {
-        const out = submitRequest(state, body, {
-          stationTime: t,
-          crypto,
-          networkAddress,
-          moderation: content.moderation,
-          playlist: content.playlist,
-          licenses: content.licenses,
-        });
+        const out = submitRequest(
+          state,
+          body,
+          {
+            stationTime: t,
+            crypto,
+            networkAddress,
+            moderation: content.moderation,
+            playlist: content.playlist,
+            licenses: content.licenses,
+          },
+          requestRules,
+        );
         const r = out.response;
         return { state: out.state, result: r, events: [`${r.requestId ?? "-"} ${r.status}${r.reason ? ` ${r.reason}` : ""}`] };
       });
@@ -171,7 +181,7 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
       const res = await withState(t, (state) => {
         const record = typeof requestId === "string" && Object.hasOwn(state.records, requestId) ? state.records[requestId] : undefined;
         if (!record || token === "" || listenerKeyOf(crypto, token) !== record.listenerKey) return { state, result: null };
-        const view = statusOf(record, state.airLog, t);
+        const view = statusOf(record, state.airLog, t, requestRules);
         return {
           state,
           result: {
@@ -191,7 +201,7 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
 
     async airLog() {
       const t = now();
-      const res = await withState(t, (state) => ({ state, result: airLogView(state, t, content.playlist) }));
+      const res = await withState(t, (state) => ({ state, result: airLogView(state, t, content.playlist, requestRules) }));
       return res.ok ? json(res.result) : json(RETRY_LATER, 503);
     },
 

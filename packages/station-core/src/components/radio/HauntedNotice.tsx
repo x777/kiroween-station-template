@@ -1,8 +1,8 @@
-import { hauntedMessage, type HauntedCode } from "../../lib/radio/haunted-messages";
+import { hauntedMessage, type HauntedCode, type NoticeTexts } from "../../lib/radio/notices";
 
-/** Visible Haunted_Message text; the icon is decoration (Req 7.7, 7.9, 8.6). */
-export function HauntedNotice({ code, onRetune, subtle }: { code: HauntedCode; onRetune?: () => void; subtle?: boolean }) {
-  const msg = hauntedMessage(code);
+/** Visible failure notice in the station's words, skin.copy.notices; the icon is decoration (Req 7.7, 7.9, 8.6). */
+export function HauntedNotice({ code, notices, onRetune, subtle }: { code: HauntedCode; notices: NoticeTexts; onRetune?: () => void; subtle?: boolean }) {
+  const msg = hauntedMessage(code, notices);
   return (
     <div className={`notice${subtle ? " notice--subtle" : ""}`} data-condition={code} role={code === "unknown" ? "alert" : undefined}>
       <svg className="notice__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">

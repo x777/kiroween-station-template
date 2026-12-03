@@ -2,6 +2,8 @@
 import type { Playlist } from "../scheduler/types";
 import { pickAssignment, sortAssignments } from "./codec";
 import { AIR_LOG_RETENTION_MS } from "./constants";
+import { DEFAULT_REQUEST_RULES, type RequestRules } from "./rules";
+import { assignmentFor } from "./status";
 import type { AirAssignment, RequestState } from "./types";
 
 export interface AirLogResponse {
@@ -24,11 +26,18 @@ export function slotEndMs(a: AirAssignment, playlist: Playlist): number {
 /**
  * Assignments whose slot ends at or after stationTime - AIR_LOG_RETENTION_MS. Each entry is
  * rebuilt with exactly the Air_Assignment fields, so no key, token or rejected record leaks.
+ * An assignment the Status_Function ignores, one aired after its record's TTL under the station's Request_Rules
+ * (station-template task 9.14), is not published either, so the air agrees with the request's status. The
+ * Request_Selector never makes such an assignment under the same rules.
  */
-export function airLogView(state: RequestState, stationTime: number, playlist: Playlist): AirLogResponse {
+export function airLogView(state: RequestState, stationTime: number, playlist: Playlist, rules: RequestRules = DEFAULT_REQUEST_RULES): AirLogResponse {
   const from = stationTime - AIR_LOG_RETENTION_MS;
+  const counts = (a: AirAssignment) => {
+    const record = Object.hasOwn(state.records, a.requestId) ? state.records[a.requestId] : undefined;
+    return !record || assignmentFor(record, { assignments: [a] }, rules) !== undefined;
+  };
   return {
     utcMs: stationTime,
-    assignments: sortAssignments(state.airLog.assignments.filter((a) => slotEndMs(a, playlist) >= from)).map(pickAssignment),
+    assignments: sortAssignments(state.airLog.assignments.filter((a) => slotEndMs(a, playlist) >= from && counts(a))).map(pickAssignment),
   };
 }

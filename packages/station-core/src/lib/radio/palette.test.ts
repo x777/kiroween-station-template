@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ROOT } from "../../test/dj-content";
-import { CSS_VARS, PALETTES, contrastRatio, type Palette } from "./palette";
-import type { ThemeName } from "./theme";
+import { LEGACY_FIXTURE_DIR, PALETTES, type ThemeName } from "../../test/legacy-station";
+import { CSS_VARS, contrastRatio, type Palette } from "./palette";
 
 const THEMES: ThemeName[] = ["evening", "late-night"];
 
@@ -25,7 +24,7 @@ describe("palette contrast (Req 10.5, 14.3)", () => {
   });
 
   it("app/globals.css defines the same values as PALETTES", () => {
-    const css = readFileSync(join(ROOT, "app/globals.css"), "utf8");
+    const css = readFileSync(join(LEGACY_FIXTURE_DIR, "globals.css"), "utf8");
     for (const theme of THEMES) {
       const block = new RegExp(`\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`).exec(css)?.[1];
       expect(block, `missing [data-theme="${theme}"] block`).toBeDefined();

@@ -18,7 +18,9 @@ import {
 /**
  * WAI-ARIA APG slider with pointer drag (Req 2.2, 2.7, 2.8, 3.1 to 3.8), on the station's own dial: its band, range,
  * steps and frequency come from the DialSpec, so the scale and the help text follow an AM or an FM dial, printed in the
- * station's unit, such as "1110 kc" (station-template task 9.7).
+ * station's unit, such as "1110 kc" (station-template task 9.7). The visible words are skin.copy.labels of the station
+ * config: backHome, dialStatic and dialHelp, each with a plain default built from the station name and the dial
+ * (station-template task 9.12).
  */
 export function TuningDial({
   value,
@@ -26,18 +28,23 @@ export function TuningDial({
   spec,
   unit,
   stationName,
+  labels,
 }: {
   value: Tenths;
   onChange: (t: Tenths) => void;
   spec: DialSpec;
   unit: string;
   stationName: string;
+  labels: Readonly<Record<string, string>>;
 }) {
   const drag = useRef<{ x: number; start: Tenths; pxPerTenth: number } | null>(null);
   const locked = isLockedOn(value, spec);
   const span = spec.max - spec.min;
   const pct = (t: number) => ((t - spec.min) / span) * 100;
   const scale = useMemo(() => dialScale(spec), [spec]);
+  const staticText = labels.dialStatic ?? "static";
+  const helpText =
+    labels.dialHelp ?? `Arrow keys tune by ${stepText(spec.step, spec, unit)}. Page Up and Page Down by ${stepText(spec.page, spec, unit)}. Home and End jump to the ends.`;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!isDialKey(e.key)) return;
@@ -65,7 +72,7 @@ export function TuningDial({
     <section className="dial" aria-label="Tuning" data-frequency={frequencyValue(value, spec)} data-locked={locked ? "true" : "false"}>
       <div className="dial__readout" aria-hidden="true">
         <span className="dial__freq">{formatFrequency(value, spec, unit)}</span>
-        <span className="dial__station">{locked ? stationName : "static"}</span>
+        <span className="dial__station">{locked ? stationName : staticText}</span>
       </div>
       <div
         className="dial__track"
@@ -75,7 +82,7 @@ export function TuningDial({
         aria-valuemin={tenthsToMhz(spec.min, spec)}
         aria-valuemax={tenthsToMhz(spec.max, spec)}
         aria-valuenow={tenthsToMhz(value, spec)}
-        aria-valuetext={dialValueText(value, spec, stationName, unit)}
+        aria-valuetext={dialValueText(value, spec, stationName, unit, staticText)}
         aria-describedby="dial-help"
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
@@ -96,10 +103,10 @@ export function TuningDial({
         </div>
       </div>
       <p id="dial-help" className="dial__help">
-        Arrow keys tune by {stepText(spec.step, spec, unit)}. Page Up and Page Down by {stepText(spec.page, spec, unit)}. Home and End jump to the ends.
+        {helpText}
       </p>
       <button type="button" className="btn dial__home" onClick={() => onChange(spec.station)}>
-        Back to {stationName}
+        {labels.backHome ?? `Back to ${stationName}`}
       </button>
     </section>
   );

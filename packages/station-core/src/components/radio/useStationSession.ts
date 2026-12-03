@@ -5,6 +5,7 @@ import { createFetchServerTime } from "../../lib/clock/fetch-server-time";
 import { createStationClock } from "../../lib/clock/station-clock";
 import type { DialSpec, Tenths } from "../../lib/radio/dial";
 import type { ProgramContext } from "../../lib/radio/program";
+import type { BlockThemes } from "../../lib/radio/theme";
 import type { AirLog } from "../../lib/requests/types";
 import { browserFetchJson, createAudioPort, createStaticPort, speechSynth } from "./browser-ports";
 import { createSpeechFallbackPlayer } from "./speech-fallback-player";
@@ -32,10 +33,10 @@ async function fetchAirLog(): Promise<AirLog> {
 }
 
 /**
- * `program` and `dialSpec` are the station's content (station-template tasks 6.2 and 9.7); keep them stable, a new one
- * starts a new session.
+ * `program`, `dialSpec` and `themes` are the station's content (station-template tasks 6.2, 9.7 and 9.11); keep them
+ * stable, a new one starts a new session.
  */
-export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, debugEnabled: boolean, program: ProgramContext, dialSpec: DialSpec) {
+export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, debugEnabled: boolean, program: ProgramContext, dialSpec: DialSpec, themes: BlockThemes) {
   const [view, setView] = useState<SessionView | undefined>(undefined);
   const ref = useRef<StationSession | null>(null);
 
@@ -61,6 +62,7 @@ export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, 
       fetchAirLog,
       program,
       dialSpec,
+      themes,
       monotonicNow: () => performance.now(),
       setTimer: timer,
       debugEnabled,
@@ -78,7 +80,7 @@ export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, 
       session.dispose();
       ref.current = null;
     };
-  }, [audioRef, debugEnabled, program, dialSpec]);
+  }, [audioRef, debugEnabled, program, dialSpec, themes]);
 
   // Stable handlers; they read the session only when called (inside event handlers, never during render).
   const actions = useMemo<StationActions>(

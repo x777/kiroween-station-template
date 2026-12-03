@@ -1,8 +1,7 @@
-// Generated-music constants (generated-music design, "Constants").
+// Generated-music constants (generated-music design, "Constants"). The station's music identity is not a constant:
+// the house band, the credit sentence and each block's style, tempo range and word bank come from `music` of the
+// station config (station-template task 9.9; Req 2.1, 3.7). Only the station-neutral track counts keep a core default.
 import type { BlockId, LegacyBlockId } from "../scheduler/types";
-
-/** Fictional artist credited on every generated track: the station's own house band. */
-export const HOUSE_BAND = "Godwoken Air House Band";
 
 /** Generated files live next to the other music, one file per track id. */
 export const GENERATED_MUSIC_DIR = "public/audio/music";
@@ -21,15 +20,14 @@ export const TRACK_SECONDS_MIN = 30;
 export const TRACK_SECONDS_MAX = 300;
 
 /**
- * A block the legacy two-block tables below do not name reads their evening entry, as every instant outside the
- * late-night window was evening in the two-block model. Station-template task 9.9 moves these values into
- * music.briefs of each station's config.
+ * A block the legacy two-block table below does not name reads its evening entry, as every instant outside the
+ * late-night window was evening in the two-block model.
  */
 export function legacyMusicBlock(blockId: BlockId): LegacyBlockId {
   return blockId === "late-night" ? "late-night" : "evening";
 }
 
-/** Tracks planned per block when the script gets no counts. */
+/** Tracks planned per block when neither a script flag nor music.briefs.<block>.count names a count (Req 2.5). */
 export const DEFAULT_TRACK_COUNTS: Readonly<Record<LegacyBlockId, number>> = { evening: 8, "late-night": 6 };
 export const MAX_TRACKS_PER_BLOCK = 40;
 
@@ -38,15 +36,9 @@ export function trackCountFor(blockId: BlockId): number {
   return DEFAULT_TRACK_COUNTS[legacyMusicBlock(blockId)];
 }
 
-/** Tempo bounds for any brief, and the narrower range each block asks for. */
+/** Tempo bounds for any brief; each block's narrower range is music.briefs.<block>.bpm of the station config. */
 export const BPM_MIN = 50;
 export const BPM_MAX = 140;
-export const BLOCK_BPM: Readonly<Record<LegacyBlockId, readonly [number, number]>> = { evening: [70, 100], "late-night": [52, 76] };
-
-/** BLOCK_BPM for any block id. */
-export function bpmRangeFor(blockId: BlockId): readonly [number, number] {
-  return BLOCK_BPM[legacyMusicBlock(blockId)];
-}
 
 /** LLM attempts per brief before the template brief is used (Req 1.3). */
 export const BRIEF_ATTEMPTS = 2;

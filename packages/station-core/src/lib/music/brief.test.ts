@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { committedContent } from "../../test/dj-content";
-import { briefRequest, briefViolations, parseBrief, planTracks, templateBrief, trackIdFor } from "./brief";
-import { generatedMusicCredit } from "./credits";
+import { briefRequest, briefViolations, parseBrief, planTracks, templateBrief, trackIdFor } from "../../test/legacy-music";
+import { generatedMusicCredit } from "../../test/legacy-music";
 
 const { rules, personas } = committedContent();
 const ctx = () => ({ rules, reservedNames: personas.map((p) => p.displayName), usedTitles: new Set<string>() });

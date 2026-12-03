@@ -9,6 +9,7 @@ import { programAt } from "./program";
 import type { RadioState } from "./radio-state";
 import { NUM_RUNS, arbProgramCase } from "./testing/arbitraries";
 import { refPrevious, refText } from "./testing/oracles";
+import { LEGACY_TEXT_CONTEXT } from "../../test/legacy-station";
 
 const STATES: RadioState[] = ["off", "static", "joining", "on-air", "dead-air"];
 
@@ -24,7 +25,7 @@ describe("now-playing text", () => {
         const prev = refPrevious(onAir.items, expected.item.startMs);
         expect(got.previous).toEqual(prev);
 
-        const text = nowPlayingText(state, got.nowPlaying, got.previous, { personaNames: c.personaNames });
+        const text = nowPlayingText(state, got.nowPlaying, got.previous, { ...LEGACY_TEXT_CONTEXT, personaNames: c.personaNames });
         expect(text).toEqual(refText(state, expected, prev, c.personaNames));
         if (expected.item.segmentId?.startsWith("request-")) requestReads++;
 

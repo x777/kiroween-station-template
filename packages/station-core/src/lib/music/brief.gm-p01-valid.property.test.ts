@@ -5,10 +5,10 @@ import { testRules } from "../dj/testing/arbitraries";
 import { oracleHasTerm } from "../dj/testing/oracles";
 import { NUM_RUNS, ok } from "../scheduler/testing/helpers";
 import { committedContent } from "../../test/dj-content";
-import { planTracks } from "./brief";
 import { EMPTY_CATALOG } from "./catalog";
-import { BLOCK_BPM, BPM_MAX, BPM_MIN } from "./constants";
-import { prepareBriefs } from "./generate";
+import { BPM_MAX, BPM_MIN } from "./constants";
+import { BLOCK_BPM } from "../../test/legacy-station";
+import { planTracks, prepareBriefs } from "../../test/legacy-music";
 import { ScriptedLlm, arbBriefReply, arbTitle } from "./testing/fakes";
 
 const { personas } = committedContent();

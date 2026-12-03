@@ -131,9 +131,9 @@ export function parseFrequency(text: string, spec: DialSpec): Tenths | undefined
   return Number.isSafeInteger(t) && t >= spec.min && t <= spec.max ? t : undefined;
 }
 
-/** Slider value text: the frequency and whether the dial is on the station, by name (Req 3.1). */
-export function dialValueText(t: Tenths, spec: DialSpec, stationName: string, unit?: string): string {
-  return `${formatFrequency(t, spec, unit)}, ${isLockedOn(t, spec) ? stationName : "static"}`;
+/** Slider value text: the frequency and whether the dial is on the station, by name (Req 3.1). Off the station it reads `staticText`. */
+export function dialValueText(t: Tenths, spec: DialSpec, stationName: string, unit?: string, staticText = "static"): string {
+  return `${formatFrequency(t, spec, unit)}, ${isLockedOn(t, spec) ? stationName : staticText}`;
 }
 
 /** The display value for aria-valuenow: MHz on FM, kHz on AM. */

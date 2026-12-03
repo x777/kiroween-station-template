@@ -1,7 +1,7 @@
 import type { RadioInitial } from "@station/core/components/radio/RadioApp";
-import { offAirLine } from "@station/core/lib/radio/now-playing-text";
+import { offAirLine, textContextOf } from "@station/core/lib/radio/now-playing-text";
 import { EMPTY_AIR_LOG, programAt } from "@station/core/lib/radio/program";
-import { themeFlag } from "@station/core/lib/radio/theme";
+import { onAirLook } from "@station/core/lib/radio/theme";
 import { station } from "@/station";
 import { StationRadio } from "./station-radio";
 
@@ -9,11 +9,10 @@ import { StationRadio } from "./station-radio";
 // names the show on air (Req 1.1, 1.8). The client recomputes after its first clock sync.
 export const dynamic = "force-dynamic";
 
-/** What is on air at the server's own time, for the off-state line and the initial theme. */
+/** What is on air at the server's own time: the off-state line, and the theme and show label of its block. */
 function initialRadio(serverNowMs: number): RadioInitial {
-  const { program, personaNames } = station;
-  const { nowPlaying } = programAt(serverNowMs, EMPTY_AIR_LOG, new Set(), program);
-  return { offAirLine: offAirLine(nowPlaying, { personaNames }), themeFlag: themeFlag(nowPlaying, true) };
+  const { nowPlaying } = programAt(serverNowMs, EMPTY_AIR_LOG, new Set(), station.program);
+  return { offAirLine: offAirLine(nowPlaying, textContextOf(station)), ...onAirLook(nowPlaying, true, station, station.personaNames) };
 }
 
 const serverNow = () => Date.now();

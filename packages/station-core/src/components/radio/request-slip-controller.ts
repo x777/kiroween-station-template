@@ -1,5 +1,6 @@
 // Request_Slip controller (Req 11.1, 11.3 to 11.5, 11.7, 11.8, 11.11 to 11.15). Plain TypeScript with
 // injected fetch, storage, timer and Station_Time so it is tested in Node. Only same-origin routes.
+// Its storage keys carry the station's own prefix, a slug of identity.name (station-template task 9.12).
 import { REQUEST_STATUS_POLL_MS } from "../../lib/radio/constants";
 import {
   parseStatusResponse,
@@ -25,11 +26,35 @@ export interface StoragePort {
   remove(key: string): void;
 }
 
-export const STORAGE_KEYS = Object.freeze({
-  listenerToken: "godwoken-air:listener-token",
-  trackedRequest: "godwoken-air:tracked-request",
-  guideSeen: "godwoken-air:guide-seen",
-});
+/** The browser storage keys of one station's radio. */
+export interface StorageKeys {
+  listenerToken: string;
+  trackedRequest: string;
+  guideSeen: string;
+}
+
+/** A station name as a key prefix: lower case, every run of other characters one hyphen ("Godwoken Air" → "godwoken-air"). */
+export function stationSlug(stationName: string): string {
+  return stationName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * The storage keys of a station, prefixed with the slug of its identity.name (station-template task 9.12), so two
+ * stations on one origin keep apart and the legacy station's stored keys keep working.
+ */
+export function storageKeysFor(stationName: string): StorageKeys {
+  const prefix = stationSlug(stationName) || "station";
+  return Object.freeze({
+    listenerToken: `${prefix}:listener-token`,
+    trackedRequest: `${prefix}:tracked-request`,
+    guideSeen: `${prefix}:guide-seen`,
+  });
+}
 
 export interface CatalogTrack {
   file: string;
@@ -56,6 +81,8 @@ export interface SlipView {
 export interface SlipControllerDeps {
   fetchJson: FetchJson;
   storage: StoragePort;
+  /** The station's storage keys (storageKeysFor its identity.name). */
+  storageKeys: StorageKeys;
   getListenerToken: () => string;
   setTimer: (ms: number, fn: () => void) => () => void;
   stationNow: () => number;
@@ -95,8 +122,8 @@ export function createRequestSlipController(deps: SlipControllerDeps): RequestSl
 
   const store = (t: TrackedRequest | undefined) => {
     try {
-      if (t) deps.storage.set(STORAGE_KEYS.trackedRequest, serializeTrackedRequest(t));
-      else deps.storage.remove(STORAGE_KEYS.trackedRequest);
+      if (t) deps.storage.set(deps.storageKeys.trackedRequest, serializeTrackedRequest(t));
+      else deps.storage.remove(deps.storageKeys.trackedRequest);
     } catch {
       // storage unavailable: keep it in memory for this page
     }
@@ -160,7 +187,7 @@ export function createRequestSlipController(deps: SlipControllerDeps): RequestSl
       void loadCatalog();
       let raw: string | undefined;
       try {
-        raw = deps.storage.get(STORAGE_KEYS.trackedRequest);
+        raw = deps.storage.get(deps.storageKeys.trackedRequest);
       } catch {
         raw = undefined;
       }

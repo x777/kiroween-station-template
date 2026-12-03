@@ -5,7 +5,6 @@ import { encodeListenerToken, isStoredTokenValid } from "../../lib/radio/request
 import type { FetchJson, StoragePort } from "./request-slip-controller";
 import type { AudioPort, StaticPort } from "./station-session";
 import type { SynthLike } from "./speech-fallback-player";
-import { STORAGE_KEYS } from "./request-slip-controller";
 
 const HAVE_FUTURE_DATA = 3;
 
@@ -196,15 +195,18 @@ export function createStorage(): StoragePort {
   };
 }
 
-/** Stored Listener_Token, or a new 128-bit one from the browser CSPRNG (Req 11.4). Kept in memory if storage fails. */
-export function createListenerToken(storage: StoragePort): () => string {
+/**
+ * Stored Listener_Token, or a new 128-bit one from the browser CSPRNG (Req 11.4). Kept in memory if storage fails.
+ * `key` is the station's listener-token key (storageKeysFor its identity.name).
+ */
+export function createListenerToken(storage: StoragePort, key: string): () => string {
   let token: string | undefined;
   return () => {
     if (token) return token;
-    const stored = storage.get(STORAGE_KEYS.listenerToken);
+    const stored = storage.get(key);
     if (isStoredTokenValid(stored)) return (token = stored);
     token = encodeListenerToken(window.crypto.getRandomValues(new Uint8Array(16)));
-    storage.set(STORAGE_KEYS.listenerToken, token);
+    storage.set(key, token);
     return token;
   };
 }

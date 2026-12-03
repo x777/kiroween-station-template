@@ -1,7 +1,8 @@
 // Moderator (Req 3). Rule-based and pure: no LlmProvider, network or file access (Req 3.11).
+// The length limits are the station's Request_Rules (station-template task 9.14), today's by default.
 import { termMatcher } from "../dj/copy-validator";
-import { DEDICATION_MAX, DISPLAY_NAME_MAX } from "./constants";
 import type { RejectReason } from "./reject-reason";
+import { DEFAULT_REQUEST_RULES, type RequestRules } from "./rules";
 
 export interface ModerationRules {
   terms: string[];
@@ -124,14 +125,15 @@ export function isDisallowed(text: string, rules: ModerationRules): boolean {
  * Normalize and check a display name and dedication. The first failing rule wins, in the
  * order name_missing, name_too_long, name_disallowed, message_too_long, message_disallowed.
  * On success returns the normalized strings, which are all the Request_API stores (Req 3.8).
+ * The length limits are `limits.displayNameMax` and `limits.dedicationMax`.
  */
-export function moderate(rawName: string, rawDedication: string, rules: ModerationRules): ModerationResult {
+export function moderate(rawName: string, rawDedication: string, rules: ModerationRules, limits: RequestRules = DEFAULT_REQUEST_RULES): ModerationResult {
   const name = normalizeText(rawName);
   const dedication = normalizeText(rawDedication);
   if (name === "") return { ok: false, reason: "name_missing" };
-  if (charLength(name) > DISPLAY_NAME_MAX) return { ok: false, reason: "name_too_long" };
+  if (charLength(name) > limits.displayNameMax) return { ok: false, reason: "name_too_long" };
   if (isDisallowed(name, rules)) return { ok: false, reason: "name_disallowed" };
-  if (charLength(dedication) > DEDICATION_MAX) return { ok: false, reason: "message_too_long" };
+  if (charLength(dedication) > limits.dedicationMax) return { ok: false, reason: "message_too_long" };
   if (isDisallowed(dedication, rules)) return { ok: false, reason: "message_disallowed" };
   return { ok: true, name, dedication };
 }

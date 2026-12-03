@@ -3,8 +3,9 @@ import fc from "fast-check";
 import { describe, it } from "vitest";
 import { testRules } from "../dj/testing/arbitraries";
 import { NUM_RUNS, ok } from "../scheduler/testing/helpers";
-import { planTracks, templateBrief } from "./brief";
-import { instrumentalLyrics, musicCaption } from "./caption";
+import { planTracks } from "./brief";
+import { instrumentalLyrics } from "./caption";
+import { musicCaption, templateBrief } from "../../test/legacy-music";
 
 describe("caption and lyrics", () => {
   it("Property 2: the caption says no vocals and carries the brief; lyrics are section tags only", () => {

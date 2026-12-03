@@ -290,33 +290,33 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - **Property 8: Dial stepping is exact for AM and FM**
     - **Validates: Requirements 3.2, 9.3**
     - _Requirements: 3.2, 9.3_
-  - [ ] 9.9 Take music identity and briefs from the config
+  - [x] 9.9 Take music identity and briefs from the config
     - `HOUSE_BAND`, the catalog-row notes, `BLOCK_BPM`, `BLOCK_STYLE` and the `BANK` word bank of `brief.ts` leave the core for `music.houseBand` and `music.briefs.<block>` (`style`, `bpm`, `moods`, `instruments`, `titleWords`, `fallbackSuffix`, `count`); `DEFAULT_TRACK_COUNTS` stays a core default
     - `generatedMusicCredit(manifest, creditText)` renders `music.creditText`; the ComfyUI `client_id` and output prefix become `"station-core"` (not part of the render-cache key)
     - `catalog.gm-p03` and `brief.test.ts` take `HOUSE_BAND` and the credit text from the fixture config (import line only; same output)
     - _Requirements: 2.1, 3.7_
-  - [ ] 9.10 Neutralise the notices and the guide copy
+  - [x] 9.10 Neutralise the notices and the guide copy
     - `haunted-messages.ts` becomes `notices.ts`, which re-exports `HAUNTED_CODES`, `hauntedMessage`, `hauntedText`, `activeCondition` and `HAUNTED_MESSAGE_MAX`; the words come from `skin.copy.notices`
     - `guide.ts` keeps `guideReducer` and `GUIDE_ORDER`; `GUIDE_TEXT` becomes `skin.copy.guide`; `guide.test.ts` and the rui-p10 test read the fixture copy
     - _Requirements: 2.1, 9.4_
-  - [ ] 9.11 Drive themes, show names and now-playing text from the config
+  - [x] 9.11 Drive themes, show names and now-playing text from the config
     - `PALETTES`, the theme names and the `"late-night"` flag leave the core: `themeFlag` and `themeName` take the `blockId → themeName` mapping (no core default); show names come from `blocks[].name` and the show label from `blocks[].showLabel` (replacing `BLOCK_NAME` and `lateNightLabel`); `STATION_DISPLAY_NAME` gives way to `identity.name`; now-playing stays visible as text
     - The debug preview jump (`nextLateNightStart`, `jumpOffset`, `jumpToLateNight`) goes to the next occurrence of the block whose theme differs from the default (late night for the legacy config); rui-p05, rui-p12, `palette.test.ts` and `now-playing-text.test.ts` take the mapping and strings from the fixture
     - _Requirements: 2.1, 7.5, 9.1, 9.6_
-  - [ ] 9.12 Take control text, effects and the storage prefix from the config
+  - [x] 9.12 Take control text, effects and the storage prefix from the config
     - `TuningDial` and `RadioCabinet` text from `skin.copy.labels` and `identity.name`; effect classes (`tubeGlow`, `grain`, `scanlines`, `cursorBlink`) toggle on the cabinet from `skin.effects`; the lamp keeps its text label
     - The `godwoken-air:` storage-key prefix in `request-slip-controller.ts` becomes a slug of `identity.name` (same value, so stored keys keep working); `request-slip-controller.test.ts` reads the fixture context
     - _Requirements: 2.1, 9.1, 9.6_
-  - [ ] 9.13 Split `globals.css` into `radio.css` and `skin.css`
+  - [x] 9.13 Split `globals.css` into `radio.css` and `skin.css`
     - Core `src/components/radio/radio.css` holds the structure and is exported as `"./components/radio/radio.css"`; root `app/skin.css` holds the `--radio-*` values per `[data-theme="<name>"]`, the font stacks and the effect styles; the `CSS_VARS` token map stays in core
     - Skin-variable test: the `skin.css` variables equal `skin.themes`; `palette.test.ts` reads the frozen fixture `globals.css`
     - _Requirements: 9.1, 9.5_
-  - [ ] 9.14 Read request limits and cadence from `RequestRules`
+  - [x] 9.14 Read request limits and cadence from `RequestRules`
     - `lib/requests/rules.ts`: `RequestRules` and `DEFAULT_REQUEST_RULES` with today's values, sourced from the existing `DISPLAY_NAME_MAX` to `QUEUE_CAPACITY` constants
     - `moderate`, `withinRateLimit`, `recordSubmission`, `pruneCounters`, `submitRequest`, `assignmentFor`, `statusOf`, `isActive`, `selectRequests` and `airLogView` gain an optional trailing `rules`; `createRequestHandlers` threads the station's rules into the selector, submit and status; the selector caps request reads per block occurrence by `requestCadence` (default unbounded); moderation stays rule-based with no provider call
     - Example tests: the defaults equal today's constants, an omitted field takes its default, per-block cadence caps reads
     - _Requirements: 2.5, 8.1, 8.2, 8.3, 8.4_
-  - [ ] 9.15 Write property test for request rules from config
+  - [x] 9.15 Write property test for request rules from config
     - File: `packages/station-core/src/lib/requests/rules.st-p13-config-bounds.property.test.ts`
     - **Property 13: Request rules from config**
     - **Validates: Requirements 8.1, 8.3**

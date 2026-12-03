@@ -7,6 +7,10 @@
 // It reads and writes the station folder from --station <dir> (default: the working directory) and
 // loads .env.local and .env from the workspace root (station-template Req 1.6, 13.5).
 //
+// The blocks it plans are the blocks of music.briefs in the station config, one count flag per block
+// (`--<block id>=N`, default music.briefs.<block>.count, else the core default). Each block's brief style, tempo
+// range and word bank, the house band and the station name come from the same config (station-template task 9.9).
+//
 // A real render takes minutes per track, so progress is cached under the station's .cache/music/ (gitignored):
 // briefs.json is written before rendering starts and every rendered file is kept by request hash.
 // Rerunning the same command resumes; --new-briefs throws the saved briefs away.
@@ -28,7 +32,7 @@ import { parsePersona } from "../src/lib/dj/persona";
 import type { Persona } from "../src/lib/dj/types";
 import { planTracks } from "../src/lib/music/brief";
 import { EMPTY_CATALOG, parseMusicCatalog, serializeMusicCatalog } from "../src/lib/music/catalog";
-import { DEFAULT_TRACK_SECONDS, TRACK_SECONDS_MAX, TRACK_SECONDS_MIN, trackCountFor } from "../src/lib/music/constants";
+import { DEFAULT_TRACK_SECONDS, MAX_TRACKS_PER_BLOCK, TRACK_SECONDS_MAX, TRACK_SECONDS_MIN, trackCountFor } from "../src/lib/music/constants";
 import { prepareBriefs, renderTracks } from "../src/lib/music/generate";
 import type { TrackBrief } from "../src/lib/music/types";
 import { createLlmProvider } from "../src/lib/providers/llm/factory";
@@ -36,12 +40,12 @@ import { resolveOllamaEnv, type OllamaPorts } from "../src/lib/providers/llm/oll
 import type { LlmProvider } from "../src/lib/providers/llm/types";
 import { createMusicProvider } from "../src/lib/providers/music/factory";
 import type { MusicProvider, MusicRequest } from "../src/lib/providers/music/types";
-import { blockIdsOf } from "../src/lib/scheduler/block-grid";
+import { LEGACY_BLOCK_IDS, blockIdsOf } from "../src/lib/scheduler/block-grid";
 import { parseLicenseManifest, parsePlaylist } from "../src/lib/scheduler/load-inputs";
 import type { BlockId } from "../src/lib/scheduler/types";
 import { nodeOllamaPorts } from "./ollama-probe";
 import { loadWorkspaceEnv, stationDir } from "./station-arg";
-import { LEGACY_BLOCK_CONFIG_FILE, VOICE_RULES_FILE, contentDirOf, loadStationConfig, personaSources, readBlockConfig, stationProblems } from "./station-files";
+import { LEGACY_BLOCK_CONFIG_FILE, STATION_CONFIG_FILE, VOICE_RULES_FILE, contentDirOf, loadStationConfig, personaSources, readBlockConfig, stationProblems } from "./station-files";
 
 /** The generated-music catalog and report, relative to the station's content folder. */
 const CATALOG_FILE = "music/tracks.json";
@@ -58,11 +62,26 @@ export interface MusicArgs {
   replacePlaceholders: boolean;
 }
 
+/** A block the script plans tracks for, with the count its flag falls back to. */
+export interface MusicBlock {
+  id: BlockId;
+  count: number;
+}
+
+/** The two legacy blocks with the core's default counts: the count flags without a station's briefs. */
+const LEGACY_MUSIC_BLOCKS: readonly MusicBlock[] = LEGACY_BLOCK_IDS.map((id) => ({ id, count: trackCountFor(id) }));
+
+/** The blocks of music.briefs, in config order, each with its brief's count or else the core default. */
+export function musicBlocksOf(config: StationConfig): MusicBlock[] {
+  return Object.entries(config.music.briefs).map(([id, brief]) => ({ id, count: brief.count ?? trackCountFor(id) }));
+}
+
 /**
  * Flags as `--name value` or `--name=value`. PowerShell drops the `--` in `npm run x -- --flag`, and npm
- * then keeps the flag itself as `npm_config_<name>`; those are read too, so every shell works.
+ * then keeps the flag itself as `npm_config_<name>`; those are read too, so every shell works. Each of `blocks`
+ * takes its track count from `--<block id>` (the legacy evening and late-night blocks by default).
  */
-export function parseMusicArgs(argv: readonly string[], env: Readonly<Record<string, string | undefined>> = {}): MusicArgs {
+export function parseMusicArgs(argv: readonly string[], env: Readonly<Record<string, string | undefined>> = {}, blocks: readonly MusicBlock[] = LEGACY_MUSIC_BLOCKS): MusicArgs {
   const npmVar = (flag: string) => env[`npm_config_${flag.slice(2).replace(/-/g, "_")}`];
   const value = (flag: string) => {
     const eq = argv.find((a) => a.startsWith(`${flag}=`));
@@ -79,7 +98,7 @@ export function parseMusicArgs(argv: readonly string[], env: Readonly<Record<str
   };
   const seed = value("--seed");
   return {
-    counts: { evening: int("--evening", trackCountFor("evening"), 0, 40), "late-night": int("--late-night", trackCountFor("late-night"), 0, 40) },
+    counts: Object.fromEntries(blocks.map((b) => [b.id, int(`--${b.id}`, b.count, 0, MAX_TRACKS_PER_BLOCK)])),
     seconds: int("--seconds", DEFAULT_TRACK_SECONDS, TRACK_SECONDS_MIN, TRACK_SECONDS_MAX),
     seed: seed && seed.trim() ? seed : DEFAULT_SEED,
     briefsOnly: bool("--briefs-only"),
@@ -142,7 +161,6 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
   const root = options.root ?? stationDir(argv, options.argv ? {} : process.env);
   const log = options.log ?? ((line: string) => console.log(line));
   const env = options.env ?? loadWorkspaceEnv();
-  const args = parseMusicArgs(argv, options.argv ? {} : env);
   const signal = new AbortController().signal;
   const stop = (problems: readonly string[]) => {
     log("music:generate stopped. Nothing was written. Problems:");
@@ -150,11 +168,13 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
     return 1;
   };
 
-  // The station config, validated before anything else (station-template task 9.5; Req 4.3). Without a
-  // station.config.ts the music tier keeps the env-only behaviour.
+  // The station config, validated before anything else (station-template task 9.5; Req 4.3). The music identity
+  // has no core default (task 9.9): the briefs, the house band and the station name come from the config.
   const station = await loadStationConfig(root, options.config);
   if (!station.ok) return stop(station.problems);
   const { config } = station;
+  if (!config) return stop([`${STATION_CONFIG_FILE}: music:generate needs the station config for music.briefs and music.houseBand, and ${root} has none.`]);
+  const args = parseMusicArgs(argv, options.argv ? {} : env, musicBlocksOf(config));
   const content = contentDirOf(config);
   const personaDir = `${content}/personas`;
   const catalogPath = `${content}/${CATALOG_FILE}`;
@@ -168,11 +188,11 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
     }
   };
 
-  // Inputs. With a config, each persona hosts its block of the station's block config.
-  const blockConfig = config ? tryRead(`${content}/${LEGACY_BLOCK_CONFIG_FILE}`, () => readBlockConfig(root, config)) : undefined;
+  // Inputs. Each persona hosts its block of the station's block config.
+  const blockConfig = tryRead(`${content}/${LEGACY_BLOCK_CONFIG_FILE}`, () => readBlockConfig(root, config));
   const blockIds = blockConfig ? blockIdsOf(blockConfig) : undefined;
   const personas: Persona[] = [];
-  for (const source of config && !blockConfig ? [] : personaSources(root, config, blockConfig ?? { blocks: [] }, (dir) => readdirSync(dir))) {
+  for (const source of blockConfig ? personaSources(root, config, blockConfig, (dir) => readdirSync(dir)) : []) {
     const json = tryRead(source.file, source.load);
     if (json === undefined) continue;
     const r = parsePersona(source.file, json, [], blockIds);
@@ -185,18 +205,18 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
   const voiceRules = tryRead(voiceRulesPath, () => readFileSync(join(root, voiceRulesPath), "utf8"));
   const licenses = tryRead(`${content}/licenses.json`, () => parseLicenseManifest(readJson(root, `${content}/licenses.json`)));
   const playlist = tryRead(`${content}/schedule/playlist.json`, () => parsePlaylist(readJson(root, `${content}/schedule/playlist.json`), blockIds));
-  const catalog = tryRead(catalogPath, () => (existsSync(join(root, catalogPath)) ? parseMusicCatalog(readJson(root, catalogPath)) : EMPTY_CATALOG));
+  const catalog = tryRead(catalogPath, () => (existsSync(join(root, catalogPath)) ? parseMusicCatalog(readJson(root, catalogPath), blockIds) : EMPTY_CATALOG));
   // The loader's cross-file checks, including the media of every licence row, once each input parses on its own.
-  if (config && errors.length === 0) errors.push(...stationProblems(root, config));
+  if (errors.length === 0) errors.push(...stationProblems(root, config));
   if (errors.length || !banned?.ok || voiceRules === undefined || !licenses || !playlist || !catalog) return stop(errors);
   // The station's name rides with its rules: briefs never take it as a title (station-template task 9.6).
-  const rules = buildContentRules(voiceRules, banned.value, config?.identity.name);
+  const rules = buildContentRules(voiceRules, banned.value, config.identity.name);
 
   const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
   const music = options.music ?? createMusicProvider(env, log);
   const slots = planTracks(args.counts, args.seed);
   if (slots.length === 0) {
-    log("music:generate: no tracks planned (both counts are 0). Nothing was written.");
+    log("music:generate: no tracks planned (every block's count is 0). Nothing was written.");
     return 0;
   }
 
@@ -211,7 +231,8 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
       cached = [];
     }
   }
-  const { briefs, codes } = await prepareBriefs({ slots, personas, rules, licenses, catalog, cached }, llm, signal);
+  const musicBriefs = config.music.briefs;
+  const { briefs, codes } = await prepareBriefs({ slots, personas, rules, licenses, catalog, musicBriefs, cached }, llm, signal);
   mkdirSync(dirname(briefPath), { recursive: true });
   writeFileSync(briefPath, `${JSON.stringify({ seed: args.seed, briefs }, null, 2)}\n`);
   log(`Briefs (${briefs.filter((b) => b.source !== "template").length} from ${llm.name}, ${briefs.filter((b) => b.source === "template").length} from the template bank):`);
@@ -242,6 +263,9 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
       today: options.today ?? new Date().toISOString().slice(0, 10),
       seed: args.seed,
       replacePlaceholders: args.replacePlaceholders,
+      musicBriefs,
+      houseBand: config.music.houseBand,
+      stationName: config.identity.name,
     },
     { music: cachedMusic(music, root), llmName: llm.name, log },
     signal,

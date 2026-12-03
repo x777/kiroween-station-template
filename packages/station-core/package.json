@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     "./lib/*": "./src/lib/*.ts",
+    "./components/radio/radio.css": "./src/components/radio/radio.css",
     "./components/*": "./src/components/*.tsx",
     "./config": "./src/lib/config/index.ts",
     "./test/*": "./src/test/*.ts"

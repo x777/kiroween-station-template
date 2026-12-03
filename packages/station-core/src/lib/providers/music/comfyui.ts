@@ -10,6 +10,12 @@ export type HttpLike = (
 
 export const COMFYUI_DEFAULT_URL = "http://127.0.0.1:8188";
 
+/**
+ * The client id of every job and the output folder of every render: the core's own name, the same for every station
+ * (station-template task 9.9). Neither is part of the scripts' render-cache key.
+ */
+export const COMFY_CLIENT_ID = "station-core";
+
 /** File names of the ComfyUI repackage of MiniMax-Music3 (Comfy-Org/MiniMax-Music-3). */
 export const MINIMAX_FILES = {
   unet: "minimax_music3_dit_fp16.safetensors",
@@ -143,13 +149,13 @@ export class ComfyUiMusicProvider implements MusicProvider {
   async generate(request: MusicRequest, signal: AbortSignal): Promise<MusicResult> {
     const timeoutMs = Math.max(this.cfg.minTimeoutMs ?? 20 * 60_000, Math.ceil(request.durationSec * (this.cfg.msPerAudioSecond ?? 30_000)));
     const deadline = this.now() + timeoutMs;
-    const prefix = `godwoken-air/${request.seed}`;
+    const prefix = `${COMFY_CLIENT_ID}/${request.seed}`;
     let promptId: string;
     try {
       const res = await this.http(`${this.cfg.host}/prompt`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: minimaxGraph(request, { steps: this.cfg.steps ?? 30, cfg: this.cfg.cfg ?? 1.7, prefix }), client_id: "godwoken-air" }),
+        body: JSON.stringify({ prompt: minimaxGraph(request, { steps: this.cfg.steps ?? 30, cfg: this.cfg.cfg ?? 1.7, prefix }), client_id: COMFY_CLIENT_ID }),
         signal,
       });
       const body = await res.json().catch(() => undefined);

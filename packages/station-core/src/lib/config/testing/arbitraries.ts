@@ -8,7 +8,7 @@ import { MAX_WORDS_FOR_SEGMENT, MIN_WORDS_FOR_SEGMENT } from "../../dj/constants
 import { INSTRUMENTS_MAX, MAX_TRACKS_PER_BLOCK } from "../../music/constants";
 import { GUIDE_STEP_MAX, HAUNTED_MESSAGE_MAX } from "../../radio/constants";
 import { GUIDE_ORDER } from "../../radio/guide";
-import { HAUNTED_CODES } from "../../radio/haunted-messages";
+import { HAUNTED_CODES } from "../../radio/notices";
 import type {
   BlockGridEntry,
   DialBand,

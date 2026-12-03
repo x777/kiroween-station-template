@@ -1,15 +1,18 @@
 // Request_Selector (Req 6). Pure and deterministic: no RNG, no ambient time (Req 6.9).
+// The lead time, the TTL and the request cadence are the station's Request_Rules (station-template task 9.14): with a
+// cadence, each block occurrence airs at most that many request reads; without one the reads are unbounded, as before.
 import { catalogTracks } from "../dj/catalog";
 import { composeRequestRead } from "../dj/request-read";
 import type { ContentRules, Persona } from "../dj/types";
 import type { LicenseIndex } from "../licenses/types";
-import { handOffBlockIds } from "../scheduler/block-grid";
+import { handOffBlockIds, normalizeBlocks } from "../scheduler/block-grid";
 import { findBlock } from "../scheduler/blocks";
 import type { BlockConfig, BlockId, Playlist, Schedule, ScheduleItem } from "../scheduler/types";
+import { DAY_MS } from "../scheduler/utc-day";
 import { isRequestable } from "./catalog";
-import { AIR_LEAD_MS, REQUEST_TTL_MS } from "./constants";
 import { planSplice, fillAssetsFor, type FillAsset } from "./splice";
 import type { RejectReason } from "./reject-reason";
+import { DEFAULT_REQUEST_RULES, cadenceFor, type RequestRules } from "./rules";
 import type { AirAssignment, AirLog, RequestRecord2 } from "./types";
 import { toComposerRecord } from "./types";
 
@@ -91,13 +94,31 @@ function sortCandidates(records: readonly RequestRecord2[]): RequestRecord2[] {
   );
 }
 
+/** Each block's daily window start, by block id, as the normalised block config gives it. */
+function windowStarts(blockConfig: BlockConfig): (blockId: BlockId) => number {
+  const starts = new Map(normalizeBlocks(blockConfig).blocks.map((b) => [b.blockId, b.startTod] as const));
+  return (blockId) => starts.get(blockId) ?? 0;
+}
+
+const occurrenceKey = (blockId: BlockId, startTod: number, t: number) => `${blockId}@${Math.floor((t - startTod) / DAY_MS) * DAY_MS + startTod}`;
+
+/**
+ * The occurrence of a block that contains `t`, as a key: the block id and the latest daily start of its window at or
+ * before `t`. A window that crosses midnight is one occurrence, and assignments of other days or other base Schedules
+ * fall in their own occurrences.
+ */
+export function blockOccurrenceKey(blockConfig: BlockConfig, blockId: BlockId, t: number): string {
+  return occurrenceKey(blockId, windowStarts(blockConfig)(blockId), t);
+}
+
 /**
  * Assign queued requests to Air_Slots. Existing assignments are never changed (Req 6.10).
  * Candidates are `queued` records with no assignment, by submission time then id (Req 6.1).
  * Each gets the earliest eligible slot (Req 6.2 to 6.5); a composer error rejects it (6.7, 6.8).
  * A record with no eligible slot stays queued and expires through the Status_Function.
+ * A block with a request cadence (rules) takes no more reads per occurrence than the cadence, existing ones included.
  */
-export function selectRequests(input: SelectorInput): SelectionResult {
+export function selectRequests(input: SelectorInput, rules: RequestRules = DEFAULT_REQUEST_RULES): SelectionResult {
   const { baseSchedule, stationTime, blockConfig, playlist, licenses } = input;
   const items = Array.isArray(baseSchedule?.items) ? baseSchedule.items : [];
   const assignedIds = new Set(input.airLog.assignments.map((a) => a.requestId));
@@ -138,22 +159,33 @@ export function selectRequests(input: SelectorInput): SelectionResult {
     return true;
   };
 
+  // Request reads per occurrence of each block with a cadence: the Air_Log's, then this run's (Req 8.2). The window
+  // starts are read only when a cadence applies, so a station without one runs exactly as before.
+  let startOf: ((blockId: BlockId) => number) | undefined;
+  const occurrenceOf = (blockId: BlockId, t: number) => occurrenceKey(blockId, (startOf ??= windowStarts(blockConfig))(blockId), t);
+  const reads = new Map<string, number>();
+  for (const a of input.airLog.assignments) {
+    if (cadenceFor(rules, a.blockId) === undefined || !Number.isFinite(a.airedMs)) continue;
+    const key = occurrenceOf(a.blockId, a.airedMs);
+    reads.set(key, (reads.get(key) ?? 0) + 1);
+  }
+
   const candidates = sortCandidates(
     input.active.filter(
-      (r) => !r.rejectReason && !assignedIds.has(r.requestId) && stationTime < r.submittedMs + REQUEST_TTL_MS,
+      (r) => !r.rejectReason && !assignedIds.has(r.requestId) && stationTime < r.submittedMs + rules.ttlMs,
     ),
   );
 
   const assignments: AirAssignment[] = [];
   const rejections: SelectionResult["rejections"] = [];
-  const earliest = stationTime + AIR_LEAD_MS;
+  const earliest = stationTime + rules.airLeadMs;
 
   for (const r of candidates) {
     if (!isRequestable(r.trackFile, playlist, licenses)) {
       rejections.push({ requestId: r.requestId, reason: "not_in_catalog" });
       continue;
     }
-    const latest = r.submittedMs + REQUEST_TTL_MS;
+    const latest = r.submittedMs + rules.ttlMs;
     for (let idx = 0; idx < items.length; idx++) {
       const slot = items[idx]!;
       if (slot.type !== "music" || slot.startMs < earliest) continue;
@@ -164,6 +196,9 @@ export function selectRequests(input: SelectorInput): SelectionResult {
       // A track intro announces the very next track; a request read must not replace it (generated-music Req 6).
       if (idx > 0 && items[idx - 1]!.type === "dj" && items[idx - 1]!.introFor !== undefined) continue;
       if (!slotOk(idx, minTrackGap(blockConfig, slot.blockId))) continue;
+      const cadence = cadenceFor(rules, slot.blockId);
+      const occurrence = cadence !== undefined ? occurrenceOf(slot.blockId, slot.startMs) : undefined;
+      if (occurrence !== undefined && (reads.get(occurrence) ?? 0) >= cadence!) continue;
 
       const composed = composeRequestRead({
         request: toComposerRecord(r),
@@ -185,6 +220,7 @@ export function selectRequests(input: SelectorInput): SelectionResult {
       if (occupied.some((o) => o.slotIndex > idx && o.slotIndex < plan.resumeIndex)) continue;
 
       occupied.push({ slotIndex: idx, resumeIndex: plan.resumeIndex });
+      if (occurrence !== undefined) reads.set(occurrence, (reads.get(occurrence) ?? 0) + 1);
       assignments.push({
         requestId: r.requestId,
         airedMs: slot.startMs,

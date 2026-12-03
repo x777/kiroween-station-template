@@ -10,7 +10,7 @@ import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS, MAX_WORDS_FOR_SEGMENT, MIN_WORDS_
 import { INSTRUMENTS_MAX, MAX_TRACKS_PER_BLOCK } from "../music/constants";
 import { GUIDE_STEP_MAX, HAUNTED_MESSAGE_MAX } from "../radio/constants";
 import { GUIDE_ORDER } from "../radio/guide";
-import { HAUNTED_CODES } from "../radio/haunted-messages";
+import { HAUNTED_CODES } from "../radio/notices";
 import { contrastRatio } from "../radio/palette";
 import { configError } from "./errors";
 import type {

@@ -3,7 +3,7 @@
 import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN } from "../requests/constants";
 import { REJECT_REASON_TEXT, isRejectReason, type RejectReason } from "../requests/reject-reason";
 import type { RequestStatus } from "../requests/types";
-import type { HauntedCode } from "./haunted-messages";
+import type { HauntedCode } from "./notices";
 
 export type SlipResponse =
   | { kind: "submitted"; status: "queued"; requestId: string }
