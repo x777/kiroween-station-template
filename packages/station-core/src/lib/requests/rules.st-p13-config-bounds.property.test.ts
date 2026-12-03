@@ -51,9 +51,10 @@ describe("Request_Rules", () => {
   it("Property 13: a station's rules bound each listener's accepted submissions per window and the active queue, and end every request by its TTL", () => {
     const schedule = baseSchedule(60);
     const ctx = selectorCtx();
+    // size "max" lets a sequence use its whole length; the default keeps it near 10 steps, too few to fill most queues.
     const seen = { queued: 0, assigned: 0, queueFull: 0, expired: 0, capped: 0 };
     fc.assert(
-      fc.property(arbRules, fc.array(fc.tuple(arbStep, fc.integer({ min: 0, max: 300_000 })), { maxLength: 60 }), (rules, steps) => {
+      fc.property(arbRules, fc.array(fc.tuple(arbStep, fc.integer({ min: 0, max: 300_000 })), { maxLength: 60, size: "max" }), (rules, steps) => {
         let state: RequestState = emptyState();
         const crypto = new StubCrypto();
         const accepted = new Map<number, number[]>();
