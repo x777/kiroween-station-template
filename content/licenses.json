@@ -11,7 +11,7 @@
       "dateAdded": "2026-11-26",
       "allowed": true,
       "placeholder": true,
-      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
     },
     {
       "file": "public/audio/music/placeholder-evening-02.wav",
@@ -23,7 +23,7 @@
       "dateAdded": "2026-11-26",
       "allowed": true,
       "placeholder": true,
-      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
     },
     {
       "file": "public/audio/music/placeholder-evening-03.wav",
@@ -35,7 +35,7 @@
       "dateAdded": "2026-11-26",
       "allowed": true,
       "placeholder": true,
-      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
     },
     {
       "file": "public/audio/music/placeholder-late-night-01.wav",
@@ -47,7 +47,7 @@
       "dateAdded": "2026-11-26",
       "allowed": true,
       "placeholder": true,
-      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
     },
     {
       "file": "public/audio/music/placeholder-late-night-02.wav",
@@ -59,7 +59,7 @@
       "dateAdded": "2026-11-26",
       "allowed": true,
       "placeholder": true,
-      "notes": "Sine-tone stand-in made by scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. Replace with a real CC0 track."
     },
     {
       "file": "public/audio/idents/placeholder-evening-ident.wav",
@@ -67,7 +67,7 @@
       "title": "Placeholder Evening Ident",
       "artist": "Godwoken Air (placeholder)",
       "license": "generated",
-      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "generator": "packages/station-core/scripts/generate-placeholder-audio.mjs (sine tones)",
       "sourceUrl": "",
       "dateAdded": "2026-11-26",
       "allowed": true,
@@ -79,7 +79,7 @@
       "title": "Placeholder Evening Bed",
       "artist": "Godwoken Air (placeholder)",
       "license": "generated",
-      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "generator": "packages/station-core/scripts/generate-placeholder-audio.mjs (sine tones)",
       "sourceUrl": "",
       "dateAdded": "2026-11-26",
       "allowed": true,
@@ -91,7 +91,7 @@
       "title": "Placeholder Late-Night Ident",
       "artist": "Godwoken Air (placeholder)",
       "license": "generated",
-      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "generator": "packages/station-core/scripts/generate-placeholder-audio.mjs (sine tones)",
       "sourceUrl": "",
       "dateAdded": "2026-11-26",
       "allowed": true,
@@ -103,7 +103,7 @@
       "title": "Placeholder Late-Night Bed",
       "artist": "Godwoken Air (placeholder)",
       "license": "generated",
-      "generator": "scripts/generate-placeholder-audio.mjs (sine tones)",
+      "generator": "packages/station-core/scripts/generate-placeholder-audio.mjs (sine tones)",
       "sourceUrl": "",
       "dateAdded": "2026-11-26",
       "allowed": true,

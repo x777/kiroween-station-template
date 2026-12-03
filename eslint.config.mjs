@@ -16,6 +16,25 @@ const PURE_PATHS = [
 ];
 const PURE_PATTERNS = [{ group: ["next/*", "react/*", "react-dom/*"], message: "src/lib must stay pure." }];
 
+// The request blocks: lib/requests bans all of these, lib/requests/server all but the crypto paths.
+const REQUEST_CRYPTO_PATHS = ["node:crypto", "crypto"].map((name) => ({
+  name,
+  message: "src/lib/requests must not use crypto directly; inject a CryptoPort (only lib/requests/server may hash).",
+}));
+const REQUEST_FS_PATHS = ["node:fs", "fs", "node:fs/promises", "fs/promises"].map((name) => ({
+  name,
+  message: "src/lib/requests must not touch files; the route handlers load content.",
+}));
+const REQUEST_PATTERNS = [
+  ...PURE_PATTERNS,
+  {
+    // Any path to the providers folder: the app alias (@/lib/providers/...), a path through lib/
+    // (@station/core/lib/providers/...) or a relative path inside the core (../providers/...).
+    group: ["**/providers", "**/providers/*"],
+    message: "No LLM/TTS provider while serving a request (listener-requests Req 10.6).",
+  },
+];
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -54,34 +73,24 @@ export default defineConfig([
   },
   {
     // Request logic stays pure: no crypto, files, providers, React or Next.js (listener-requests Req 10.6, 10.7).
-    // Hashing and ids come through an injected CryptoPort.
+    // Hashing and ids come through an injected CryptoPort, and env values are passed in. The server context
+    // (lib/requests/server, next block) is the one exception for crypto and env.
     files: rootAndCore(`src/lib/requests/**/*.${SOURCE}`),
     rules: {
-      "no-restricted-imports": [
+      "no-restricted-imports": ["error", { paths: [...PURE_PATHS, ...REQUEST_CRYPTO_PATHS, ...REQUEST_FS_PATHS], patterns: REQUEST_PATTERNS }],
+      "no-restricted-properties": [
         "error",
-        {
-          paths: [
-            ...PURE_PATHS,
-            ...["node:crypto", "crypto"].map((name) => ({
-              name,
-              message: "src/lib/requests must not use crypto directly; inject a CryptoPort.",
-            })),
-            ...["node:fs", "fs", "node:fs/promises", "fs/promises"].map((name) => ({
-              name,
-              message: "src/lib/requests must not touch files; the route handlers load content.",
-            })),
-          ],
-          patterns: [
-            ...PURE_PATTERNS,
-            {
-              // Any path to the providers folder: the app alias (@/lib/providers/...), a path through lib/
-              // (@station/core/lib/providers/...) or a relative path inside the core (../providers/...).
-              group: ["**/providers", "**/providers/*"],
-              message: "No LLM/TTS provider while serving a request (listener-requests Req 10.6).",
-            },
-          ],
-        },
+        { object: "process", property: "env", message: "src/lib/requests must not read process.env; lib/requests/server passes env values in." },
       ],
+    },
+  },
+  {
+    // lib/requests/server is the Request_API's server context: it alone may hash with node:crypto and read
+    // process.env (station-template task 4.3, Req 8.4). Files, providers, React and Next.js stay banned there.
+    files: rootAndCore(`src/lib/requests/server/**/*.${SOURCE}`),
+    rules: {
+      "no-restricted-imports": ["error", { paths: [...PURE_PATHS, ...REQUEST_FS_PATHS], patterns: REQUEST_PATTERNS }],
+      "no-restricted-properties": "off",
     },
   },
   {

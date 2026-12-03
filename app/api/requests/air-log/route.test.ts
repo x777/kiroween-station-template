@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AIR_LOG_RETENTION_MS } from "@/lib/requests/constants";
+import { AIR_LOG_RETENTION_MS } from "@station/core/lib/requests/constants";
 import { EVENING_TRACK, T0, harness, newToken, post, statusRequest, submission } from "../_lib/test-harness";
 
 describe("GET /api/requests/air-log (Req 7.1, 7.2)", () => {

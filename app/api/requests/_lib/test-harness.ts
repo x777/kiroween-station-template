@@ -1,5 +1,5 @@
 // Test-only harness for the Request_API handlers: injected clock, Memory_Store, captured logs.
-import { MemoryStore, type RequestStore } from "@/lib/requests/store";
+import { MemoryStore, type RequestStore } from "@station/core/lib/requests/store";
 import { createRequestHandlers, LISTENER_TOKEN_HEADER, type HandlerDeps } from "./context";
 
 /** 20:00 UTC: evening programme, three hours before the committed late-night window. */

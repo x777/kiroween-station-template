@@ -104,42 +104,42 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 4. Move requests and the route context into the core
-  - [ ] 4.1 Move `src/lib/requests/**` into the core
+- [x] 4. Move requests and the route context into the core
+  - [x] 4.1 Move `src/lib/requests/**` into the core
     - `git mv` with all tests and `testing/`; relative imports inside; `moves.json` row; root radio code, components and `app/api/requests/**` import `@station/core/lib/requests/…`
     - _Requirements: 1.2, 1.5, 17.4_
-  - [ ] 4.2 Move the route-context logic into `lib/requests/server`
+  - [x] 4.2 Move the route-context logic into `lib/requests/server`
     - `packages/station-core/src/lib/requests/server/handlers.ts`: `createRequestHandlers` takes `content` as a required input; the process-wide key becomes `__stationRequestHandlers`
     - `server/crypto-port.ts` holds the HMAC `CryptoPort`
     - Root `app/api/requests/_lib/context.ts` binds `loadCommittedContent()`, keeping the committed-catalog default the route tests use, and re-exports `LISTENER_TOKEN_HEADER` and `defaultRequestHandlers`; `_lib/crypto-port.ts` re-exports the core port, so `context.test.ts`, `crypto-port.p22-id.property.test.ts` and the route tests keep their paths
     - _Requirements: 1.2, 8.4, 17.4_
-  - [ ] 4.3 Allow `node:crypto` and `process.env` only under `lib/requests/server/**`
+  - [x] 4.3 Allow `node:crypto` and `process.env` only under `lib/requests/server/**`
     - The request ESLint block and `checkRequestPurity` scope the exception to `lib/requests/server/**` under both prefixes; the provider ban still covers that folder
     - A new case in `scripts/hooks/guards.test.ts`: `node:crypto` anywhere else under `lib/requests/` still fails
     - _Requirements: 2.4, 8.4_
-  - [ ] 4.4 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 4.4 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 5. Move the music pipeline and the scripts
-  - [ ] 5.1 Move the music library and the music providers into the core
+- [x] 5. Move the music pipeline and the scripts
+  - [x] 5.1 Move the music library and the music providers into the core
     - `git mv src/lib/providers/music` and `src/lib/music` (with `testing/`) into `packages/station-core/src/lib/`; relative imports inside; `moves.json` rows; root importers such as `RadioApp.tsx` (credit line) import `@station/core/lib/…`
     - _Requirements: 1.2, 1.5, 17.4_
-  - [ ] 5.2 Move the generation and Ollama scripts into the core
+  - [x] 5.2 Move the generation and Ollama scripts into the core
     - `git mv scripts/{dj-generate,music-generate,ollama-setup,ollama-probe}.ts` with their tests to `packages/station-core/scripts/`; the core `tsconfig.json` includes `scripts/**`; `moves.json` rows
     - Root `dj:generate` and `music:generate` run `tsx packages/station-core/scripts/<name>.ts --station .`; `ollama:setup` keeps its name and runs the moved script
     - _Requirements: 1.2, 10.12, 17.4_
-  - [ ] 5.3 Add `--station <dir>` and load env from the workspace root
+  - [x] 5.3 Add `--station <dir>` and load env from the workspace root
     - `packages/station-core/scripts/station-arg.ts` reads `--station <dir>`, `--station=<dir>` and `npm_config_station` (PowerShell drops the `--`), defaults to the working directory, and maps the result onto the existing `main({ root })` of `dj-generate` and `music-generate`
     - The scripts load `.env.local` and `.env` from the workspace root (the `package.json` with `workspaces`) instead of `scripts/..`; the baseline script tests pass `root` explicitly and run from the repo root until task 10
     - _Requirements: 1.6, 13.5_
-  - [ ] 5.4 Move the placeholder audio script and its tone list
+  - [x] 5.4 Move the placeholder audio script and its tone list
     - `git mv scripts/generate-placeholder-audio.mjs packages/station-core/scripts/`; it takes `--station <dir>` (argv or `npm_config_station`) and reads its tones from `<station>/content/music/placeholders.json`, where today's list moves
     - _Requirements: 1.6, 13.2_
-  - [ ] 5.5 Write unit tests for the `--station` flag
+  - [x] 5.5 Write unit tests for the `--station` flag
     - `packages/station-core/scripts/station-arg.test.ts`: `--station x`, `--station=x`, `npm_config_station`, the working-directory default, and env files read from the workspace root
     - _Requirements: 1.6_
-  - [ ] 5.6 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 5.6 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 

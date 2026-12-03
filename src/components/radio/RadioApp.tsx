@@ -7,7 +7,7 @@ import { INITIAL_GUIDE, guideReducer, type GuideEvent, type GuideState } from "@
 import { nowPlayingText } from "@/lib/radio/now-playing-text";
 import { lampAttr, lampOf } from "@/lib/radio/radio-state";
 import { lateNightLabel, themeName } from "@/lib/radio/theme";
-import { generatedMusicCredit } from "@/lib/music/credits";
+import { generatedMusicCredit } from "@station/core/lib/music/credits";
 import { createStorage } from "./browser-ports";
 import { GhostGuide } from "./GhostGuide";
 import { HauntedNotice } from "./HauntedNotice";

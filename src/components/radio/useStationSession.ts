@@ -5,7 +5,7 @@ import { createFetchServerTime } from "@station/core/lib/clock/fetch-server-time
 import { createStationClock } from "@station/core/lib/clock/station-clock";
 import { loadRadioContent } from "@/lib/radio/content";
 import type { Tenths } from "@/lib/radio/dial";
-import type { AirLog } from "@/lib/requests/types";
+import type { AirLog } from "@station/core/lib/requests/types";
 import { browserFetchJson, createAudioPort, createStaticPort, speechSynth } from "./browser-ports";
 import { createSpeechFallbackPlayer } from "./speech-fallback-player";
 import { createStationSession, type SessionView, type StationSession } from "./station-session";

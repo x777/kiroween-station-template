@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AIR_LEAD_MS } from "@/lib/requests/constants";
+import { AIR_LEAD_MS } from "@station/core/lib/requests/constants";
 import { EVENING_TRACK, T0, harness, newToken, post, statusRequest, submission } from "../_lib/test-harness";
 
 async function submitOne(h: ReturnType<typeof harness>["h"], token: string, over: Record<string, unknown> = {}) {

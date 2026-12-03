@@ -1,8 +1,8 @@
 // Shared fast-check generators for retro-radio-ui property tests. Reuses the scheduler and requests generators.
 import fc from "fast-check";
 import { indexManifest } from "@station/core/lib/licenses/index-manifest";
-import { arbAirLog } from "@/lib/requests/testing/arbitraries";
-import type { AirAssignment, AirLog } from "@/lib/requests/types";
+import { arbAirLog } from "@station/core/lib/requests/testing/arbitraries";
+import type { AirAssignment, AirLog } from "@station/core/lib/requests/types";
 import { midnightUtc } from "@station/core/lib/scheduler/blocks";
 import { scheduleForStationTime, type BaseScheduleInputs } from "@station/core/lib/scheduler/schedule-for-time";
 import { arbScheduleInputs, arbUnavailableSet } from "@station/core/lib/scheduler/testing/arbitraries";

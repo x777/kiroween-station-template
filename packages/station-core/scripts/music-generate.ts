@@ -1,0 +1,268 @@
+// npm run music:generate --evening=8 --late-night=6 --seconds=90 --seed=godwoken
+//                        [--briefs-only] [--new-briefs] [--replace-placeholders]
+// (`--name=value` works in every shell; PowerShell drops the `--` separator of `npm run x -- ...`.)
+// tsx packages/station-core/scripts/music-generate.ts --station <dir> [flags]   (the root script passes --station .)
+// Build-time Music_Generator (generated-music Req 1 to 3, 5). All file I/O lives here; the logic is
+// in the core's src/lib/music. Runs on the mock LLM and mock music when nothing is configured.
+// It reads and writes the station folder from --station <dir> (default: the working directory) and
+// loads .env.local and .env from the workspace root (station-template Req 1.6, 13.5).
+//
+// A real render takes minutes per track, so progress is cached under the station's .cache/music/ (gitignored):
+// briefs.json is written before rendering starts and every rendered file is kept by request hash.
+// Rerunning the same command resumes; --new-briefs throws the saved briefs away.
+//
+// Commit order: nothing under public/ or content/ changes until every track was tried, then
+// 1. audio -> public/audio/music/, 2. content/licenses.json, 3. content/schedule/playlist.json,
+// 4. content/music/tracks.json + generation-report.json, 5. delete replaced files.
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { buildContentRules, parseBannedTerms } from "../src/lib/dj/content-rules";
+import { parsePersona } from "../src/lib/dj/persona";
+import type { Persona } from "../src/lib/dj/types";
+import { planTracks } from "../src/lib/music/brief";
+import { EMPTY_CATALOG, parseMusicCatalog, serializeMusicCatalog } from "../src/lib/music/catalog";
+import { DEFAULT_TRACK_COUNTS, DEFAULT_TRACK_SECONDS, TRACK_SECONDS_MAX, TRACK_SECONDS_MIN } from "../src/lib/music/constants";
+import { prepareBriefs, renderTracks } from "../src/lib/music/generate";
+import type { TrackBrief } from "../src/lib/music/types";
+import { createLlmProvider } from "../src/lib/providers/llm/factory";
+import { resolveOllamaEnv, type OllamaPorts } from "../src/lib/providers/llm/ollama-select";
+import type { LlmProvider } from "../src/lib/providers/llm/types";
+import { createMusicProvider } from "../src/lib/providers/music/factory";
+import type { MusicProvider, MusicRequest } from "../src/lib/providers/music/types";
+import { parseLicenseManifest, parsePlaylist } from "../src/lib/scheduler/load-inputs";
+import type { BlockId } from "../src/lib/scheduler/types";
+import { nodeOllamaPorts } from "./ollama-probe";
+import { loadWorkspaceEnv, stationDir } from "./station-arg";
+
+const PERSONA_DIR = "content/personas";
+const NON_PERSONA_FILES = new Set(["banned-terms.json", "voices.json"]);
+const CATALOG_PATH = "content/music/tracks.json";
+const REPORT_PATH = "content/music/generation-report.json";
+const CACHE_DIR = ".cache/music";
+export const DEFAULT_SEED = "godwoken";
+
+export interface MusicArgs {
+  counts: Record<BlockId, number>;
+  seconds: number;
+  seed: string;
+  briefsOnly: boolean;
+  newBriefs: boolean;
+  replacePlaceholders: boolean;
+}
+
+/**
+ * Flags as `--name value` or `--name=value`. PowerShell drops the `--` in `npm run x -- --flag`, and npm
+ * then keeps the flag itself as `npm_config_<name>`; those are read too, so every shell works.
+ */
+export function parseMusicArgs(argv: readonly string[], env: Readonly<Record<string, string | undefined>> = {}): MusicArgs {
+  const npmVar = (flag: string) => env[`npm_config_${flag.slice(2).replace(/-/g, "_")}`];
+  const value = (flag: string) => {
+    const eq = argv.find((a) => a.startsWith(`${flag}=`));
+    if (eq) return eq.slice(flag.length + 1);
+    const i = argv.indexOf(flag);
+    if (i >= 0) return argv[i + 1];
+    const v = npmVar(flag);
+    return v && v !== "true" ? v : undefined;
+  };
+  const bool = (flag: string) => argv.includes(flag) || npmVar(flag) === "true";
+  const int = (flag: string, fallback: number, lo: number, hi: number) => {
+    const n = Number(value(flag));
+    return Number.isInteger(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
+  };
+  const seed = value("--seed");
+  return {
+    counts: { evening: int("--evening", DEFAULT_TRACK_COUNTS.evening, 0, 40), "late-night": int("--late-night", DEFAULT_TRACK_COUNTS["late-night"], 0, 40) },
+    seconds: int("--seconds", DEFAULT_TRACK_SECONDS, TRACK_SECONDS_MIN, TRACK_SECONDS_MAX),
+    seed: seed && seed.trim() ? seed : DEFAULT_SEED,
+    briefsOnly: bool("--briefs-only"),
+    newBriefs: bool("--new-briefs"),
+    replacePlaceholders: bool("--replace-placeholders"),
+  };
+}
+
+export interface MusicMainOptions {
+  /** The station folder (its content/, public/audio/ and .cache/music/); defaults to --station <dir>, npm_config_station or the working directory. */
+  root?: string;
+  /** Environment; defaults to process.env after loading .env.local and .env from the workspace root. */
+  env?: Readonly<Record<string, string | undefined>>;
+  log?: (line: string) => void;
+  argv?: readonly string[];
+  /** Test seams. */
+  llm?: LlmProvider;
+  music?: MusicProvider;
+  ollamaPorts?: OllamaPorts;
+  today?: string;
+}
+
+const readJson = (root: string, rel: string): unknown => JSON.parse(readFileSync(join(root, rel), "utf8"));
+const writeText = (root: string, rel: string, text: string) => {
+  const p = join(root, rel);
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, text);
+};
+
+/** Renders are kept by request hash, so an interrupted run resumes without re-rendering. */
+function cachedMusic(inner: MusicProvider, root: string): MusicProvider {
+  const dir = join(root, CACHE_DIR, "audio");
+  const keyOf = (req: MusicRequest) => createHash("sha256").update(JSON.stringify([inner.name, inner.model, req.caption, req.lyrics, req.durationSec, req.seed])).digest("hex").slice(0, 32);
+  return {
+    name: inner.name,
+    model: inner.model,
+    async generate(req, signal) {
+      const key = keyOf(req);
+      if (existsSync(dir)) {
+        const hit = readdirSync(dir).find((f) => f.startsWith(`${key}.`));
+        if (hit) return { ok: true, bytes: new Uint8Array(readFileSync(join(dir, hit))) };
+      }
+      const res = await inner.generate(req, signal);
+      if (res.ok) {
+        mkdirSync(dir, { recursive: true });
+        const ext = res.bytes[0] === 0x52 ? "wav" : "mp3"; // "RIFF" or MP3/ID3
+        writeFileSync(join(dir, `${key}.${ext}`), res.bytes);
+      }
+      return res;
+    },
+  };
+}
+
+/** Returns the process exit code. */
+export async function main(options: MusicMainOptions = {}): Promise<number> {
+  const argv = options.argv ?? process.argv.slice(2);
+  // npm_config_* flags count only for the real command line, not for an injected argv.
+  const root = options.root ?? stationDir(argv, options.argv ? {} : process.env);
+  const log = options.log ?? ((line: string) => console.log(line));
+  const env = options.env ?? loadWorkspaceEnv();
+  const args = parseMusicArgs(argv, options.argv ? {} : env);
+  const signal = new AbortController().signal;
+  const errors: string[] = [];
+  const tryRead = <T>(label: string, fn: () => T): T | undefined => {
+    try {
+      return fn();
+    } catch (e) {
+      errors.push(`${label}: ${(e as Error).message}`);
+      return undefined;
+    }
+  };
+
+  // Inputs.
+  const personas: Persona[] = [];
+  const personaFiles = existsSync(join(root, PERSONA_DIR))
+    ? readdirSync(join(root, PERSONA_DIR)).filter((f) => f.endsWith(".json") && !NON_PERSONA_FILES.has(f)).sort()
+    : [];
+  for (const f of personaFiles) {
+    const rel = `${PERSONA_DIR}/${f}`;
+    const json = tryRead(rel, () => readJson(root, rel));
+    if (json === undefined) continue;
+    const r = parsePersona(rel, json, []);
+    if (r.ok) personas.push(r.persona);
+    else errors.push(...r.errors.map((e) => e.message));
+  }
+  const banned = tryRead(`${PERSONA_DIR}/banned-terms.json`, () => parseBannedTerms(readJson(root, `${PERSONA_DIR}/banned-terms.json`)));
+  if (banned && !banned.ok) errors.push(...banned.errors);
+  const voiceRules = tryRead(".kiro/steering/dj-voice.md", () => readFileSync(join(root, ".kiro/steering/dj-voice.md"), "utf8"));
+  const licenses = tryRead("content/licenses.json", () => parseLicenseManifest(readJson(root, "content/licenses.json")));
+  const playlist = tryRead("content/schedule/playlist.json", () => parsePlaylist(readJson(root, "content/schedule/playlist.json")));
+  const catalog = tryRead(CATALOG_PATH, () => (existsSync(join(root, CATALOG_PATH)) ? parseMusicCatalog(readJson(root, CATALOG_PATH)) : EMPTY_CATALOG));
+  if (errors.length || !banned?.ok || voiceRules === undefined || !licenses || !playlist || !catalog) {
+    log("music:generate stopped. Nothing was written. Problems:");
+    for (const e of errors) log(`  - ${e}`);
+    return 1;
+  }
+  const rules = buildContentRules(voiceRules, banned.value);
+
+  const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
+  const music = options.music ?? createMusicProvider(env, log);
+  const slots = planTracks(args.counts, args.seed);
+  if (slots.length === 0) {
+    log("music:generate: no tracks planned (both counts are 0). Nothing was written.");
+    return 0;
+  }
+
+  // Briefs (cached so a long render can resume with the same titles).
+  const briefPath = join(root, CACHE_DIR, "briefs.json");
+  let cached: TrackBrief[] = [];
+  if (!args.newBriefs && existsSync(briefPath)) {
+    try {
+      const saved = JSON.parse(readFileSync(briefPath, "utf8")) as { seed?: string; briefs?: TrackBrief[] };
+      if (saved.seed === args.seed && Array.isArray(saved.briefs)) cached = saved.briefs;
+    } catch {
+      cached = [];
+    }
+  }
+  const { briefs, codes } = await prepareBriefs({ slots, personas, rules, licenses, catalog, cached }, llm, signal);
+  mkdirSync(dirname(briefPath), { recursive: true });
+  writeFileSync(briefPath, `${JSON.stringify({ seed: args.seed, briefs }, null, 2)}\n`);
+  log(`Briefs (${briefs.filter((b) => b.source !== "template").length} from ${llm.name}, ${briefs.filter((b) => b.source === "template").length} from the template bank):`);
+  for (const b of briefs) log(`  ${b.trackId}  "${b.title}"  ${b.tempoBpm} BPM, ${b.mood}; ${b.instruments.join(", ")}`);
+  if (args.briefsOnly) {
+    log(`Saved to ${CACHE_DIR}/briefs.json. Run again without --briefs-only to render them.`);
+    return 0;
+  }
+
+  // Render.
+  if ("ready" in music && typeof (music as { ready?: unknown }).ready === "function") {
+    const ready = await (music as unknown as { ready(s: AbortSignal): Promise<{ ok: true } | { ok: false; reason: string }> }).ready(signal);
+    if (!ready.ok) {
+      log(`music:generate stopped before rendering: ${ready.reason}.`);
+      log("Start ComfyUI (C:\\ComfyUI_windows_portable\\run_nvidia_gpu.bat) and run the same command again; the briefs are saved.");
+      return 1;
+    }
+  }
+  const out = await renderTracks(
+    {
+      slots,
+      briefs,
+      briefCodes: codes,
+      durationSec: args.seconds,
+      licenses,
+      playlist,
+      catalog,
+      today: options.today ?? new Date().toISOString().slice(0, 10),
+      seed: args.seed,
+      replacePlaceholders: args.replacePlaceholders,
+    },
+    { music: cachedMusic(music, root), llmName: llm.name, log },
+    signal,
+  );
+
+  // Commit.
+  for (const a of out.staged) {
+    mkdirSync(dirname(join(root, a.file)), { recursive: true });
+    writeFileSync(join(root, a.file), a.bytes);
+  }
+  writeText(root, "content/licenses.json", `${JSON.stringify(out.licenses, null, 2)}\n`);
+  writeText(root, "content/schedule/playlist.json", `${JSON.stringify(out.playlist, null, 2)}\n`);
+  writeText(root, CATALOG_PATH, serializeMusicCatalog(out.catalog));
+  writeText(root, REPORT_PATH, `${JSON.stringify(out.report, null, 2)}\n`);
+  for (const f of out.removeFiles) {
+    const p = join(root, f);
+    if (existsSync(p)) rmSync(p);
+  }
+  const c = out.report.counts;
+  log(`music:generate done (seed "${args.seed}", llm ${llm.name}, music ${out.report.providers.music}): ${c.written} written, ${c.failed} failed, ${c.templateBriefs} template briefs.`);
+  if (out.removeFiles.length) log(`Removed ${out.removeFiles.length} replaced file(s).`);
+  if (c.written > 0) log('Next: "npm run dj:generate" writes an intro for each new track.');
+  return c.written > 0 ? 0 : 1;
+}
+
+const isDirect = (() => {
+  try {
+    return !!process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+})();
+
+if (isDirect) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (err: unknown) => {
+      console.error(`music:generate failed before writing anything: ${(err as Error)?.message ?? String(err)}`);
+      process.exitCode = 1;
+    },
+  );
+}

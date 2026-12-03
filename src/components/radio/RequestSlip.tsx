@@ -2,7 +2,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { hauntedMessage } from "@/lib/radio/haunted-messages";
 import { remaining } from "@/lib/radio/request-slip";
-import { DEDICATION_MAX, DISPLAY_NAME_MAX } from "@/lib/requests/constants";
+import { DEDICATION_MAX, DISPLAY_NAME_MAX } from "@station/core/lib/requests/constants";
 import type { SlipForm, SlipView } from "./request-slip-controller";
 
 const EMPTY: SlipForm = { trackFile: "", displayName: "", dedication: "" };

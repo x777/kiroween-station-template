@@ -227,4 +227,25 @@ describe("station-template: guards read the root app and packages/station-core a
     expect(checkEnvVars([f(`${CORE}scripts/dj-generate.test.ts`, "process.env.SECRET_THING")], example)).toEqual([]);
     expect(checkRequestEnv([f(`${CORE}src/lib/requests/x.ts`, "process.env.NEXT_PUBLIC_REQUESTS_HASH_SALT")], example).join()).toContain("NEXT_PUBLIC_");
   });
+
+  // station-template task 4.3 (Req 2.4, 8.4): the route context moved into lib/requests/server, which alone may hash
+  // with node:crypto and read process.env; files and providers stay banned there too.
+  it("node:crypto and process.env pass only under lib/requests/server, in either home", () => {
+    for (const root of ["src/", `${CORE}src/`]) {
+      const server = `${root}lib/requests/server/crypto-port.ts`;
+      expect(checkRequestPurity([f(server, 'import { createHmac, randomBytes } from "node:crypto";\nconst env = deps.env ?? process.env;')])).toEqual([]);
+      expect(checkRequestPurity([f(`${root}lib/requests/server/deep/a.ts`, 'import { createHash } from "crypto";')])).toEqual([]);
+      for (const path of [`${root}lib/requests/a.ts`, `${root}lib/requests/testing/a.ts`, `${root}lib/requests/server.ts`, `${root}lib/requests/serverless/a.ts`]) {
+        for (const spec of ["node:crypto", "crypto"]) {
+          expect(checkRequestPurity([f(path, `import { createHmac } from "${spec}";`)]).join(), `${spec} in ${path}`).toContain(`"${spec}"`);
+        }
+        expect(checkRequestPurity([f(path, "const salt = process.env.REQUESTS_HASH_SALT;")]).join(), path).toContain("process.env");
+        expect(checkRequestPurity([f(path, "// process.env stays with the server context\nconst salt = env.REQUESTS_HASH_SALT;")]), path).toEqual([]);
+      }
+      for (const spec of ["node:fs", "fs/promises", "node:child_process", "react", "next/server", "../../providers/tts/factory", "@station/core/lib/providers/llm/factory"]) {
+        expect(checkRequestPurity([f(server, `import x from "${spec}";`)]).join(), `${spec} in ${server}`).toContain(spec);
+      }
+      expect(checkRequestPurity([f(server, "localStorage.getItem('salt');")]).join()).toContain("localStorage");
+    }
+  });
 });

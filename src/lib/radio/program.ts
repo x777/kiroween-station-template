@@ -1,7 +1,7 @@
 // On-air program for the browser (Req 4.5, 4.6, 6.2, 12.2, 15.2): base Schedule from the committed
 // inputs, the Air_Log applied by the overlay, and the Playback_Resolver. Pure and total.
-import { applyAirLog, type OverlayContext } from "../requests/overlay";
-import type { AirLog } from "../requests/types";
+import { applyAirLog, type OverlayContext } from "@station/core/lib/requests/overlay";
+import type { AirLog } from "@station/core/lib/requests/types";
 import { resolvePlayback } from "@station/core/lib/scheduler/resolve-playback";
 import { scheduleForStationTime, type BaseScheduleInputs } from "@station/core/lib/scheduler/schedule-for-time";
 import type { EpochMs, NowPlaying, ResolveContext, Schedule, ScheduleItem } from "@station/core/lib/scheduler/types";

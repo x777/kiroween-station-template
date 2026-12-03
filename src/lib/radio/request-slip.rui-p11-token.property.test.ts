@@ -1,7 +1,7 @@
 // Feature: retro-radio-ui, Property 11: Listener token shape
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN } from "@/lib/requests/constants";
+import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN } from "@station/core/lib/requests/constants";
 import { encodeListenerToken, isStoredTokenValid } from "./request-slip";
 import { NUM_RUNS } from "./testing/arbitraries";
 

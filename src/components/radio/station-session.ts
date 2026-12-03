@@ -16,7 +16,7 @@ import { activeCondition, type HauntedCode } from "@/lib/radio/haunted-messages"
 import { EMPTY_AIR_LOG, assetPathOf, needsReseek, playableSrc, programAt, type ProgramContext } from "@/lib/radio/program";
 import { audioDecision, deriveRadioState, lampOf, type Lamp, type RadioState, type SessionSnapshot } from "@/lib/radio/radio-state";
 import { themeFlag } from "@/lib/radio/theme";
-import type { AirLog } from "@/lib/requests/types";
+import type { AirLog } from "@station/core/lib/requests/types";
 import { markUnavailable } from "@station/core/lib/scheduler/unavailable";
 import type { NowPlaying, ScheduleItem } from "@station/core/lib/scheduler/types";
 import type { SpeechFallbackPlayer } from "./speech-fallback-player";

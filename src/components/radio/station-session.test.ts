@@ -4,7 +4,7 @@ import { AIR_LOG_POLL_MS, DEAD_AIR_RETRY_MS, DEBUG_JUMP_LEAD_MS, JOINING_BOUND_M
 import { loadRadioContent } from "@/lib/radio/content";
 import { nextLateNightStart } from "@/lib/radio/debug-clock";
 import { EMPTY_AIR_LOG, assetUrl, programAt } from "@/lib/radio/program";
-import type { AirLog } from "@/lib/requests/types";
+import type { AirLog } from "@station/core/lib/requests/types";
 import type { NowPlaying } from "@station/core/lib/scheduler/types";
 import { createStationSession, type AudioPort, type SessionView } from "./station-session";
 

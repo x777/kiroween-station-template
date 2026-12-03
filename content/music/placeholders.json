@@ -1,0 +1,14 @@
+{
+  "description": "Placeholder tones for packages/station-core/scripts/generate-placeholder-audio.mjs --station <this station's folder>: soft sine-tone WAV files (8 kHz, 8-bit, mono), original to this project and dedicated CC0, used until real CC0 tracks are added. Every file needs a row with \"placeholder\": true in content/licenses.json. Evening: warm major chords with a slow pulse. Late night: low, slightly detuned minor drones. Idents are short chimes, beds quiet pads.",
+  "placeholders": [
+    { "file": "public/audio/music/placeholder-evening-01.wav", "seconds": 30, "notes": [220.0, 277.18, 329.63], "pulseHz": 0.5, "level": 0.22 },
+    { "file": "public/audio/music/placeholder-evening-02.wav", "seconds": 36, "notes": [196.0, 246.94, 293.66], "pulseHz": 0.4, "level": 0.22 },
+    { "file": "public/audio/music/placeholder-evening-03.wav", "seconds": 42, "notes": [246.94, 311.13, 369.99], "pulseHz": 0.6, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-late-night-01.wav", "seconds": 33, "notes": [110.0, 130.81, 164.81, 111.2], "pulseHz": 0.15, "level": 0.24 },
+    { "file": "public/audio/music/placeholder-late-night-02.wav", "seconds": 45, "notes": [98.0, 116.54, 146.83, 97.3], "pulseHz": 0.12, "level": 0.24 },
+    { "file": "public/audio/idents/placeholder-evening-ident.wav", "seconds": 4, "notes": [523.25, 659.25], "pulseHz": 1, "level": 0.25 },
+    { "file": "public/audio/idents/placeholder-evening-bed.wav", "seconds": 10, "notes": [261.63, 329.63, 392.0], "pulseHz": 0.3, "level": 0.12 },
+    { "file": "public/audio/idents/placeholder-late-night-ident.wav", "seconds": 4, "notes": [392.0, 369.99], "pulseHz": 0.5, "level": 0.22 },
+    { "file": "public/audio/idents/placeholder-late-night-bed.wav", "seconds": 10, "notes": [82.41, 123.47], "pulseHz": 0.1, "level": 0.14 }
+  ]
+}

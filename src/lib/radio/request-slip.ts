@@ -1,8 +1,8 @@
 // Request_Slip model (Req 11.2, 11.4 to 11.10, 11.12 to 11.14, 11.16). Parses untrusted Request_API
 // outcomes at the boundary and derives what the slip shows. Status and reason are echoed, never invented.
-import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN } from "../requests/constants";
-import { REJECT_REASON_TEXT, isRejectReason, type RejectReason } from "../requests/reject-reason";
-import type { RequestStatus } from "../requests/types";
+import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN } from "@station/core/lib/requests/constants";
+import { REJECT_REASON_TEXT, isRejectReason, type RejectReason } from "@station/core/lib/requests/reject-reason";
+import type { RequestStatus } from "@station/core/lib/requests/types";
 import type { HauntedCode } from "./haunted-messages";
 
 export type SlipResponse =

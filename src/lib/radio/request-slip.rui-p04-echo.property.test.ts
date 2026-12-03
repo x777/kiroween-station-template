@@ -1,8 +1,8 @@
 // Feature: retro-radio-ui, Property 4: Request echo
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { REJECT_REASONS, REJECT_REASON_TEXT, type RejectReason } from "@/lib/requests/reject-reason";
-import type { RequestStatus } from "@/lib/requests/types";
+import { REJECT_REASONS, REJECT_REASON_TEXT, type RejectReason } from "@station/core/lib/requests/reject-reason";
+import type { RequestStatus } from "@station/core/lib/requests/types";
 import { parseStatusResponse, parseSubmitResponse, slipDisplay, SLIP_STATUS_TEXT, type SlipDisplay, type SlipResponse } from "./request-slip";
 import { NUM_RUNS } from "./testing/arbitraries";
 

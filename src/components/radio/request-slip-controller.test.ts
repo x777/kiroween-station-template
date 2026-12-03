@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REQUEST_STATUS_POLL_MS } from "@/lib/radio/constants";
-import { REJECT_REASON_TEXT } from "@/lib/requests/reject-reason";
+import { REJECT_REASON_TEXT } from "@station/core/lib/requests/reject-reason";
 import { STORAGE_KEYS, createRequestSlipController, type FetchJson, type JsonResponse, type StoragePort } from "./request-slip-controller";
 
 const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";

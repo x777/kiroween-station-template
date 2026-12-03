@@ -58,4 +58,21 @@ describe("eslint.config.mjs follows code into packages/station-core", () => {
     expect(await errorRules(`${CORE}src/lib/requests/a.ts`, 'import { catalogTracks } from "../dj/catalog";\nexport { catalogTracks };')).toEqual([]);
     expect(await errorRules(`${CORE}src/components/radio/a.ts`, 'import { speechStartAt } from "../../lib/dj/speech-offset";\nexport { speechStartAt };')).toEqual([]);
   });
+
+  // station-template task 4.3 (Req 2.4, 8.4): lib/requests/server, the Request_API's server context, alone may import
+  // node:crypto and read process.env; files and providers stay banned there.
+  it("node:crypto and process.env pass only under lib/requests/server, in src/ and in the core", async () => {
+    const crypto = 'import { createHmac } from "node:crypto";\nexport { createHmac };';
+    const env = "export const salt = process.env.REQUESTS_HASH_SALT;";
+    for (const root of ["src/", `${CORE}src/`]) {
+      expect(await errorRules(`${root}lib/requests/server/crypto-port.ts`, crypto), root).toEqual([]);
+      expect(await errorRules(`${root}lib/requests/server/handlers.ts`, env), root).toEqual([]);
+      for (const path of ["lib/requests/a.ts", "lib/requests/testing/a.ts", "lib/requests/server.ts"]) {
+        expect(await errorRules(`${root}${path}`, crypto), `${root}${path}`).toContain("no-restricted-imports");
+        expect(await errorRules(`${root}${path}`, env), `${root}${path}`).toContain("no-restricted-properties");
+      }
+      expect(await errorRules(`${root}lib/requests/server/a.ts`, 'import { readFileSync } from "node:fs";\nexport { readFileSync };')).toContain("no-restricted-imports");
+      expect(await errorRules(`${root}lib/requests/server/a.ts`, 'import React from "react";\nexport { React };')).toContain("no-restricted-imports");
+    }
+  });
 });

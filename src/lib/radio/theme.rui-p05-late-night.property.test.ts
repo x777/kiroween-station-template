@@ -1,7 +1,7 @@
 // Feature: retro-radio-ui, Property 5: Late-night theme bound
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { applyAirLog } from "@/lib/requests/overlay";
+import { applyAirLog } from "@station/core/lib/requests/overlay";
 import { resolvePlayback } from "@station/core/lib/scheduler/resolve-playback";
 import { scheduleForStationTime } from "@station/core/lib/scheduler/schedule-for-time";
 import { programAt } from "./program";

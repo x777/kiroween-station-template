@@ -357,24 +357,39 @@ const REQUEST_FORBIDDEN = [
   /^(node:)?child_process$/,
   LIB_PROVIDER_IMPORT,
 ];
+const CRYPTO_IMPORT = /^(node:)?crypto$/;
+const PROCESS_ENV = /\bprocess\s*\.\s*env\b/;
 
 /** @param {string} p */
 const isRequestLib = (p) => inSource(p, "lib/requests/") && SOURCE_EXT.test(p);
+/**
+ * lib/requests/server, the Request_API's server context, is the one request folder that may import node:crypto and
+ * read process.env (station-template task 4.3). Files, child processes, providers, React and Next.js stay banned there.
+ * @param {string} p
+ */
+const isRequestServer = (p) => inSource(p, "lib/requests/server/");
 /** @param {string} p */
 const isRequestApi = (p) => p.startsWith("app/api/requests/") && SOURCE_EXT.test(p);
 
-/** lib/requests imports no React, Next.js, crypto, fs or provider module and uses no browser globals. */
-/** @param {SourceFile[]} files */
+/**
+ * lib/requests imports no React, Next.js, crypto, fs or provider module, reads no process.env and uses no browser
+ * globals; lib/requests/server may import node:crypto and read process.env.
+ * @param {SourceFile[]} files
+ */
 export function checkRequestPurity(files) {
   /** @type {string[]} */
   const problems = [];
   for (const f of files) {
     if (!isRequestLib(f.path)) continue;
+    const server = isRequestServer(f.path);
     for (const spec of importsOf(f.text)) {
+      if (server && CRYPTO_IMPORT.test(spec)) continue;
       if (REQUEST_FORBIDDEN.some((re) => re.test(spec))) problems.push(`${f.path}: imports "${spec}" (src/lib/requests must stay pure; inject ports instead)`);
     }
-    const m = BROWSER_GLOBALS.exec(stripComments(f.text));
+    const code = stripComments(f.text);
+    const m = BROWSER_GLOBALS.exec(code);
     if (m) problems.push(`${f.path}: uses browser global "${m[1]}"`);
+    if (!server && PROCESS_ENV.test(code)) problems.push(`${f.path}: reads process.env (only lib/requests/server may; pass env values in)`);
   }
   return problems;
 }

@@ -8,5 +8,12 @@
   {
     "from": "src/lib/providers/factory.p03-fallback.property.test.ts",
     "to": "packages/station-core/src/lib/providers/factory.p03-fallback.property.test.ts"
-  }
+  },
+  { "from": "src/lib/requests/", "to": "packages/station-core/src/lib/requests/" },
+  { "from": "src/lib/providers/music/", "to": "packages/station-core/src/lib/providers/music/" },
+  { "from": "src/lib/music/", "to": "packages/station-core/src/lib/music/" },
+  { "from": "scripts/dj-generate.test.ts", "to": "packages/station-core/scripts/dj-generate.test.ts" },
+  { "from": "scripts/music-generate.test.ts", "to": "packages/station-core/scripts/music-generate.test.ts" },
+  { "from": "scripts/ollama-setup.test.ts", "to": "packages/station-core/scripts/ollama-setup.test.ts" },
+  { "from": "scripts/ollama-probe.test.ts", "to": "packages/station-core/scripts/ollama-probe.test.ts" }
 ]

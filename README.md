@@ -27,7 +27,7 @@ Planning and specs first. The working app, public URL, and demo video will be li
 
 The broadcast engine runs end to end on **placeholder audio**. Nothing in `public/audio/` is a real song yet.
 
-- `scripts/generate-placeholder-audio.mjs` writes soft sine-tone WAV files (8 kHz, 8-bit, mono, about 1.7 MB in total). The tones are original to this project and dedicated CC0. Re-run with `node scripts/generate-placeholder-audio.mjs`.
+- `packages/station-core/scripts/generate-placeholder-audio.mjs` writes soft sine-tone WAV files (8 kHz, 8-bit, mono, about 1.7 MB in total) from the tone list in `content/music/placeholders.json`. The tones are original to this project and dedicated CC0. Re-run with `node packages/station-core/scripts/generate-placeholder-audio.mjs --station .`.
 - Every placeholder has a row in `content/licenses.json` with `"placeholder": true`. Titles read "Placeholder Tone, …" so no one mistakes them for real tracks.
 - `content/dj-segments/manifest.json` has three text-only placeholder DJ segments (no audio yet). The client reads them with browser speech synthesis until the DJ + TTS spec produces real audio.
 

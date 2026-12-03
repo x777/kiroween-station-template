@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { QUEUE_CAPACITY, REQUEST_TTL_MS } from "@/lib/requests/constants";
-import { REJECT_REASON_TEXT, type RejectReason } from "@/lib/requests/reject-reason";
+import { QUEUE_CAPACITY, REQUEST_TTL_MS } from "@station/core/lib/requests/constants";
+import { REJECT_REASON_TEXT, type RejectReason } from "@station/core/lib/requests/reject-reason";
 import { loadCommittedContent } from "./_lib/content";
 import { T0, harness, newToken, post, statusRequest, submission } from "./_lib/test-harness";
 

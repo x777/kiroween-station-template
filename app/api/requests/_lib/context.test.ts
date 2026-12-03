@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { STORE_WRITE_RETRIES } from "@/lib/requests/constants";
-import { MemoryStore, type RequestStore } from "@/lib/requests/store";
-import type { RequestState } from "@/lib/requests/types";
+import { STORE_WRITE_RETRIES } from "@station/core/lib/requests/constants";
+import { MemoryStore, type RequestStore } from "@station/core/lib/requests/store";
+import type { RequestState } from "@station/core/lib/requests/types";
 import { createRequestHandlers } from "./context";
 import { harness, newToken, post, submission } from "./test-harness";
 
