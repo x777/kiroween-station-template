@@ -591,7 +591,7 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 17. Final verification
+- [x] 17. Final verification
   - [x] 17.1 Run the full check and record the counts
     - `npm run check` (Gate GK); record that `test:baseline` reports 458 of 458 found and passed, and the count of new tests
     - _Requirements: 1.7, 17.2, 17.4_
@@ -604,7 +604,7 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
   - [x] 17.4 Check that the setup dry run is inert
     - `npm run music:setup --dry-run` prints the ordered plan, and `git status --porcelain` is the same before and after
     - _Requirements: 11.3, 18.4_
-  - [ ] 17.5 Check the hooks by hand
+  - [x] 17.5 Check the hooks by hand
     - Saving a `.ts` file runs tests-on-save; a media file without a row fails license-guard in each app (remove it afterwards); the PostTaskExec "Full check after spec task" finishes within 600 s (time it once, and raise the timeout rather than drop a stage)
     - _Requirements: 12.1, 17.2_
   - [x] 17.6 Review the open items
