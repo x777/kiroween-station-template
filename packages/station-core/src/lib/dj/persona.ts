@@ -196,7 +196,7 @@ export function parsePersona(
   for (const kind of ALL_PLANNED) if (Array.isArray(fl[kind])) fallbackLines[kind] = [...(fl[kind] as string[])];
   const rr = o.requestRead as Obj;
   const voices: Persona["voices"] = {};
-  for (const [k, v] of Object.entries(o.voices as Obj)) if (k === "cloudflare" || k === "piper") voices[k as VoiceProvider] = v as string;
+  for (const [k, v] of Object.entries(o.voices as Obj)) if (k === "cloudflare" || k === "piper" || k === "kokoro") voices[k as VoiceProvider] = v as string;
   return {
     ok: true,
     persona: {

@@ -20,6 +20,7 @@ export function personaJson(persona: PersonaConfig, lines: unknown, blockId: str
   const voices: Record<string, string> = {};
   if (persona.voice.piper !== undefined) voices.piper = persona.voice.piper;
   if (persona.voice.cloudflare !== undefined) voices.cloudflare = persona.voice.cloudflare;
+  if (persona.voice.kokoro !== undefined) voices.kokoro = persona.voice.kokoro;
   const lineTemplates = get(lines, "lineTemplates");
   return {
     personaId: persona.id,

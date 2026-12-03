@@ -17,6 +17,33 @@
       "publicUseAllowed": false,
       "synthetic": true,
       "notes": "Model page read 2026-11-26: @cf/myshell-ai/melotts, English via lang=en, marked deprecated on 2026-11-20. The page states no voice or dataset license and nothing about speaker likeness, so this stays false."
+    },
+    {
+      "provider": "kokoro",
+      "voiceId": "am_michael@0.95",
+      "licenseName": "Apache-2.0 (Kokoro-82M)",
+      "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "publicUseAllowed": true,
+      "synthetic": true,
+      "notes": "Kokoro-82M voice am_michael through kokoro-onnx, rendered on the owner's PC. Model card and LICENSE read 2026-12-03: weights and voice packs under Apache-2.0, which allows public and commercial use of the output; the card says the model was trained on permissive or non-copyrighted audio (public domain, Apache/MIT-licensed and synthetic). The voice is a synthetic Kokoro voice, not a clone of a named person."
+    },
+    {
+      "provider": "kokoro",
+      "voiceId": "af_heart@0.95",
+      "licenseName": "Apache-2.0 (Kokoro-82M)",
+      "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "publicUseAllowed": true,
+      "synthetic": true,
+      "notes": "Kokoro-82M voice af_heart through kokoro-onnx, rendered on the owner's PC. Model card and LICENSE read 2026-12-03: weights and voice packs under Apache-2.0, which allows public and commercial use of the output; the card says the model was trained on permissive or non-copyrighted audio (public domain, Apache/MIT-licensed and synthetic). The voice is a synthetic Kokoro voice, not a clone of a named person."
+    },
+    {
+      "provider": "kokoro",
+      "voiceId": "am_onyx@0.9",
+      "licenseName": "Apache-2.0 (Kokoro-82M)",
+      "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "publicUseAllowed": true,
+      "synthetic": true,
+      "notes": "Kokoro-82M voice am_onyx through kokoro-onnx, rendered on the owner's PC. Model card and LICENSE read 2026-12-03: weights and voice packs under Apache-2.0, which allows public and commercial use of the output; the card says the model was trained on permissive or non-copyrighted audio (public domain, Apache/MIT-licensed and synthetic). The voice is a synthetic Kokoro voice, not a clone of a named person."
     }
   ]
 }

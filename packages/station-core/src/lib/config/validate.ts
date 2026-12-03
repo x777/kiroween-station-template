@@ -60,7 +60,7 @@ const BED_KEYS = fieldsOf<BedConfig>({ file: true, durationMs: true });
 const PLAYLIST_RULE_KEYS = fieldsOf<BlockGridEntry["playlistRules"]>({ allowDjSlots: true, minTrackGapForDj: true });
 const PERSONA_KEYS = fieldsOf<PersonaConfig>({ id: true, displayName: true, character: true, promptStyle: true, voice: true, linesFile: true });
 const PROMPT_STYLE_KEYS = fieldsOf<PersonaConfig["promptStyle"]>({ styleRules: true, maxWords: true });
-const VOICE_KEYS = fieldsOf<PersonaVoiceConfig>({ piper: true, cloudflare: true, speechSynthesis: true });
+const VOICE_KEYS = fieldsOf<PersonaVoiceConfig>({ piper: true, cloudflare: true, kokoro: true, speechSynthesis: true });
 const SPEECH_KEYS = fieldsOf<NonNullable<PersonaVoiceConfig["speechSynthesis"]>>({ rate: true, pitch: true });
 const SEGMENT_TYPE_KEYS = fieldsOf<SegmentTypeConfig>({ kind: true, source: true, linesFile: true, placement: true });
 const PLACEMENT_KEYS = fieldsOf<SegmentPlacement>({ blocks: true, atBlockStart: true, betweenTracks: true, minTrackGap: true });
@@ -504,6 +504,7 @@ function checkPersonas(p: Problems, raw: Obj, grid: GridView): void {
       knownKeys(p, voice.obj, voice.path, VOICE_KEYS, "a persona voice");
       textAt(p, voice.obj, voice.path, "piper", true);
       textAt(p, voice.obj, voice.path, "cloudflare", true);
+      textAt(p, voice.obj, voice.path, "kokoro", true);
       const speech = objectAt(p, voice.obj, voice.path, "speechSynthesis", true);
       if (speech) {
         knownKeys(p, speech.obj, speech.path, SPEECH_KEYS, "speechSynthesis");

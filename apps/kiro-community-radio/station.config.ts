@@ -99,7 +99,8 @@ export default defineStation({
       requestCadence: 3,
     },
   ],
-  // Piper and Workers AI voices join a persona's voice after the voice licence review; until then the browser speaks.
+  // Kokoro voices (Apache-2.0, reviewed in content/personas/voices.json) speak the pre-generated segments. Piper and
+  // Workers AI voices join after their own licence review; the browser speaks any segment without audio.
   personas: [
     {
       id: "day-host",
@@ -109,7 +110,7 @@ export default defineStation({
         maxWords: 60,
         styleRules: ["Speak to one developer at their desk.", "Short and upbeat, no hype.", "Name no product or brand other than Kiro.", "Hand back to the music fast."],
       },
-      voice: { speechSynthesis: { rate: 1.05, pitch: 1.05 } },
+      voice: { kokoro: "af_bella", speechSynthesis: { rate: 1.05, pitch: 1.05 } },
       linesFile: "personas/day-host.lines.json",
     },
     {
@@ -117,7 +118,7 @@ export default defineStation({
       displayName: "Theo Quill",
       character: "A calm night host for late coding sessions: low-key, kind and brief.",
       promptStyle: { maxWords: 45, styleRules: ["Speak softly and briefly.", "One idea per segment."] },
-      voice: { speechSynthesis: { rate: 0.95, pitch: 0.95 } },
+      voice: { kokoro: "am_fenrir@0.95", speechSynthesis: { rate: 0.95, pitch: 0.95 } },
       linesFile: "personas/night-host.lines.json",
     },
   ],
@@ -140,10 +141,9 @@ export default defineStation({
     },
   ],
   music: {
-    tier: "bundled",
+    tier: "generated",
     houseBand: "Kiro Community Radio House Band",
     creditText: "Some tracks on this station are machine-generated{model}.",
-    // Used only if the owner switches the tier to "generated".
     briefs: {
       "morning-standup": {
         style: "bright lofi with warm keys",

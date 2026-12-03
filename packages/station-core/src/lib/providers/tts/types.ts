@@ -1,6 +1,6 @@
 // TtsProvider interface (Req 6.3). Interface only: no fetch, no Node or browser imports.
 
-export type TtsProviderName = "cloudflare" | "piper" | "mock";
+export type TtsProviderName = "cloudflare" | "piper" | "kokoro" | "mock";
 
 export type TtsFailureCode = "tts-timeout" | "tts-error";
 

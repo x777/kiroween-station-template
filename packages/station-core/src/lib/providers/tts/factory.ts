@@ -2,6 +2,7 @@
 import type { FetchLike } from "../http";
 import { safeValue, type Env } from "../llm/factory";
 import { CloudflareTtsProvider } from "./cloudflare";
+import { KokoroTtsProvider } from "./kokoro";
 import { MockTtsProvider } from "./mock";
 import { PiperTtsProvider, type SpawnLike } from "./piper";
 import type { TtsProvider } from "./types";
@@ -9,10 +10,13 @@ import type { TtsProvider } from "./types";
 export const TTS_REQUIRED_ENV = {
   cloudflare: ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_TTS_MODEL"],
   piper: ["PIPER_BIN", "PIPER_VOICE_MODEL"],
+  kokoro: ["KOKORO_PYTHON", "KOKORO_MODEL", "KOKORO_VOICES"],
 } as const;
 
 /** Piper variables that must point to an existing file. */
 const PIPER_FILES = ["PIPER_BIN", "PIPER_VOICE_MODEL"] as const;
+/** Kokoro variables that must point to an existing file. */
+const KOKORO_FILES = ["KOKORO_PYTHON", "KOKORO_MODEL", "KOKORO_VOICES"] as const;
 
 const present = (v: string | undefined): v is string => typeof v === "string" && v.trim() !== "";
 
@@ -28,11 +32,11 @@ export function createTtsProvider(
     log("TTS: using the mock (text-only segments, TTS_PROVIDER=mock).");
     return new MockTtsProvider();
   }
-  if (name !== "cloudflare" && name !== "piper") {
+  if (name !== "cloudflare" && name !== "piper" && name !== "kokoro") {
     log(
       raw === undefined || raw.trim() === ""
         ? "Warning: TTS_PROVIDER is unset; using the mock TTS."
-        : `Warning: TTS_PROVIDER=${safeValue(raw, env)} is not one of cloudflare, piper, mock; using the mock TTS.`,
+        : `Warning: TTS_PROVIDER=${safeValue(raw, env)} is not one of cloudflare, piper, kokoro, mock; using the mock TTS.`,
     );
     return new MockTtsProvider();
   }
@@ -49,6 +53,18 @@ export function createTtsProvider(
     }
     log("TTS: using piper.");
     return new PiperTtsProvider({ bin: env.PIPER_BIN!.trim(), model: env.PIPER_VOICE_MODEL!.trim() }, deps.spawn ? { spawn: deps.spawn } : {});
+  }
+  if (name === "kokoro") {
+    const absent = KOKORO_FILES.find((k) => !probe.fileExists(env[k]!.trim()));
+    if (absent) {
+      log(`Warning: TTS_PROVIDER=kokoro but the file in ${absent} does not exist; using the mock TTS.`);
+      return new MockTtsProvider();
+    }
+    log("TTS: using kokoro.");
+    return new KokoroTtsProvider(
+      { python: env.KOKORO_PYTHON!.trim(), model: env.KOKORO_MODEL!.trim(), voices: env.KOKORO_VOICES!.trim() },
+      deps.spawn ? { spawn: deps.spawn } : {},
+    );
   }
   log("TTS: using cloudflare.");
   return new CloudflareTtsProvider(

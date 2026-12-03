@@ -3,7 +3,7 @@ import type { VoiceEntry, VoiceProvider, VoiceRegistry } from "./types";
 
 export type VoiceRegistryResult = { ok: true; value: VoiceRegistry } | { ok: false; errors: string[] };
 
-const PROVIDERS: readonly VoiceProvider[] = ["cloudflare", "piper"];
+const PROVIDERS: readonly VoiceProvider[] = ["cloudflare", "piper", "kokoro"];
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 
 export function parseVoiceRegistry(json: unknown): VoiceRegistryResult {

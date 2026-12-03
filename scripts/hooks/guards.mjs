@@ -345,7 +345,7 @@ export function checkUiProviderImports(files) {
 
 /** The provider factories, in both homes: the only non-test files that may construct a concrete provider. */
 export const PROVIDER_FACTORY_FILES = SOURCE_ROOTS.flatMap((r) => ["llm", "tts", "music"].map((kind) => `${r}lib/providers/${kind}/factory.ts`));
-const CONSTRUCT_RE = /\bnew\s+(Mock|Cloudflare|Groq|Gemini|Ollama|Piper|ComfyUi)(Llm|Tts|Music)Provider\s*\(/;
+const CONSTRUCT_RE = /\bnew\s+(Mock|Cloudflare|Groq|Gemini|Ollama|Piper|Kokoro|ComfyUi)(Llm|Tts|Music)Provider\s*\(/;
 
 /** @param {string} p */
 const isTestPath = (p) => /\.test\.(ts|tsx|mts|js|mjs)$/.test(p) || /\/testing\//.test(p) || inSource(p, "test/");

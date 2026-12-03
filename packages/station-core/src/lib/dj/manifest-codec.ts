@@ -16,7 +16,7 @@ export class SegmentManifestParseError extends Error {
 
 /** Who may have written a row's copy (CopySource): `lines` is an owner-verified line of the station. */
 const LLM_NAMES = ["cloudflare", "groq", "gemini", "ollama", "mock", "fallback", "lines"];
-const TTS_NAMES = ["cloudflare", "piper", "mock", "none"];
+const TTS_NAMES = ["cloudflare", "piper", "kokoro", "mock", "none"];
 const STRING_FIELDS = ["segmentId", "personaId", "kind", "assetFile", "text"] as const;
 
 type Obj = Record<string, unknown>;

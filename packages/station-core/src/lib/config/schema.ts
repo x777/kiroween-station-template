@@ -76,6 +76,8 @@ export interface BlockGridEntry {
 export interface PersonaVoiceConfig {
   /** Piper voice id, for example "en_US-ljspeech-high". */
   piper?: string;
+  /** Kokoro voice, optionally with a speed, for example "am_michael" or "am_michael@0.92". */
+  kokoro?: string;
   /** Workers AI voice, for example "en". */
   cloudflare?: string;
   /** Hints for the browser speechSynthesis fallback. */
