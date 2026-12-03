@@ -76,6 +76,15 @@ describe("generate:music on the generated tier", () => {
     expect(station()).toEqual(before);
   });
 
+  it.each([
+    ["overrides music.comfyui.installPath", "/opt/ComfyUI", "/env/ComfyUI", "/env/ComfyUI"],
+    ["is enough when the config names none", "", "/env/ComfyUI", "/env/ComfyUI"],
+    ["leaves the config's path in place when it is empty", "/opt/ComfyUI", " ", "/opt/ComfyUI"],
+  ])("COMFYUI_INSTALL_PATH %s", async (_name, installPath, fromEnv, used) => {
+    const r = await run(generatedStation(installPath), { env: { COMFYUI_INSTALL_PATH: fromEnv }, reachable: [false, true] });
+    expect(r.calls).toContain(`detect ${used}`);
+  });
+
   it("never replaces a track that ComfyUI rendered with the mock's test chords", async () => {
     const real: MusicProvider = { name: "comfyui", model: "minimax-music3", generate: (request) => new MockMusicProvider().generate(request) };
     const options = { root, env: {}, log: () => {}, llm: new MockLlmProvider(), config: generatedStation("") };

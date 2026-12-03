@@ -41,22 +41,22 @@ The two stations must clearly differ in look, voice, schedule and music. A test 
 ## Audience
 
 - Listeners: people who leave something on in the background or late at night and miss a station that talks back.
-- Station authors: developers who want a station of their own. A third station is a copied app folder and an edited `station.config.ts` (guide `docs/05-MAKE-YOUR-OWN-STATION.md`, written by a station-template task).
+- Station authors: developers who want a station of their own. A third station is a copied app folder and an edited `station.config.ts` (guide: `docs/05-MAKE-YOUR-OWN-STATION.md`).
 - Hackathon judges must understand each station, and the template behind them, in under a minute without a manual.
 
 ## Demo moment (the video must show this, < 3 min)
 
 1. Open Godwoken Air: a warm tube radio fills the screen. Turn the AM dial, land on the station, the on-air lamp comes on. A hymn or parlor piece is already in progress (shared clock).
 2. The announcer speaks: a short segment, a listener's letter read on air, a hand-off into the next program.
-3. Open Kiro Community Radio: same core, a different station. Terminal skin, lofi, a host reading a Kiro tip and a community shout-out.
+3. Open Kiro Community Radio: same core, a different station. Terminal skin, lofi, a host reading a Kiro tip and a community shout-out (both air only once the owner has verified the lines; all of them are drafts today).
 4. Show that a station is a config: the two `station.config.ts` files side by side.
 5. Cut to the repo and show `.kiro` (specs, steering, hooks, PBT).
 
 ## Scope (ship by 3 Dec 2026, hard deadline 5 Dec 2026 00:00 Kyiv)
 
-- One shared core package and two station apps, each deployable on its own as a pre-generated site that needs no Ollama, ComfyUI, GPU or key at runtime.
+- One shared core package and two station apps, each deployable on its own, with every track and DJ segment generated ahead of time, so it needs no Ollama, ComfyUI, GPU or key at runtime.
 - Everything from the first station keeps working: shared UTC clock, deterministic scheduler, bounded dead air, licence closed world, DJ personas, requests aired or rejected with a reason, the retro UI.
-- The 458 tests that existed before the template migration keep passing at every migration step, plus new unit tests and fast-check properties for the config, the block grid, the music tiers and the setup script.
+- The 458 tests from before the template keep passing (`npm run test:baseline`), with unit tests and fast-check properties for the config, the block grid, the music tiers and the setup script on top.
 
 ## Out of scope until both stations are on public URLs
 

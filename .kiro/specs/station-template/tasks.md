@@ -339,7 +339,7 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 10. Move Godwoken Air into `apps/godwoken-air`
+- [x] 10. Move Godwoken Air into `apps/godwoken-air`
   - [x] 10.1 (10a) Freeze today's content into the legacy fixture
     - Copy `content/**`, `public/audio/**` and `.env.example` into `packages/station-core/src/test/fixtures/legacy-station/`, beside the fixture config and `globals.css`; the root app stays as it is
     - _Requirements: 17.5_
@@ -358,11 +358,11 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
   - [x] 10.6 (10b) Move the app into `apps/godwoken-air`
     - `git mv` `app/`, `src/`, `station.config.ts`, `content/`, `public/` and `next.config.ts` to `apps/godwoken-air/`, leaving no app at the root; `moves.json` maps `app/` to `apps/godwoken-air/app/`
     - _Requirements: 1.3, 1.8, 17.4_
-  - [ ] 10.7 (10b) Give the app its own package files
+  - [x] 10.7 (10b) Give the app its own package files
     - `apps/godwoken-air/package.json`: name `godwoken-air`; next, react, react-dom and `"@station/core": "*"`; scripts `dev`, `build`, `start`, `generate` and `generate:music` (core scripts with `--station .`), `test` and `typecheck`
     - `tsconfig.json` extends the base with `@/*` → `./src/*`; `vitest.config.mts` loads the shared no-network setup; `.env.example` lists `REQUESTS_HASH_SALT`, `REQUEST_STORE` and `NEXT_PUBLIC_DEBUG_CLOCK`; `next.config.ts` keeps `transpilePackages` and sets `turbopack.root` to the repo root
     - _Requirements: 1.3, 1.6, 13.5_
-  - [ ] 10.8 (10b) Rename the root package and retarget the root scripts
+  - [x] 10.8 (10b) Rename the root package and retarget the root scripts
     - Root package `station-template`: drops `dev`, `start` and the Next and React dependencies, keeps the generation `.env.example` without the runtime variables, and swaps `dj:generate` and `music:generate` for the per-app `generate` and `generate:music`
     - `typecheck`, `test` and `build` reach the repo scripts, the core and every `apps/*` member; the Vitest projects become repo (`scripts/**`), core and `apps/*`; `npm install` updates `package-lock.json` and `npm ls react` shows one copy
     - _Requirements: 1.1, 1.6, 1.7_
@@ -406,8 +406,8 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 12. Create `apps/kiro-community-radio`
-  - [ ] 12.1 Copy the app shell
+- [x] 12. Create `apps/kiro-community-radio`
+  - [x] 12.1 Copy the app shell
     - `apps/kiro-community-radio/`: `package.json` (name `kiro-community-radio`, the same scripts and dependencies), `tsconfig.json`, `vitest.config.mts`, `next.config.ts`, the runtime `.env.example`, `app/` (`page.tsx`, `layout.tsx`, `station-radio.tsx`, `api/time`, `api/requests`) and `src/station.ts`, with no Godwoken literal and no relative import into `apps/godwoken-air`; the clock keeps its `Date`-header fallback
     - `npm install` updates `package-lock.json`; `npm ls react` shows one copy; nothing outside the new folder changes
     - _Requirements: 1.3, 1.6, 13.4, 13.5, 16.2_
@@ -501,7 +501,7 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4, 18.5_
 
-- [ ] 14. Licensing and guards across apps
+- [x] 14. Licensing and guards across apps
   - [x] 14.1 Write the licence policy
     - `packages/station-core/src/lib/licenses/policy.ts`: `LicencePolicy`; `LICENCE_POLICY` with the design's rows (music as `CC0-1.0`, as `PDM-1.0` with `sourceUrl` and `verification`, or as the licence id of the model its `generator` names; `dj`, `ident`, `sfx` and `bed`; `procedural:` keys) and `models["comfyui:minimax-music3"]` (`LicenseRef-MiniMax-Music3-Community`, display `MiniMax-Music3`, the licence URL, `cc0Verified: false`); `LEGACY_LICENCE_POLICY` with today's rules
     - `LicenseRow` gains `verification?`; `indexManifest(manifest, policy = LEGACY_LICENCE_POLICY)`; `createStation` and the scripts pass `LICENCE_POLICY`; `MODEL_DISPLAY` reads the policy's `display`
@@ -539,7 +539,7 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - `checkUiProviderImports` covers `apps/*/app/**`, `apps/*/src/**` and the core's `src/components/**`, and forbids the provider factories, `ollama-select`, `music/comfyui`, the core's `scripts/` (`ollama-probe`, `music-generate`, `music-setup`, `comfy-process`), `@station/core/test/*` in non-test app files and `node:child_process`; `checkRequestApiImports` covers `apps/*/app/api/requests/**`
     - The `gitignore` guard also fails when `.tools/` is not ignored; guard tests
     - _Requirements: 11.5, 13.1, 13.3_
-  - [ ] 14.10 Update the license-guard hook text and check the licensing steering
+  - [x] 14.10 Update the license-guard hook text and check the licensing steering
     - `.kiro/hooks/license-guard.json`: the descriptions name the allowed licences instead of "music must be CC0-1.0"; matchers and command unchanged
     - `.kiro/steering/licensing.md` must state that bundled public-domain music is allowed only after its status is verified and recorded as a public-domain mark with a `sourceUrl` and a verification note, and that generated rows carry the model licence id rather than `CC0-1.0` while the MiniMax-Music3 check is unrecorded; add or correct the text where it does not
     - _Requirements: 12.2, 12.3, 19.3_
@@ -574,17 +574,17 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 16. README and `docs/05-MAKE-YOUR-OWN-STATION.md`
+- [x] 16. README and `docs/05-MAKE-YOUR-OWN-STATION.md`
   - [x] 16.1 Rewrite the README for the workspace
     - Workspace layout; the two stations with a short comparison of look, voice, schedule and music; the three Music_Tiers; per-app scripts (`dev`, `build`, `generate`, `generate:music`, `test`) and root scripts (`check`, `test:baseline`, `guards`, `ollama:setup`, `music:setup`, `station:literals`); the PowerShell flag forms (`npm run music:setup -- --dry-run` and `npm run music:setup --dry-run`)
     - _Requirements: 16.3, 19.2_
   - [x] 16.2 Write `docs/05-MAKE-YOUR-OWN-STATION.md`
     - A third station in a few steps: copy an app folder, edit `station.config.ts`, run `npm run station:literals`, `npm run generate -w apps/<station>` and `npm run check`; the PowerShell flag forms; no other file in `docs/` changes
     - _Requirements: 19.1_
-  - [ ] 16.3 Re-check the steering files against the implementation
+  - [x] 16.3 Re-check the steering files against the implementation
     - Compare `.kiro/steering/product.md`, `tech.md`, `structure.md`, `licensing.md` and `dj-voice.md` with the implemented workspace, `@station/core`, the Station_Config, the Music_Tiers and `music:setup`, `.tools/`, the env split, per-station Voice_Rules and the licence policy; correct any statement the code contradicts and add what a file still lacks; `dj-voice.md` stays agent guidance only
     - _Requirements: 7.3, 19.3_
-  - [ ] 16.4 Point the DJ duration hook at the app paths
+  - [x] 16.4 Point the DJ duration hook at the app paths
     - `.kiro/hooks/dj-duration-check.json`: the prompt names `apps/<app>/content/dj-segments/` and the station's `content/dj/voice-rules.md`
     - _Requirements: 7.3, 19.3_
   - [x] 16.5 Gate GK green: npm run check (including test:baseline and the build of every existing app)

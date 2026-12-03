@@ -46,9 +46,15 @@ comfy-cli stays on this machine: COMFY_WHERE=local DO_NOT_TRACK=1 COMFY_NO_TELEM
 8. model:minimax_music3_dav.safetensors: download 0.2 GB
    C:\radio\.tools\comfyui\.venv\Scripts\comfy.exe --skip-prompt --workspace C:\radio\.tools\comfyui\ComfyUI --where local model download --url https://huggingface.co/Comfy-Org/MiniMax-Music-3/resolve/main/vae/minimax_music3_dav.safetensors --relative-path models/vae
 9. env: settings to add yourself
-   In .env.local in the repository root: MUSIC_PROVIDER=comfyui
-   In apps/<station>/station.config.ts: music.tier: "generated"
-   So that generate:music can start ComfyUI, also there: music.comfyui.installPath: "C:\\radio\\.tools\\comfyui\\ComfyUI" (this PC only, so do not commit it)`);
+   In .env.local in the repository root:
+     COMFYUI_INSTALL_PATH=C:\radio\.tools\comfyui\ComfyUI
+     MUSIC_PROVIDER=comfyui
+   In apps/<station>/station.config.ts: music.tier: "generated"`);
+  });
+
+  it("quotes an install folder with a #, which would start a comment in .env.local", async () => {
+    const { text } = await run({ ...CPU, repoRoot: "/home/c#/radio" }, ["--dry-run"]);
+    expect(text).toContain("COMFYUI_INSTALL_PATH='/home/c#/radio/.tools/comfyui/ComfyUI'");
   });
 
   it("prints the plan for a Linux PC without a GPU, with the licence accepted", async () => {

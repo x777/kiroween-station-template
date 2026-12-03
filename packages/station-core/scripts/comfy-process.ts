@@ -160,7 +160,7 @@ export async function withComfyUi(run: ComfyRun, render: (generation: "comfyui" 
   if (lifecycle === "mock-with-hint") {
     log(`Warning: no ComfyUI answers at ${url}; using the mock music.`);
     log("To render real tracks, start ComfyUI (run_nvidia_gpu.bat in the portable build, or python main.py in its folder) and run this again.");
-    log("Or set music.comfyui.installPath in station.config.ts, and this script starts and stops it. No ComfyUI yet? Run npm run music:setup --dry-run.");
+    log("Or set COMFYUI_INSTALL_PATH in .env.local in the repository root, and this script starts and stops it. No ComfyUI yet? Run npm run music:setup --dry-run.");
     return render("mock");
   }
 

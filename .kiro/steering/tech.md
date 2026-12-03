@@ -9,7 +9,7 @@ inclusion: always
 - **Next.js (App Router) + TypeScript (strict)**, React 19. Package manager: **npm** only, with **npm workspaces** (`packages/*`, `apps/*`) and one root `package-lock.json` (commit it). React, React DOM and Next are installed once: apps depend on them, the core lists them as `peerDependencies`.
 - **Layout:** the shared core `packages/station-core` (`@station/core`, TypeScript source, compiled by each app through `transpilePackages`) and one app per station under `apps/` (see `structure.md`; spec `.kiro/specs/station-template/`).
 - **Tests:** Vitest (`test.projects`: repo scripts, core, each app) + fast-check. `npm test` runs once and exits (never watch mode). Property-based tests for scheduler, DJ segment bounds and requests are required, not optional; so are the station-template properties (config validation, block grid, music tiers, setup dry-run).
-- **Lint/typecheck:** ESLint (`eslint-config-next`, one root flat config) and `tsc --noEmit` for every workspace member. `npm run check` = typecheck + lint + guards + tests; from station-template task 0 on it also runs `npm run test:baseline` (the 458 pre-template tests must stay present, enabled and passing) and the production build of every app.
+- **Lint/typecheck:** ESLint (`eslint-config-next`, one root flat config) and `tsc --noEmit` for every workspace member. `npm run check` = typecheck + lint + guards + tests + `npm run test:baseline` (the 458 pre-template tests must stay present, enabled and passing) + the production build of every app.
 - **Hosting:** a free tier that needs no credit card (Vercel Hobby, or Cloudflare Pages/Workers free). Each app deploys as its own project with its app folder as the root. Decide at deploy time; do not add host-specific code before then.
 
 ## Budget rule: free tiers only
@@ -21,9 +21,10 @@ inclusion: always
 ## Station config
 
 - Each station is `apps/<app>/station.config.ts` (`defineStation({...})`) plus its `content/` folder: identity (name, call sign, tagline, era, theme), dial, seed, a 24-hour block grid, personas, segment types, music (tier, briefs, house band, credit text, ComfyUI settings), skin (palettes per theme, fonts, effects, notice and guide copy, labels), site copy and request rules.
-- `validateStationConfig` is pure and hand-written (no new runtime dependency). An invalid config stops the dev server, the build and every script with errors that name the field path and the problem, for example `blocks[2].start: "24:00" is not a valid HH:MM UTC time.`
+- `validateStationConfig` is pure and hand-written (no new runtime dependency). An invalid config stops the dev server, the build and the generation scripts with errors that name the field path and the problem, for example `blocks[2].start: "24:00" is not a valid HH:MM UTC time.`
 - Identity and look values have no core default; station-neutral settings (request limits, cadence, overrun, DJ slot gaps) default to the pre-template values. The dead-air bound and the 8 to 45 s DJ segment bounds are core constants, not config.
 - `apps/<app>/src/station.ts` calls `createStation({ config, content })`; the core never imports station files. Scripts load the same files from `--station <dir>`.
+- `apps/<app>/station.literals.json` lists the station's names and frequency for the core-neutrality guard. Run `npm run station:literals` after changing them; a test fails while the file is stale.
 
 ## Text generation (DJ copy)
 
@@ -35,7 +36,7 @@ inclusion: always
   - `OLLAMA_MODEL=auto`: DJ generation picks the largest installed text model that fits this PC's RAM and GPU memory; `npm run ollama:setup` shows the choice and can pull a model. Cloud, embedding and abliterated or uncensored models are never picked.
   - Ollama not running, or the model not installed: continue on the mock with one warning. Hardware probing (`nvidia-smi`, `node:os`) stays in scripts; tests never need a running Ollama.
 - LLM calls happen at **build/pre-generation time** (scripts, per station: `npm run generate -w apps/<app>`), not per listener request at runtime.
-- The prompt's voice rules come from the station's `content/dj/voice-rules.md`. `.kiro/steering/dj-voice.md` is agent guidance; the scripts read it as voice rules only until the station-template migration replaces that read.
+- The prompt's voice rules come from the station's `content/dj/voice-rules.md`. `.kiro/steering/dj-voice.md` is agent guidance only; no script reads it.
 
 ## Music tiers
 
@@ -50,7 +51,7 @@ The station config picks the tier in `music.tier`; an omitted tier means `bundle
 ## Speech (TTS)
 
 - DJ segments are **pre-generated** to audio files (Workers AI TTS or local Piper) by a script, with measured durations stored in a manifest.
-- Runtime fallback when a segment audio file is missing: browser `speechSynthesis` reading the stored segment text (rate and pitch per persona from the station config); if that is unavailable, a legal ident or a short silence within the dead-air bound.
+- Runtime fallback when a segment audio file is missing: browser `speechSynthesis` reading the stored segment text in an English voice (the `rate` and `pitch` hints in the station config are validated but not applied yet); if that is unavailable, a legal ident or a short silence within the dead-air bound.
 - Use only TTS voices whose model license allows public use (check each Piper voice model card). No cloned voices of real people.
 
 ## Broadcast model
@@ -64,8 +65,9 @@ The station config picks the tier in `music.tier`; an omitted tier means `bundle
 
 ## Deployment
 
-- Each app is a pre-generated site: its build needs no Ollama, ComfyUI, GPU, key or network, and reads only its own config and content plus the core.
-- The runtime is the pre-built pages, the static media and the small route handlers `/api/time` and `/api/requests/*`, which call no provider. On a static-only host the clock falls back to the `Date` header and the request slip shows its network notice.
+- Each app ships its music and DJ segments pre-generated: its build needs no Ollama, ComfyUI, GPU, key or network, and reads only its own config and content plus the core.
+- The runtime is the home page (rendered by the server per request, so the first frame names the show on air), the static media and the small route handlers `/api/time` and `/api/requests/*`. None of them calls a provider or the network.
+- A static export is not set up (open item 2 of the station-template design), so the host must run Next.js. Without a usable answer from `/api/time` the clock takes the response's `Date` header, and the request slip shows its network notice.
 
 ## Content and licensing
 

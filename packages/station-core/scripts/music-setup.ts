@@ -177,9 +177,11 @@ export function buildSetupPlan(probe: SetupProbe, options: SetupOptions): SetupP
     steps,
     ...(stop ? { stop } : {}),
     envLines: [
-      "In .env.local in the repository root: MUSIC_PROVIDER=comfyui",
+      "In .env.local in the repository root:",
+      // Unquoted, a # would start a comment. Double quotes would turn the \n of a Windows path into a new line.
+      `  COMFYUI_INSTALL_PATH=${dir.includes("#") ? `'${dir}'` : dir}`,
+      "  MUSIC_PROVIDER=comfyui",
       'In apps/<station>/station.config.ts: music.tier: "generated"',
-      `So that generate:music can start ComfyUI, also there: music.comfyui.installPath: ${JSON.stringify(dir)} (this PC only, so do not commit it)`,
     ],
   };
 }

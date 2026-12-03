@@ -78,7 +78,7 @@ PowerShell drops the `--` in `npm run x -- --flag`. The scripts also read flags 
 1. **`bundled` (the default).** Tracks in `public/audio/music/`, plus beds and short stingers the browser plays itself from note data, with no media file. Godwoken Air's beds are OLD HUNDREDTH, LASST UNS ERFREUEN and the opening of ST. ANNE.
 2. **`generated`.** `npm run generate:music` writes a brief per track and renders an instrumental with MiniMax-Music3 on a ComfyUI on this machine. A track takes about 15 minutes on an 8 GB GPU, and an interrupted run resumes.
    - A ComfyUI that is already running is used, and left running.
-   - Otherwise the command starts the one in `music.comfyui.installPath` and stops it when it is done. Keep that path out of commits.
+   - Otherwise the command starts the one in `COMFYUI_INSTALL_PATH` (`.env.local` in the repo root) and stops it when it is done.
    - With neither, it says how to start ComfyUI and renders soft test chords for the tracks that are still missing.
    - The address is `COMFYUI_HOST` in `.env.local`, else `music.comfyui.url`, else `http://127.0.0.1:8188`. It must be on this machine.
 

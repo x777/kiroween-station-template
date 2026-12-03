@@ -186,6 +186,7 @@ describe("withComfyUi", () => {
     expect(fake.calls).toEqual([`probe ${URL_9001}`]);
     expect(r.logs.filter((l) => l.startsWith("Warning:"))).toEqual([expect.stringContaining(URL_9001)]);
     expect(r.logs.join("\n")).toContain("npm run music:setup");
+    expect(r.logs.join("\n")).toContain("COMFYUI_INSTALL_PATH");
   });
 
   it.each(["none", "mock"] as const)("generation %s never probes", async (generation) => {

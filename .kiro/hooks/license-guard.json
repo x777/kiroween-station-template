@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "License guard (media added)",
-      "description": "When the agent creates a media file under public/audio, fail unless content/licenses.json has an allowed row (music must be CC0-1.0).",
+      "description": "When the agent creates a media file under an app's public/audio, fail unless that app's content/licenses.json has an allowed row. Music must be CC0-1.0, PDM-1.0 with a sourceUrl and a verification note, or a generated track under its model's own licence id.",
       "trigger": "PostFileCreate",
       "matcher": "(^|[\\\\/])public[\\\\/]audio[\\\\/].*\\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|webm)$",
       "action": { "type": "command", "command": "node scripts/hooks/run-guards.mjs license" },
@@ -12,7 +12,7 @@
     },
     {
       "name": "License guard (media or manifest saved)",
-      "description": "Re-check the whole media folder against the manifest whenever a media file or content/licenses.json is saved. On failure: add a CC0/generated manifest row or delete the file. Never weaken the guard.",
+      "description": "Re-check every app's media against its own content/licenses.json whenever a media file or a manifest is saved. On failure: add a truthful row with an allowed licence (music: CC0-1.0, verified PDM-1.0, or the model's licence id for a generated track; dj, ident, sfx and bed: CC0-1.0 or generated) or delete the file. Never weaken the guard.",
       "trigger": "PostFileSave",
       "matcher": "((^|[\\\\/])public[\\\\/]audio[\\\\/].*\\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|webm)|(^|[\\\\/])content[\\\\/]licenses\\.json)$",
       "action": { "type": "command", "command": "node scripts/hooks/run-guards.mjs license" },

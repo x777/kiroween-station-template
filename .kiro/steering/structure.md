@@ -4,10 +4,10 @@ inclusion: always
 
 # Project structure
 
-The repo is moving from one root app to an npm-workspaces station template (spec `.kiro/specs/station-template/`, migration steps 0 to 18 in its design and tasks). The target layout is below. Until a migration step lands, the code it moves still lives at its old root path (`src/`, `app/`, `content/`, `public/`, `scripts/`) and `@/*` still maps to the root `src/*`; the design's mapping table gives the old and the new home of every path.
+The repo is an npm-workspaces station template (spec `.kiro/specs/station-template/`): one shared core and one app folder per station. There is no app at the root. Older specs name the paths from before the template; the mapping table in the station-template design gives the new home of each.
 
 ```
-package.json              workspaces root ("packages/*", "apps/*"): check, test, test:baseline, guards, build, ollama:setup, music:setup
+package.json              workspaces root ("packages/*", "apps/*"): check, test, test:baseline, guards, build, ollama:setup, music:setup, station:literals
 tsconfig.base.json        shared strict compiler options (each member extends it)
 vitest.config.mts         test.projects: repo scripts, core, each app; one shared no-network setup
 eslint.config.mjs         one flat config; purity rules for packages/station-core/src/lib/**
@@ -27,11 +27,12 @@ packages/station-core/    @station/core: the station-neutral core
       llm/                LlmProvider + cloudflare/groq/gemini/ollama/mock
       tts/                TtsProvider + workers-ai/piper/mock
       music/              MusicProvider + comfyui/mock
-  src/components/radio/   retro radio React UI and browser ports, skinned by the config
+  src/components/radio/   retro radio React UI, radio.css and browser ports, skinned by the config
   src/test/               no-network setup, test helpers, fixtures/legacy-station/ (frozen pre-template content and config)
-  scripts/                dj-generate, music-generate, ollama-setup, ollama-probe, music-setup (take --station <dir>)
+  scripts/                dj-generate, music-generate and generate-placeholder-audio (take --station <dir>); ollama-setup, music-setup and their helpers
 apps/<station>/           one deployable station: godwoken-air, kiro-community-radio
   station.config.ts       defineStation({...}): every station-specific value
+  station.literals.json   the station's names and frequency for the core-neutrality guard (npm run station:literals)
   src/station.ts          createStation({ config, content }): the one place that hands config and content to the core
   app/                    thin Next.js App Router shell (page, layout, skin.css, api/time, api/requests)
   content/
@@ -48,9 +49,10 @@ apps/<station>/           one deployable station: godwoken-air, kiro-community-r
     idents/               station idents / fallback beds
   .env.example            runtime variables of this app
 scripts/hooks/            guard scripts used by Kiro hooks and `npm run guards` (they cover every app)
+scripts/stations/         tests across the stations: distinct looks, hosts, grids and music; the credit line
 scripts/test-baseline/    baseline.json (the 458 pre-template tests), moves.json, verify.mjs
 .tools/                   gitignored; `npm run music:setup` installs ComfyUI here
-docs/                     plan, idea, usage log (user-owned; only append to 04-KIRO-USAGE-LOG.md)
+docs/                     plan, idea, usage log, guide to a third station (user-owned; only append to 04-KIRO-USAGE-LOG.md)
 .kiro/                    specs, steering, hooks (never gitignored)
 ```
 
@@ -58,7 +60,7 @@ docs/                     plan, idea, usage log (user-owned; only append to 04-K
 
 - The core is station-neutral: no station name, call sign, persona id, frequency, palette or UI copy in non-test core source (the core-neutrality guard enforces this). Every station-specific value comes from the station's `station.config.ts` and `content/`.
 - The core never imports a file from `apps/`, and an app never imports another app. Each app builds from its own folder with only its own config, its own content and the core.
-- Pure broadcast logic lives in `packages/station-core/src/lib/**` (today still `src/lib/**`) and must not import React, Next.js, or browser globals. UI calls into it; it never calls into UI. Crypto, files, processes and providers enter only through injected ports.
+- Pure broadcast logic lives in `packages/station-core/src/lib/**` and must not import React, Next.js, or browser globals. UI calls into it; it never calls into UI. Crypto, files, processes and providers enter only through injected ports.
 - Inside the core, imports are relative. Apps import the core as `@station/core/...` and keep `@/*` for their own `src/*`.
 - Tests sit next to the code: `*.test.ts` for examples, `*.property.test.ts` for fast-check properties (station-template properties are named `<module>.st-pNN-<slug>.property.test.ts`).
 - Tests that need the pre-template Godwoken Air content use `packages/station-core/src/test/fixtures/legacy-station/`, never a live app's content. A moved test keeps its name, and its old path is mapped in `scripts/test-baseline/moves.json`.

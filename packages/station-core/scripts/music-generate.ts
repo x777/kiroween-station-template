@@ -20,8 +20,9 @@
 // 4. content/music/tracks.json + generation-report.json, 5. delete replaced files.
 //
 // On the generated tier the music comes from a ComfyUI on this machine at COMFYUI_HOST or music.comfyui.url. One that
-// runs is used and left running; with music.comfyui.installPath the script starts one for the render and stops it
-// again; without either, the mock renders (comfy-process.ts, station-template Req 10.3 to 10.5, 10.9 to 10.11).
+// runs is used and left running; with COMFYUI_INSTALL_PATH or music.comfyui.installPath the script starts one for the
+// render and stops it again; without either, the mock renders (comfy-process.ts, station-template Req 10.3 to 10.5,
+// 10.9 to 10.11).
 //
 // The station's station.config.ts (or a config injected into main) is validated first, and the loader's cross-file
 // checks run before any provider call or write (station-template task 9.5; Req 4.3, 7.1). The personas merge each
@@ -325,8 +326,7 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
     {
       generation: "comfyui",
       url: address.url,
-      // COMFYUI_INSTALL_PATH does not override this yet: .env.example has to list it first.
-      installPath: config.music.comfyui?.installPath,
+      installPath: env.COMFYUI_INSTALL_PATH?.trim() || config.music.comfyui?.installPath,
       logFile: join(root, CACHE_DIR, "comfyui.log"),
       log,
       ...(options.comfy ?? { port: nodeComfyProcess(findWorkspaceRoot(SCRIPTS_DIR)) }),

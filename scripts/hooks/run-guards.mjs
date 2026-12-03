@@ -104,9 +104,9 @@ function sources(...dirs) {
 
 /** The generation variables (LLM, TTS, music) are listed in the root .env.example. */
 const generationEnv = () => readText(".env.example") ?? "";
-/** An app's runtime variables are listed in its own .env.example, or in the root's while the app has none. */
+/** An app's runtime variables are listed in its own .env.example. */
 /** @param {string} app */
-const runtimeEnv = (app) => readText(`apps/${app}/.env.example`) ?? generationEnv();
+const runtimeEnv = (app) => readText(`apps/${app}/.env.example`) ?? "";
 
 function djGuard() {
   const files = sources(...SCAN.dj);
