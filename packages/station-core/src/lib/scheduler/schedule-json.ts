@@ -8,7 +8,6 @@ export class ScheduleParseError extends Error {
 }
 
 const ITEM_TYPES: readonly ItemType[] = ["music", "dj", "ident", "bed", "silence"];
-const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
 const OPTIONAL_STRINGS = ["assetFile", "personaId", "title", "artist", "segmentId", "speechText", "introFor"] as const;
 
 export function serializeSchedule(schedule: Schedule): string {
@@ -23,7 +22,8 @@ function parseItem(raw: unknown, i: number): ScheduleItem {
   const r = raw as Record<string, unknown>;
   if (typeof r.id !== "string") fail("id must be a string");
   if (!ITEM_TYPES.includes(r.type as ItemType)) fail("unknown type");
-  if (!BLOCK_IDS.includes(r.blockId as BlockId)) fail("unknown blockId");
+  // Any block of the station's grid (station-template Req 5): an id is a non-empty string.
+  if (typeof r.blockId !== "string" || r.blockId === "") fail("unknown blockId");
   for (const k of ["startMs", "durationMs", "endMs"] as const) {
     if (!Number.isInteger(r[k])) fail(`${k} must be an integer`);
   }

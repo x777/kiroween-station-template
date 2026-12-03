@@ -1,4 +1,5 @@
 import type { LicenseIndex } from "../licenses/types";
+import { LEGACY_BLOCK_IDS } from "./block-grid";
 import type { BlockId, Playlist } from "./types";
 
 export interface ApprovedTrack {
@@ -11,14 +12,17 @@ export interface ApprovedTrack {
   artist: string;
 }
 
-const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
-
 /**
  * Split playlist entries into approved CC0 music and excluded file paths (Req 4.3, 4.4).
  * An entry is excluded when its file has no manifest row, the row is not allowed, is not
- * `kind: music`, is not CC0-1.0, or the entry itself is malformed.
+ * `kind: music`, is not CC0-1.0, or the entry itself is malformed, which includes naming a block
+ * outside `blockIds` (the grid's blocks; the legacy evening and late-night blocks by default).
  */
-export function partitionPlaylist(playlist: Playlist, licenses: LicenseIndex): { approved: ApprovedTrack[]; excluded: string[] } {
+export function partitionPlaylist(
+  playlist: Playlist,
+  licenses: LicenseIndex,
+  blockIds: readonly BlockId[] = LEGACY_BLOCK_IDS,
+): { approved: ApprovedTrack[]; excluded: string[] } {
   const approved: ApprovedTrack[] = [];
   const excluded: string[] = [];
   const entries = Array.isArray(playlist?.entries) ? playlist.entries : [];
@@ -27,7 +31,7 @@ export function partitionPlaylist(playlist: Playlist, licenses: LicenseIndex): {
     const ok =
       file !== "" &&
       licenses.isApproved(file, "music") &&
-      BLOCK_IDS.includes(e.blockId) &&
+      blockIds.includes(e.blockId) &&
       Number.isInteger(e.durationMs) &&
       e.durationMs > 0;
     if (!ok) {

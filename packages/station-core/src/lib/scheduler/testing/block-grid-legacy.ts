@@ -3,7 +3,8 @@
 // resolveBlockIntervals from scheduler/blocks.ts, lateWindow and lateOccurrence from scheduler/testing/helpers.ts,
 // and buildSchedule with its helpers from scheduler/build-schedule.ts. Only names and type annotations changed
 // (a `legacy` prefix, LegacyBlockId where a record is keyed by the two blocks). Never edit them to follow the engine:
-// a difference from the engine is what the property is there to find.
+// a difference from the engine is what the property is there to find. legacyAsGrid at the end is a converter for the
+// property, not a copy.
 import { indexManifest } from "../../licenses/index-manifest";
 import type { LicenseIndex } from "../../licenses/types";
 import { DAY_MS, findBlock, intervalAt, lateNightWindow, midnightUtc, type BlockInterval } from "../blocks";
@@ -13,6 +14,7 @@ import { partitionPlaylist, type ApprovedTrack } from "../playlist";
 import { createRng, type Rng } from "../prng";
 import type {
   BlockConfig,
+  BlockDefinition,
   BlockId,
   BlockOccurrence,
   BuildResult,
@@ -326,4 +328,25 @@ export function legacyOccurrencesOf(items: readonly ScheduleItem[]): BlockOccurr
     else out.push({ blockId: it.blockId, personaId: it.personaId ?? it.blockId, startMs: it.startMs, endMs: it.endMs });
   }
   return out;
+}
+
+// ---------- The legacy config written as a Block_Grid (not a copy of engine code) ----------
+
+/**
+ * A legacy two-block config written as a Block_Grid (station-template Req 5.5): late-night starts at its window start,
+ * opens with a hand-off and carries the late-night overrun (lateNightOverrunMs, else LATE_NIGHT_OVERRUN_MS); evening
+ * starts at the window end and has no overrunMs, so it overruns by its longest approved track. The config needs both
+ * blocks and a non-empty window, as arbScheduleInputs builds it.
+ */
+export function legacyAsGrid(config: BlockConfig): BlockConfig {
+  const w = config.blocks.find((b) => b.blockId === "late-night")?.window;
+  if (!w || w.startHhMm === w.endHhMm) throw new Error("legacyAsGrid needs a non-empty late-night window");
+  const cfg = config.lateNightOverrunMs;
+  const overrunMs = Number.isInteger(cfg) && cfg! >= 0 ? cfg! : LATE_NIGHT_OVERRUN_MS;
+  return {
+    blocks: config.blocks.map((b): BlockDefinition => {
+      const def: BlockDefinition = { blockId: b.blockId, personaId: b.personaId, beds: b.beds, playlistRules: b.playlistRules };
+      return b.blockId === "late-night" ? { ...def, start: w.startHhMm, handOffIn: true, overrunMs } : { ...def, start: w.endHhMm };
+    }),
+  };
 }

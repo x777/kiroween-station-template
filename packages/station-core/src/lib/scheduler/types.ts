@@ -4,10 +4,15 @@ import type { LicenseIndex, LicenseManifest } from "../licenses/types";
 export type { EpochMs };
 
 export type ItemType = "music" | "dj" | "ident" | "bed" | "silence";
-export type BlockId = "evening" | "late-night";
+/**
+ * A Program_Block id of the station's Block_Grid (station-template Req 5). The Config_Validator guarantees unique ids
+ * and full-day coverage, so the engine takes any id the grid names.
+ */
+export type BlockId = string;
 /**
  * The two blocks of the legacy block-config.json shape that parseBlockConfig reads: an `evening` block and a
- * `late-night` block whose window evening complements. Kept for the legacy fixture and its tests.
+ * `late-night` block whose window evening complements. Kept for the legacy fixture and its tests, and for the music
+ * pipeline, which plans tracks for these two blocks until station-template task 9.9 takes the briefs from the config.
  */
 export type LegacyBlockId = "evening" | "late-night";
 

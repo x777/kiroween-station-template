@@ -1,12 +1,12 @@
 import { indexManifest } from "../licenses/index-manifest";
 import type { LicenseIndex } from "../licenses/types";
-import { DAY_MS, findBlock, intervalAt, midnightUtc, resolveBlockIntervals, type BlockInterval } from "./blocks";
-import { DEAD_AIR_BOUND_MS, LATE_NIGHT_OVERRUN_MS } from "./constants";
+import { normalizeBlocks, type NormalizedBlock } from "./block-grid";
+import { DAY_MS, intervalAt, midnightUtc, resolveBlockIntervals, type BlockInterval } from "./blocks";
+import { DEAD_AIR_BOUND_MS } from "./constants";
 import { chooseSegment, findHandOff, hasApprovedAudio, hasStoredText, isValidSegment } from "./dj-slots";
 import { partitionPlaylist, type ApprovedTrack } from "./playlist";
 import { createRng, type Rng } from "./prng";
 import type {
-  BlockConfig,
   BlockId,
   BlockOccurrence,
   BuildResult,
@@ -33,6 +33,8 @@ interface BlockRuntime {
   personaId: string;
   allowDj: boolean;
   minTracksBetweenDj: number;
+  /** How long the block's last item may run past the end of the block occurrence. */
+  overrunBound: number;
   music: ApprovedTrack[];
   fill: FillAsset[];
   /** Valid segments for the first item of a block occurrence (hand-off preferred, then intro). */
@@ -45,8 +47,8 @@ interface BlockRuntime {
   lastFillFile?: string;
 }
 
-function approvedFill(config: BlockConfig, blockId: BlockId, licenses: LicenseIndex): FillAsset[] {
-  const beds = findBlock(config, blockId)?.beds;
+function approvedFill(def: NormalizedBlock, licenses: LicenseIndex): FillAsset[] {
+  const beds = def.beds;
   if (!Array.isArray(beds)) return [];
   const out: FillAsset[] = [];
   for (const bed of beds) {
@@ -59,16 +61,11 @@ function approvedFill(config: BlockConfig, blockId: BlockId, licenses: LicenseIn
   return out;
 }
 
-function blockRuntime(
-  blockId: BlockId,
-  inputs: ScheduleInputs,
-  licenses: LicenseIndex,
-  music: ApprovedTrack[],
-): BlockRuntime {
-  const def = findBlock(inputs.blockConfig, blockId);
-  const personaId = def?.personaId ?? blockId;
-  const allowDj = def?.playlistRules?.allowDjSlots === true;
-  const gap = def?.playlistRules?.minTrackGapForDj;
+function blockRuntime(def: NormalizedBlock, inputs: ScheduleInputs, licenses: LicenseIndex, music: ApprovedTrack[]): BlockRuntime {
+  const blockId = def.blockId;
+  const personaId = def.personaId ?? blockId;
+  const allowDj = def.playlistRules?.allowDjSlots === true;
+  const gap = def.playlistRules?.minTrackGapForDj;
   const valid = (Array.isArray(inputs.segments?.segments) ? inputs.segments.segments : []).filter((s) =>
     isValidSegment(s, licenses, blockId, personaId),
   );
@@ -83,9 +80,14 @@ function blockRuntime(
     personaId,
     allowDj,
     minTracksBetweenDj: Number.isInteger(gap) && gap! >= 0 ? gap! : DEFAULT_MIN_TRACKS_BETWEEN_DJ,
+    // A block may overrun by its own overrunMs, else by its longest approved track (station-template design, "Block
+    // grid engine"): the legacy late-night block carries lateNightOverrunMs, evening has none.
+    overrunBound: def.overrunMs ?? blockMusic.reduce((m, t) => Math.max(m, t.durationMs), 0),
     music: blockMusic,
-    fill: approvedFill(inputs.blockConfig, blockId, licenses),
-    // A hand-off always opens its block when one exists (Req 7.8); intros only when DJ slots are on.
+    fill: approvedFill(def, licenses),
+    // A hand-off always opens its block when one exists (Req 7.8). Segment planning gives one to every block with
+    // handOffIn (the legacy late-night block normalises to handOffIn); the two-block engine let any block's hand-off
+    // open it, and the legacy-equivalence property (station-template Property 5) keeps that. Intros only with DJ slots.
     startSegment: (rng) => handOff ?? (allowDj ? chooseSegment(rng, intros) : undefined),
     midSegments: allowDj ? segments.filter((s) => s.kind !== "hand-off") : [],
     trackIntros,
@@ -103,10 +105,11 @@ function validCarryOver(inputs: ScheduleInputs, dayStart: number): ScheduleItem 
  *
  * The timeline is contiguous from midnight (or the carry-over item's end) and every item
  * ends at or before the next midnight, so a day never overruns and the next day never
- * depends on more than one previous day. Each item must end within a limit:
- * - late-night items: window end + LATE_NIGHT_OVERRUN_MS (Req 7.5);
- * - evening items: next late-night start + longest approved evening track (Req 7.7);
- * - every item: next midnight.
+ * depends on more than one previous day. Each item must end within its block's limit
+ * min(next midnight, end of the block occurrence + overrun bound), where the overrun bound is
+ * the block's overrunMs, else its longest approved track (station-template Req 5.3). For the
+ * legacy two blocks that is: late-night items by window end + lateNightOverrunMs (Req 7.5),
+ * evening items by the next late-night start + the longest approved evening track (Req 7.7).
  * When no music fits, approved idents/beds (cut to fit if needed) and single silences
  * no longer than DEAD_AIR_BOUND_MS fill the rest (Req 4.5, 5.2-5.4).
  */
@@ -119,28 +122,23 @@ export function buildSchedule(inputs: ScheduleInputs): BuildResult {
  * the frozen two-block resolver and on the N-block grid and requires the same Schedule.
  */
 export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly BlockInterval[]): BuildResult {
+  const config = normalizeBlocks(inputs.blockConfig);
   const licenses = indexManifest(inputs.manifest);
-  const { approved, excluded } = partitionPlaylist(inputs.playlist, licenses);
+  const { approved, excluded } = partitionPlaylist(inputs.playlist, licenses, config.blocks.map((b) => b.blockId));
   const rng = createRng(inputs.scheduleDate, inputs.seed);
   const dayStart = midnightUtc(inputs.scheduleDate);
   const dayEnd = dayStart + DAY_MS;
-  const overrunCfg = inputs.blockConfig.lateNightOverrunMs;
-  const overrun = Number.isInteger(overrunCfg) && overrunCfg! >= 0 ? overrunCfg! : LATE_NIGHT_OVERRUN_MS;
 
-  const blocks: Record<BlockId, BlockRuntime> = {
-    evening: blockRuntime("evening", inputs, licenses, approved),
-    "late-night": blockRuntime("late-night", inputs, licenses, approved),
-  };
-  // A block with no fill of its own borrows the other block's idents/beds.
-  const allFill = [...blocks.evening.fill, ...blocks["late-night"].fill];
-  for (const b of Object.values(blocks)) if (b.fill.length === 0) b.fill = allFill;
-
-  const longestEvening = blocks.evening.music.reduce((m, t) => Math.max(m, t.durationMs), 0);
+  const blocks = new Map<BlockId, BlockRuntime>();
+  for (const def of config.blocks) blocks.set(def.blockId, blockRuntime(def, inputs, licenses, approved));
+  // A block with no fill of its own borrows every block's idents/beds, in config order.
+  const allFill = [...blocks.values()].flatMap((b) => b.fill);
+  for (const b of blocks.values()) if (b.fill.length === 0) b.fill = allFill;
 
   const carry = validCarryOver(inputs, dayStart);
   const items: ScheduleItem[] = [];
   let cursor = carry ? carry.endMs : dayStart;
-  let prevBlock: BlockId = carry ? carry.blockId : (intervalAt(dayStart - 1, intervals)?.blockId ?? "evening");
+  let prevBlock: BlockId = carry ? carry.blockId : (intervalAt(dayStart - 1, intervals)?.blockId ?? config.blocks[0]?.blockId ?? "");
   let prevType: ItemType | null = carry ? carry.type : null;
   let musicSinceDj = carry?.type === "dj" ? 0 : Number.MAX_SAFE_INTEGER;
 
@@ -183,10 +181,12 @@ export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly Bloc
   };
 
   while (cursor < dayEnd && items.length < MAX_ITEMS_PER_DAY) {
-    const iv = intervalAt(cursor, intervals)!;
-    const b = blocks[iv.blockId];
+    const iv = intervalAt(cursor, intervals);
+    const b = iv && blocks.get(iv.blockId);
+    // Intervals from this config always cover the day and name its blocks; anything else cannot be scheduled.
+    if (!iv || !b) break;
     const blockStart = prevBlock !== b.blockId;
-    const limit = Math.min(dayEnd, iv.endMs + (b.blockId === "late-night" ? overrun : longestEvening));
+    const limit = Math.min(dayEnd, iv.endMs + b.overrunBound);
     const fitsAt = (start: number) => b.music.filter((t) => start + t.durationMs <= limit);
 
     // 1. First item of a block occurrence: hand-off or intro (Req 7.8, 9.5).

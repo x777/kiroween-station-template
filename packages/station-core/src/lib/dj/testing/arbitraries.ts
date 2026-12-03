@@ -1,12 +1,13 @@
 // Shared fast-check generators for ai-dj-tts property tests (Req 12.6).
 import fc from "fast-check";
 import type { LicenseRow } from "../../licenses/types";
-import type { BlockConfig, BlockId, Playlist, PlaylistEntry } from "../../scheduler/types";
+import type { BlockConfig, BlockId, LegacyBlockId, Playlist, PlaylistEntry } from "../../scheduler/types";
 import { buildContentRules } from "../content-rules";
 import type { ContentRules, CopyPrompt, Persona, PlannedKind, RequestRecord } from "../types";
 
-export const PERSONA_IDS: Record<BlockId, string> = { evening: "evening-host", "late-night": "late-night-host" };
-export const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
+/** Persona of each legacy block; indexing with any other block id gives undefined. */
+export const PERSONA_IDS: Readonly<Record<LegacyBlockId, string>> & Readonly<Record<string, string>> = { evening: "evening-host", "late-night": "late-night-host" };
+export const BLOCK_IDS: readonly LegacyBlockId[] = ["evening", "late-night"];
 export const PLANNED_KINDS: readonly PlannedKind[] = ["intro", "back-announce", "station-ident", "hand-off"];
 
 /** Neutral words: no banned terms, no format characters, no digits. */
@@ -78,7 +79,7 @@ export function personaJson(shape: PersonaShape, words: readonly string[]): Pers
 }
 
 /** Valid persona for a block: maxWords biased to the edges 20 and 112, lines of 20..maxWords words. */
-export function arbPersona(blockId: BlockId, personaId = PERSONA_IDS[blockId]): fc.Arbitrary<Persona> {
+export function arbPersona(blockId: BlockId, personaId: string = PERSONA_IDS[blockId] ?? `${blockId}-host`): fc.Arbitrary<Persona> {
   return fc
     .oneof(fc.constant(20), fc.constant(112), fc.integer({ min: 20, max: 112 }))
     .chain((maxWords) => {

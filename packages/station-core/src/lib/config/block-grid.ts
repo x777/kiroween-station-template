@@ -1,7 +1,10 @@
 // Block_Grid adapter (station-template design, "Block_Grid → BlockConfig adapter"; Req 3.4, 5.1). It maps the
 // config's blocks[] onto the scheduler's block input, one GridBlock per block in config order, carrying everything the
-// engine reads per block. A block still has only its `start` here: normalizeBlocks (station-template task 8.2) sorts
-// the starts and turns each into the window [start, next start), the latest wrapping past midnight.
+// engine reads per block. A block has only its `start` here: normalizeBlocks sorts the starts and turns each into the
+// window [start, next start), the latest wrapping past midnight (normalizedGridOf, which createStation hands to the
+// scheduler).
+import type { BlockThemes } from "../radio/theme";
+import { normalizeBlocks, type NormalizedBlockConfig } from "../scheduler/block-grid";
 import type { BedEntry } from "../scheduler/types";
 import type { ValidStationConfig } from "./schema";
 
@@ -51,4 +54,17 @@ export function blockGridOf(config: ValidStationConfig): BlockGrid {
       };
     }),
   };
+}
+
+/**
+ * The validated config's grid as the scheduler runs it: the adapter output through normalizeBlocks, so every block
+ * carries its window [start, next start) next to the fields above (station-template task 8.7; Req 3.4, 5.3).
+ */
+export function normalizedGridOf(config: ValidStationConfig): NormalizedBlockConfig {
+  return normalizeBlocks(blockGridOf(config));
+}
+
+/** Each block's theme, with the station's default theme for everything else (Req 9.1). */
+export function blockThemesOf(config: ValidStationConfig): BlockThemes {
+  return { byBlock: Object.fromEntries(config.blocks.map((b) => [b.id, b.themeName])), initial: config.identity.theme };
 }

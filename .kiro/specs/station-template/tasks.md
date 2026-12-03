@@ -202,55 +202,55 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 8. Generalised block grid: equivalence property first, then the swap
-  - [ ] 8.1 Freeze today's two-block resolver as a test-only oracle
+- [x] 8. Generalised block grid: equivalence property first, then the swap
+  - [x] 8.1 Freeze today's two-block resolver as a test-only oracle
     - `packages/station-core/src/lib/scheduler/testing/block-grid-legacy.ts`: verbatim copies of today's `resolveBlockIntervals` and the helpers' `lateWindow` and `lateOccurrence`
     - _Requirements: 5.5, 17.4_
-  - [ ] 8.2 Write `normalizeBlocks` and an N-block resolver beside the current one
+  - [x] 8.2 Write `normalizeBlocks` and an N-block resolver beside the current one
     - `lib/scheduler/block-grid.ts`: `normalizeBlocks(config): NormalizedBlockConfig` gives a grid sorted `[start, nextStart)` windows, the latest wrapping past midnight; a legacy config keeps its `window` block, gives the complement `[windowEnd, windowStart)` and maps `lateNightOverrunMs` onto the window block's `overrunMs`
     - The N-block resolver expands every window from the previous midnight to two days later and sorts the intervals; `resolveBlockIntervals` does not switch yet
     - _Requirements: 5.1, 5.5_
-  - [ ] 8.3 Write property test for legacy equivalence (green before the swap)
+  - [x] 8.3 Write property test for legacy equivalence (green before the swap)
     - File: `packages/station-core/src/lib/scheduler/block-grid.st-p05-legacy-equivalence.property.test.ts`
     - Random legacy inputs from `arbScheduleInputs`: equal intervals from the new path and the oracle, and an identical `Schedule` from `buildSchedule` on either interval source
     - **Property 5: Legacy equivalence**
     - **Validates: Requirements 5.5, 17.4**
     - _Requirements: 5.5, 17.4_
-  - [ ] 8.4 Swap the engine to the N-block grid and widen `BlockId`
+  - [x] 8.4 Swap the engine to the N-block grid and widen `BlockId`
     - `resolveBlockIntervals(date, config)` runs `normalizeBlocks` and the N-block resolver with its signature kept; `blockAt` and `intervalAt` are unchanged; `BlockId` widens to `string`
     - `buildSchedule` builds a `Map<BlockId, BlockRuntime>` from `config.blocks` and bounds each block's overrun by `min(dayEnd, iv.endMs + overrunBound(b))` with `overrunBound(b) = b.overrunMs ?? longestApprovedTrack(b)`; `lateNightWindow` stays only for the oracle
     - Each shrunk counterexample becomes a regression example in a new test file
     - _Requirements: 5.1, 5.3, 5.5_
-  - [ ] 8.5 Turn the `Record<BlockId, …>` tables into string-keyed lookups
+  - [x] 8.5 Turn the `Record<BlockId, …>` tables into string-keyed lookups
     - `BLOCK_NAME` (`radio/now-playing-text.ts`), `DEFAULT_TRACK_COUNTS` and `BLOCK_BPM` (`music/constants.ts`) and `BLOCK_STYLE` (`music/brief.ts`) keep the legacy keys behind string-keyed lookups; output for `evening` and `late-night` is unchanged
     - _Requirements: 2.5, 5.5_
-  - [ ] 8.6 Generalise the late-night hand-off to `handOffIn` blocks
+  - [x] 8.6 Generalise the late-night hand-off to `handOffIn` blocks
     - `blockRuntime.startSegment` prefers `findHandOff` in blocks with `handOffIn`; `buildSegmentPlan` plans `hand-off` for those blocks (was `blockId !== "late-night"`); `checkPersonas` keeps its signature and requires a `hand-off` fallback line for each of them; the selector's `isHandOffSlot` protects their opening slot; the legacy late-night block normalises to `handOffIn: true`
     - Example tests for the `checkPersonas` rule and a grid with two hand-off blocks
     - _Requirements: 6.2, 7.5_
-  - [ ] 8.7 Hand the normalised grid from `createStation` to the scheduler
+  - [x] 8.7 Hand the normalised grid from `createStation` to the scheduler
     - `createStation` passes the adapter output (7.3) through `normalizeBlocks` into the `ProgramContext`
     - _Requirements: 3.4, 5.3_
-  - [ ] 8.8 Write property test for grid tiling
+  - [x] 8.8 Write property test for grid tiling
     - File: `packages/station-core/src/lib/scheduler/block-grid.st-p03-tiling.property.test.ts`
     - **Property 3: Grid tiles the day**
     - **Validates: Requirements 5.1**
     - _Requirements: 5.1_
-  - [ ] 8.9 Write property test for a valid day schedule
+  - [x] 8.9 Write property test for a valid day schedule
     - File: `packages/station-core/src/lib/scheduler/build-schedule.st-p04-valid-day.property.test.ts`
     - Random grids of 1 to 8 blocks with generated playlists, beds, segments and personas consistent with the config
     - **Property 4: Valid day schedule**
     - **Validates: Requirements 5.3, 5.4, 18.1**
     - _Requirements: 5.3, 5.4, 18.1_
-  - [ ] 8.10 Write property test for persona and theme following the block
+  - [x] 8.10 Write property test for persona and theme following the block
     - File: `packages/station-core/src/lib/scheduler/block-grid.st-p06-persona-theme.property.test.ts`
     - **Property 6: Persona and theme follow the block**
     - **Validates: Requirements 7.5, 9.1**
     - _Requirements: 7.5, 9.1_
-  - [ ] 8.11 Run the broadcast-engine properties p05 to p18 on multi-block grids
+  - [x] 8.11 Run the broadcast-engine properties p05 to p18 on multi-block grids
     - New files `<module>.st-grid-pNN-<slug>.property.test.ts` next to the originals reuse each property's check on random multi-block grids, tagged `// Feature: station-template, multi-block run of broadcast-engine Property N: <title>`; the baseline p05 to p18 files stay unchanged on the legacy inputs
     - _Requirements: 5.3, 5.4, 6.5_
-  - [ ] 8.12 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 8.12 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - The new properties run at 100 runs
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_

@@ -1,7 +1,7 @@
 // Honest now-playing text (Req 1.8, 2.9, 6.3 to 6.9, 6.12, 14.6). Text is taken only from the
 // Schedule_Item (titles and artists the scheduler copied from the License_Manifest), the persona
 // display names, and fixed station copy. Anything that looks like a path, id or number run is dropped.
-import type { BlockId, NowPlaying, ScheduleItem } from "../scheduler/types";
+import type { BlockId, LegacyBlockId, NowPlaying, ScheduleItem } from "../scheduler/types";
 import { STATION_DISPLAY_NAME } from "./constants";
 import { hauntedText } from "./haunted-messages";
 import type { RadioState } from "./radio-state";
@@ -23,7 +23,15 @@ export const UNKNOWN_HOST_TEXT = "Your host";
 export const FADING_SUFFIX = " fading out";
 export const WAITING_TEXT = "Godwoken Air is waiting on the dial.";
 
-const BLOCK_NAME: Readonly<Record<BlockId, string>> = { evening: "the evening show", "late-night": "the late-night show" };
+const BLOCK_NAME: Readonly<Record<LegacyBlockId, string>> = { evening: "the evening show", "late-night": "the late-night show" };
+
+/**
+ * The show name of any block id. A block the legacy table does not name reads the evening show, as the two-block
+ * engine did; station-template task 9.11 takes show names from blocks[].name of the station config.
+ */
+export function showNameFor(blockId: BlockId): string {
+  return blockId === "late-night" ? BLOCK_NAME["late-night"] : BLOCK_NAME.evening;
+}
 
 const PATH_FRAGMENT = /public\/|\/audio\/|\.wav|\.mp3|\.json|:\/\//i;
 const DIGIT_RUN = /\d{4,}/;
@@ -77,7 +85,7 @@ export function itemText(item: ScheduleItem, ctx: TextContext, previous?: Schedu
 /** While off: what the Tune in button will play (Req 1.8). */
 export function offAirLine(np: NowPlaying | undefined, ctx: TextContext): string {
   if (!np) return WAITING_TEXT;
-  const block = BLOCK_NAME[np.blockId] ?? BLOCK_NAME.evening;
+  const block = showNameFor(np.blockId);
   const host = hostName(np.personaId ?? np.item.personaId, ctx) ?? "your host";
   return `Now on ${STATION_DISPLAY_NAME}: ${block} with ${host}.`;
 }

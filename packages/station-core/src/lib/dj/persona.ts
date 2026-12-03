@@ -1,4 +1,5 @@
 // Persona_Loader (Req 1.2 to 1.6, design decision 6). Pure: callers pass parsed JSON.
+import { handOffBlockIds, LEGACY_BLOCK_IDS } from "../scheduler/block-grid";
 import type { BlockConfig, BlockId } from "../scheduler/types";
 import type { TtsProviderName } from "../providers/tts/types";
 import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS, MAX_WORDS_FOR_SEGMENT, MIN_WORDS_FOR_SEGMENT } from "./constants";
@@ -27,7 +28,6 @@ export interface PersonaLoadError {
 
 export type PersonaParseResult = { ok: true; persona: Persona } | { ok: false; errors: PersonaLoadError[] };
 
-const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
 /** Fallback kinds every persona needs; `hand-off` is checked per block in checkPersonas. */
 export const REQUIRED_FALLBACK_KINDS: readonly PlannedKind[] = ["intro", "back-announce", "station-ident"];
 const ALL_PLANNED: readonly PlannedKind[] = ["intro", "back-announce", "station-ident", "hand-off"];
@@ -47,8 +47,16 @@ export function personaFileName(personaId: string): string {
   return `content/personas/${personaId}.json`;
 }
 
-/** Validate one parsed persona JSON value. Never throws; returns every error found. */
-export function parsePersona(file: string, json: unknown, ttsProvidersInUse: readonly TtsProviderName[]): PersonaParseResult {
+/**
+ * Validate one parsed persona JSON value. Never throws; returns every error found. `blockIds` are the blocks a
+ * persona may host: the station grid's blocks (createStation passes them), the legacy evening and late-night by default.
+ */
+export function parsePersona(
+  file: string,
+  json: unknown,
+  ttsProvidersInUse: readonly TtsProviderName[],
+  blockIds: readonly BlockId[] = LEGACY_BLOCK_IDS,
+): PersonaParseResult {
   const errors: PersonaLoadError[] = [];
   const err = (field: string | undefined, code: PersonaErrorCode, message: string) =>
     errors.push({ file, ...(field !== undefined ? { field } : {}), code, message: `${file}${field ? ` ${field}` : ""}: ${message}` });
@@ -68,7 +76,7 @@ export function parsePersona(file: string, json: unknown, ttsProvidersInUse: rea
   requireString("tone");
 
   if (o.blockId === undefined) err("blockId", "missing-field", "is required");
-  else if (!BLOCK_IDS.includes(o.blockId as BlockId)) err("blockId", "wrong-type", `must be one of ${BLOCK_IDS.join(", ")}`);
+  else if (!blockIds.includes(o.blockId as BlockId)) err("blockId", "wrong-type", `must be one of ${blockIds.join(", ")}`);
 
   if (o.styleRules === undefined) err("styleRules", "missing-field", "is required");
   else if (!Array.isArray(o.styleRules) || o.styleRules.length === 0 || !o.styleRules.every(isNonEmptyString)) {
@@ -194,7 +202,8 @@ export function parsePersona(file: string, json: unknown, ttsProvidersInUse: rea
  * Cross-check personas against Block_Config (Req 1.4, 1.5). Returns all errors:
  * `missing-persona` for each block whose persona has no file, `block-mismatch` for each persona
  * whose blockId is not the block Block_Config assigns to its id, and `missing-fallback-kind`
- * when the persona of the `late-night` block has no `hand-off` line.
+ * for the persona of each block that opens with a hand-off (handOffIn, or the legacy `late-night`
+ * block) when it has no `hand-off` line (station-template Req 7.1).
  */
 export function checkPersonas(personas: readonly Persona[], blockConfig: BlockConfig): PersonaLoadError[] {
   const errors: PersonaLoadError[] = [];
@@ -219,11 +228,16 @@ export function checkPersonas(personas: readonly Persona[], blockConfig: BlockCo
       });
     }
   }
-  const late = blocks.find((b) => b.blockId === "late-night");
-  const latePersona = late && personas.find((p) => p.personaId === late.personaId);
-  if (latePersona && !(latePersona.fallbackLines["hand-off"]?.length)) {
-    const file = personaFileName(latePersona.personaId);
-    errors.push({ file, field: "fallbackLines.hand-off", code: "missing-fallback-kind", message: `${file} fallbackLines.hand-off: the late-night persona needs a hand-off line` });
+  const needed = new Set<string>();
+  for (const id of handOffBlockIds(blockConfig)) {
+    const block = blocks.find((b) => b.blockId === id);
+    if (!block || needed.has(block.personaId)) continue;
+    needed.add(block.personaId);
+    const persona = personas.find((p) => p.personaId === block.personaId);
+    if (persona && !(persona.fallbackLines["hand-off"]?.length)) {
+      const file = personaFileName(persona.personaId);
+      errors.push({ file, field: "fallbackLines.hand-off", code: "missing-fallback-kind", message: `${file} fallbackLines.hand-off: the ${id} persona needs a hand-off line` });
+    }
   }
   return errors;
 }

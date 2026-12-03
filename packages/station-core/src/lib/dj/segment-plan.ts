@@ -1,5 +1,6 @@
 // Segment_Plan (Req 3.3, 3.4, 5.2 to 5.5). Deterministic given inputs and seed.
 import type { LicenseIndex } from "../licenses/types";
+import { handOffBlockIds } from "../scheduler/block-grid";
 import { createRng } from "../scheduler/prng";
 import type { BlockConfig, BlockId, Playlist } from "../scheduler/types";
 import { catalogTracks, mentionsFor } from "./catalog";
@@ -39,7 +40,8 @@ export function segmentIdFor(personaId: string, kind: SegmentKind, index: number
 
 /**
  * For each Block_Config block (in order) whose persona file exists and agrees with the block,
- * plan PLAN_COUNTS segments per kind. `hand-off` only for `late-night` (Req 3.4, 5.2).
+ * plan PLAN_COUNTS segments per kind. `hand-off` only for blocks that open with one: handOffIn
+ * blocks of a grid, the legacy `late-night` block (Req 3.4, 5.2; station-template Req 6.2).
  * Allowed_Mentions are empty for every pre-generated kind (design decision 5); the playlist and
  * licenses stay in the signature so named segments can be enabled later from catalogTracks.
  */
@@ -55,12 +57,13 @@ export function buildSegmentPlan(input: {
   const rng = createRng("plan", input.seed);
   const items: SegmentPlanItem[] = [];
   const planned = new Set<string>();
+  const handOffs = handOffBlockIds(input.blockConfig);
   for (const block of input.blockConfig.blocks) {
     const persona = input.personas.find((p) => p.personaId === block.personaId);
     if (!persona || persona.blockId !== block.blockId || planned.has(persona.personaId)) continue;
     planned.add(persona.personaId);
     for (const kind of KIND_ORDER) {
-      if (kind === "hand-off" && block.blockId !== "late-night") continue;
+      if (kind === "hand-off" && !handOffs.has(block.blockId)) continue;
       for (let index = 1; index <= PLAN_COUNTS[kind]; index++) {
         const lines = persona.fallbackLines[kind] ?? [];
         const fallbackIndex = rng.pickIndex(lines.length);

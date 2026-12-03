@@ -6,8 +6,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BlockGridEntry, PersonaConfig, StationConfig, StationContent } from "../lib/config/schema";
-import { BLOCK_STYLE } from "../lib/music/brief";
-import { BLOCK_BPM, DEFAULT_TRACK_COUNTS, HOUSE_BAND } from "../lib/music/constants";
+import { blockStyleFor } from "../lib/music/brief";
+import { bpmRangeFor, HOUSE_BAND, trackCountFor } from "../lib/music/constants";
 import {
   DIAL_MAX_TENTHS,
   DIAL_MIN_TENTHS,
@@ -30,12 +30,12 @@ import {
   RATE_LIMIT_WINDOW_MS,
   REQUEST_TTL_MS,
 } from "../lib/requests/constants";
-import type { BlockId } from "../lib/scheduler/types";
+import type { LegacyBlockId } from "../lib/scheduler/types";
 import { STATION_SEED } from "../lib/scheduler/constants";
 import { PERSONA_FILES, ROOT, readJson } from "./dj-content";
 
 interface LegacyBlock {
-  blockId: BlockId;
+  blockId: LegacyBlockId;
   personaId: string;
   window?: { startHhMm: string; endHhMm: string };
   beds: { file: string; durationMs: number }[];
@@ -51,7 +51,7 @@ interface PersonaFile {
   voices: { piper?: string; cloudflare?: string };
 }
 
-const SHOW_NAMES: Readonly<Record<BlockId, string>> = { evening: "the evening show", "late-night": "the late-night show" };
+const SHOW_NAMES: Readonly<Record<LegacyBlockId, string>> = { evening: "the evening show", "late-night": "the late-night show" };
 const MID_BLOCK_KINDS = ["intro", "back-announce", "station-ident", "request-read"];
 
 /** The root station's grid: the late-night window and evening as its complement, from content/schedule/block-config.json. */
@@ -119,13 +119,13 @@ export function rootStationConfig(): StationConfig {
         blocks.map((b) => [
           b.id,
           {
-            style: BLOCK_STYLE[b.id as BlockId],
-            bpm: BLOCK_BPM[b.id as BlockId],
+            style: blockStyleFor(b.id),
+            bpm: bpmRangeFor(b.id),
             moods: ["warm and easy", "hushed and patient"],
             instruments: [["Rhodes piano", "upright bass", "brushed drums"], ["felt piano", "drone pad"]],
             titleWords: { adjectives: ["Amber", "Quiet"], nouns: ["Lantern", "Harbor"], patterns: ["{A} {N}", "{N} at Dusk"] },
             fallbackSuffix: b.id === "evening" ? "Evening" : "Night",
-            count: DEFAULT_TRACK_COUNTS[b.id as BlockId],
+            count: trackCountFor(b.id),
           },
         ]),
       ),

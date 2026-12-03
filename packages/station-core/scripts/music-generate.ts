@@ -23,7 +23,7 @@ import { parsePersona } from "../src/lib/dj/persona";
 import type { Persona } from "../src/lib/dj/types";
 import { planTracks } from "../src/lib/music/brief";
 import { EMPTY_CATALOG, parseMusicCatalog, serializeMusicCatalog } from "../src/lib/music/catalog";
-import { DEFAULT_TRACK_COUNTS, DEFAULT_TRACK_SECONDS, TRACK_SECONDS_MAX, TRACK_SECONDS_MIN } from "../src/lib/music/constants";
+import { DEFAULT_TRACK_SECONDS, TRACK_SECONDS_MAX, TRACK_SECONDS_MIN, trackCountFor } from "../src/lib/music/constants";
 import { prepareBriefs, renderTracks } from "../src/lib/music/generate";
 import type { TrackBrief } from "../src/lib/music/types";
 import { createLlmProvider } from "../src/lib/providers/llm/factory";
@@ -73,7 +73,7 @@ export function parseMusicArgs(argv: readonly string[], env: Readonly<Record<str
   };
   const seed = value("--seed");
   return {
-    counts: { evening: int("--evening", DEFAULT_TRACK_COUNTS.evening, 0, 40), "late-night": int("--late-night", DEFAULT_TRACK_COUNTS["late-night"], 0, 40) },
+    counts: { evening: int("--evening", trackCountFor("evening"), 0, 40), "late-night": int("--late-night", trackCountFor("late-night"), 0, 40) },
     seconds: int("--seconds", DEFAULT_TRACK_SECONDS, TRACK_SECONDS_MIN, TRACK_SECONDS_MAX),
     seed: seed && seed.trim() ? seed : DEFAULT_SEED,
     briefsOnly: bool("--briefs-only"),

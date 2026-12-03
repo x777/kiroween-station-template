@@ -1,7 +1,7 @@
 // Committing generated tracks to the licence manifest, the playlist and content/music/tracks.json
 // (generated-music Req 3). Pure: returns new documents and the files to delete.
 import type { LicenseManifest, LicenseRow } from "../licenses/types";
-import type { Playlist, PlaylistEntry } from "../scheduler/types";
+import type { BlockId, Playlist, PlaylistEntry } from "../scheduler/types";
 import { CC0_DEED_URL, GENERATED_ID_PREFIX, GENERATED_MUSIC_DIR } from "./constants";
 import type { GeneratedTrack, MusicCatalog } from "./types";
 
@@ -70,7 +70,7 @@ export function mergeGeneratedMusic(input: MergeMusicInput): MergeMusicOutput {
   for (const t of input.catalog.tracks) if (producedIds.has(t.trackId) && !producedFiles.has(t.file) && isGeneratedFile(t.file)) remove.add(t.file);
 
   if (input.replacePlaceholders) {
-    const blocksWithMusic = new Set(tracks.map((t) => t.blockId));
+    const blocksWithMusic = new Set<BlockId>(tracks.map((t) => t.blockId));
     for (const row of input.licenses.assets) {
       if (row.kind !== "music" || row.placeholder !== true) continue;
       const entries = input.playlist.entries.filter((e) => e.file === row.file);

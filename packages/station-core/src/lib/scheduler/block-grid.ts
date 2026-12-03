@@ -2,10 +2,10 @@
 // input into one shape in which every block carries its own daily window:
 // - a Block_Grid: every block names a `start` and runs to the next block's start, the latest start wrapping past
 //   midnight to the first, so unique starts tile the UTC day by construction;
-// - the legacy block-config.json shape: a `late-night` block with a window and `evening` as its complement, the
-//   legacy lateNightOverrunMs on the late-night block, which always opens with a hand-off.
+// - the legacy block-config.json shape: a `late-night` block with a window and `evening` as its complement. The
+//   legacy lateNightOverrunMs becomes the late-night block's overrunMs, and the late-night block opens with a hand-off.
 // resolveGridIntervals expands every window into absolute intervals from the previous midnight to two days later.
-// Pure; this module reads blocks.ts only for types, so blocks.ts can build on it.
+// Pure. blocks.ts builds resolveBlockIntervals on this module, which reads blocks.ts only for a type.
 import type { BlockInterval } from "./blocks";
 import { LATE_NIGHT_OVERRUN_MS } from "./constants";
 import type { BlockConfig, BlockDefinition, BlockId, LegacyBlockId, TimeWindow } from "./types";
@@ -24,19 +24,22 @@ export interface NormalizedBlock extends BlockDefinition {
   startTod: number;
   /** Length of the daily window: DAY_MS for a block on air all day, 0 for a block that is never on air. */
   spanMs: number;
+  /** The block opens with a hand-off segment. */
   handOffIn: boolean;
 }
 
 /**
- * Blocks with their windows, in config order (the legacy shape: evening, then late-night). On-air blocks keep a
- * `start`, so normalising a normalised config gives the same config.
+ * Blocks with their windows, in config order (the legacy shape: evening, then late-night). Every block on air keeps
+ * a `start`, so normalising a normalised config gives the same config.
  */
 export interface NormalizedBlockConfig extends BlockConfig {
   blocks: NormalizedBlock[];
 }
 
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object";
+
 const blocksOf = (config: BlockConfig): BlockDefinition[] =>
-  (Array.isArray(config?.blocks) ? config.blocks : []).filter((b): b is BlockDefinition => !!b && typeof b === "object");
+  (isObj(config) && Array.isArray(config.blocks) ? config.blocks : []).filter((b): b is BlockDefinition => isObj(b));
 
 /** The first definition of each block id, in config order, as findBlock reads them. */
 function uniqueBlocks(config: BlockConfig): BlockDefinition[] {
@@ -56,6 +59,16 @@ export function isBlockGrid(config: BlockConfig): boolean {
 }
 
 const validOverrun = (ms: unknown): number | undefined => (Number.isInteger(ms) && (ms as number) >= 0 ? (ms as number) : undefined);
+
+function isHhMm(text: unknown): text is string {
+  if (typeof text !== "string") return false;
+  try {
+    parseHhMm(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function normalized(def: BlockDefinition, window: TimeWindow, startTod: number, spanMs: number, handOffIn: boolean, overrunMs: number | undefined): NormalizedBlock {
   const out: NormalizedBlock = { ...def, window: { startHhMm: window.startHhMm, endHhMm: window.endHhMm }, startTod, spanMs, handOffIn };
@@ -81,18 +94,22 @@ function normalizeGrid(config: BlockConfig): NormalizedBlockConfig {
   });
   return {
     blocks: blocks.map((b) => {
-      const w = windows.get(b);
       const handOffIn = b.handOffIn === true;
-      if (w) return normalized(b, w.window, w.startTod, w.spanMs, handOffIn, validOverrun(b.overrunMs));
-      const start = typeof b.start === "string" ? b.start : "00:00";
-      return normalized(b, { startHhMm: start, endHhMm: start }, parseHhMm(start), 0, handOffIn, validOverrun(b.overrunMs));
+      const overrunMs = validOverrun(b.overrunMs);
+      const w = windows.get(b);
+      if (w) return normalized(b, w.window, w.startTod, w.spanMs, handOffIn, overrunMs);
+      // Never on air: an empty window anchored at the block's own start (or its earlier window, so a normalised
+      // config normalises to itself).
+      const earlier = b.window?.startHhMm;
+      const anchor = typeof b.start === "string" ? b.start : isHhMm(earlier) ? earlier : "00:00";
+      return normalized(b, { startHhMm: anchor, endHhMm: anchor }, parseHhMm(anchor), 0, handOffIn, overrunMs);
     }),
   };
 }
 
 function normalizeLegacy(config: BlockConfig): NormalizedBlockConfig {
   const blocks = blocksOf(config);
-  // A missing block runs as today's engine ran it: its own id as persona, no beds, no DJ slots.
+  // A missing block runs as the two-block engine ran it: its own id as persona, no beds, no DJ slots.
   const def = (blockId: LegacyBlockId): BlockDefinition =>
     blocks.find((b) => b.blockId === blockId) ?? { blockId, personaId: blockId, beds: [], playlistRules: { allowDjSlots: false } };
   const evening = def(LEGACY_COMPLEMENT);
@@ -103,11 +120,11 @@ function normalizeLegacy(config: BlockConfig): NormalizedBlockConfig {
   const overrunMs = validOverrun(config.lateNightOverrunMs) ?? LATE_NIGHT_OVERRUN_MS;
   if (!w || startTod === endTod) {
     // No late-night window: evening runs all day.
-    const empty = { startHhMm: w?.startHhMm ?? "00:00", endHhMm: w?.startHhMm ?? "00:00" };
+    const anchor = w?.startHhMm ?? "00:00";
     return {
       blocks: [
         normalized(evening, { startHhMm: "00:00", endHhMm: "00:00" }, 0, DAY_MS, false, undefined),
-        normalized(late, empty, startTod, 0, true, overrunMs),
+        normalized(late, { startHhMm: anchor, endHhMm: anchor }, startTod, 0, true, overrunMs),
       ],
     };
   }
@@ -137,6 +154,14 @@ export function normalizeBlocks(config: BlockConfig): NormalizedBlockConfig {
 export function handOffBlockIds(config: BlockConfig): ReadonlySet<BlockId> {
   if (!isBlockGrid(config)) return new Set(blocksOf(config).some((b) => b.blockId === LEGACY_WINDOW) ? [LEGACY_WINDOW] : []);
   return new Set(uniqueBlocks(config).filter((b) => b.handOffIn === true).map((b) => b.blockId));
+}
+
+/**
+ * Ids of the blocks a config names, in the order the engine builds them: every legacy block (a missing one runs
+ * empty), or each grid block once, in config order. Reads no time, so it never throws.
+ */
+export function blockIdsOf(config: BlockConfig): BlockId[] {
+  return isBlockGrid(config) ? uniqueBlocks(config).map((b) => b.blockId) : [...LEGACY_BLOCK_IDS];
 }
 
 /**

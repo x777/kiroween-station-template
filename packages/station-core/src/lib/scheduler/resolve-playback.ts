@@ -12,12 +12,13 @@ interface Candidate {
   artist?: string;
 }
 
-const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
-
 /** Largest instant a JS Date can hold; past this, float spacing breaks millisecond maths. */
 const MAX_EPOCH_MS = 8.64e15;
 
 const isValidTime = (t: unknown): t is number => typeof t === "number" && Number.isFinite(t) && Math.abs(t) <= MAX_EPOCH_MS;
+
+/** Any block of the grid: the Config_Validator owns which ids exist (station-template Req 5). */
+const isBlockId = (b: unknown): b is BlockId => typeof b === "string" && b !== "";
 
 function isWellFormed(it: unknown): it is ScheduleItem {
   if (!it || typeof it !== "object") return false;
@@ -27,7 +28,7 @@ function isWellFormed(it: unknown): it is ScheduleItem {
     Number.isFinite(r.startMs) &&
     Number.isFinite(r.endMs) &&
     r.endMs > r.startMs &&
-    BLOCK_IDS.includes(r.blockId) &&
+    isBlockId(r.blockId) &&
     ["music", "dj", "ident", "bed", "silence"].includes(r.type)
   );
 }
@@ -79,7 +80,7 @@ function errorResult(t: unknown, code: string, schedule?: unknown): NowPlaying {
   let personaId: string | undefined;
   try {
     const first = (schedule as Schedule | undefined)?.items?.[0];
-    if (first && BLOCK_IDS.includes(first.blockId)) {
+    if (first && isBlockId(first.blockId)) {
       blockId = first.blockId;
       if (typeof first.personaId === "string") personaId = first.personaId;
     }
@@ -177,9 +178,12 @@ function fallbackCandidates(
   }
   if (music.length) return music;
 
-  // Idents, then beds: this block first, then the other block.
+  // Idents, then beds: this block first, then every other block (in config order, else in schedule order).
   const pool: Candidate[] = [];
-  const order = [item.blockId, ...BLOCK_IDS.filter((b) => b !== item.blockId)];
+  const others = context
+    ? (Array.isArray(context.blockConfig?.blocks) ? context.blockConfig.blocks : []).map((b) => b?.blockId)
+    : items.map((it) => (isWellFormed(it) ? it.blockId : undefined));
+  const order = [...new Set([item.blockId, ...others.filter(isBlockId)])];
   for (const blockId of order) {
     if (context) {
       for (const bed of findBlock(context.blockConfig, blockId)?.beds ?? []) {

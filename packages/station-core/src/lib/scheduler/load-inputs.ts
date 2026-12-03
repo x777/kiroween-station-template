@@ -1,6 +1,9 @@
 // Validate imported JSON (content/schedule, content/dj-segments, content/licenses.json) into
 // typed scheduler inputs. No file system access: callers pass the already-imported JSON.
+// parsePlaylist and parseSegmentManifest check block ids against the grid's blocks (createStation passes them;
+// the legacy evening and late-night blocks by default). parseBlockConfig reads only the legacy block-config.json shape.
 import type { LicenseManifest, LicenseRow } from "../licenses/types";
+import { LEGACY_BLOCK_IDS } from "./block-grid";
 import { parseHhMm } from "./blocks";
 import type { BedEntry, BlockConfig, BlockDefinition, BlockId, Playlist, PlaylistEntry, SegmentManifest, SegmentRow } from "./types";
 
@@ -11,7 +14,6 @@ export class InputError extends Error {
   }
 }
 
-const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
 type Obj = Record<string, unknown>;
 
 const isObj = (x: unknown): x is Obj => !!x && typeof x === "object" && !Array.isArray(x);
@@ -21,23 +23,23 @@ const fail = (where: string, why: string): never => {
 const str = (o: Obj, k: string, where: string) => (typeof o[k] === "string" ? (o[k] as string) : fail(where, `${k} must be a string`));
 const posInt = (o: Obj, k: string, where: string) =>
   Number.isInteger(o[k]) && (o[k] as number) > 0 ? (o[k] as number) : fail(where, `${k} must be a positive integer`);
-const blockId = (o: Obj, where: string) =>
-  BLOCK_IDS.includes(o.blockId as BlockId) ? (o.blockId as BlockId) : fail(where, `blockId must be one of ${BLOCK_IDS.join(", ")}`);
+const blockId = (o: Obj, where: string, ids: readonly BlockId[] = LEGACY_BLOCK_IDS) =>
+  ids.includes(o.blockId as BlockId) ? (o.blockId as BlockId) : fail(where, `blockId must be one of ${ids.join(", ")}`);
 const arr = (o: Obj, k: string, where: string) => (Array.isArray(o[k]) ? (o[k] as unknown[]) : fail(where, `${k} must be an array`));
 
-export function parsePlaylist(json: unknown): Playlist {
+export function parsePlaylist(json: unknown, blockIds: readonly BlockId[] = LEGACY_BLOCK_IDS): Playlist {
   if (!isObj(json)) fail("playlist", "must be an object");
   const entries = arr(json as Obj, "entries", "playlist").map((e, i): PlaylistEntry => {
     const where = `playlist.entries[${i}]`;
     if (!isObj(e)) return fail(where, "must be an object");
-    const entry: PlaylistEntry = { file: str(e, "file", where), blockId: blockId(e, where), durationMs: posInt(e, "durationMs", where) };
+    const entry: PlaylistEntry = { file: str(e, "file", where), blockId: blockId(e, where, blockIds), durationMs: posInt(e, "durationMs", where) };
     if (e.rotationWeight !== undefined) entry.rotationWeight = posInt(e, "rotationWeight", where);
     return entry;
   });
   return { entries };
 }
 
-export function parseSegmentManifest(json: unknown): SegmentManifest {
+export function parseSegmentManifest(json: unknown, blockIds: readonly BlockId[] = LEGACY_BLOCK_IDS): SegmentManifest {
   if (!isObj(json)) fail("segments", "must be an object");
   const segments = arr(json as Obj, "segments", "segments").map((s, i): SegmentRow => {
     const where = `segments[${i}]`;
@@ -49,7 +51,7 @@ export function parseSegmentManifest(json: unknown): SegmentManifest {
       assetFile: str(s, "assetFile", where),
       text: str(s, "text", where),
       durationMs: posInt(s, "durationMs", where),
-      blockId: blockId(s, where),
+      blockId: blockId(s, where, blockIds),
     };
     if (s.trackFile !== undefined) {
       if (typeof s.trackFile !== "string" || s.trackFile === "") fail(`${where}.trackFile`, "must be a non-empty string");
@@ -96,7 +98,7 @@ export function parseBlockConfig(json: unknown): BlockConfig {
     }
     return def;
   });
-  for (const id of BLOCK_IDS) if (!blocks.some((b) => b.blockId === id)) fail("blockConfig", `missing block "${id}"`);
+  for (const id of LEGACY_BLOCK_IDS) if (!blocks.some((b) => b.blockId === id)) fail("blockConfig", `missing block "${id}"`);
   const config: BlockConfig = { blocks };
   if (o.lateNightOverrunMs !== undefined) {
     if (!Number.isInteger(o.lateNightOverrunMs) || (o.lateNightOverrunMs as number) < 0) fail("blockConfig", "lateNightOverrunMs must be a non-negative integer");

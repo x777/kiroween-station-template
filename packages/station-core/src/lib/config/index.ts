@@ -5,7 +5,7 @@ import { validateStationConfig } from "./validate";
 export type * from "./schema";
 export { defineStation } from "./define-station";
 export { describeValue, fieldPath, isLoopbackUrl, validateStationConfig, type ConfigValidation } from "./validate";
-export { blockGridOf, type BlockGrid, type GridBlock } from "./block-grid";
+export { blockGridOf, blockThemesOf, normalizedGridOf, type BlockGrid, type GridBlock } from "./block-grid";
 export { createStation, personaJson, type ResolvedSkin, type Station } from "./create-station";
 export { configError, formatConfigErrors, StationConfigError } from "./errors";
 export { parseStationLines, type LinesFileResult } from "./lines-file";

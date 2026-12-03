@@ -5,7 +5,7 @@ import { DAY_MS, midnightUtc, utcDateOf } from "../blocks";
 import type {
   BedEntry,
   BlockConfig,
-  BlockId,
+  LegacyBlockId,
   PlaylistEntry,
   Schedule,
   ScheduleInputs,
@@ -13,7 +13,8 @@ import type {
   SegmentRow,
 } from "../types";
 
-export const PERSONA: Record<BlockId, string> = { evening: "evening-host", "late-night": "late-night-host" };
+/** Persona of each legacy block; indexing with any other block id gives undefined. */
+export const PERSONA: Readonly<Record<LegacyBlockId, string>> & Readonly<Record<string, string>> = { evening: "evening-host", "late-night": "late-night-host" };
 
 /** How a generated music entry relates to the license manifest. */
 export type MusicStatus = "approved" | "missing" | "disallowed" | "non-cc0" | "wrong-kind";
@@ -22,7 +23,7 @@ const FIRST_DAY = Date.UTC(2026, 0, 1);
 
 export const arbDate = fc.integer({ min: 0, max: 729 }).map((d) => utcDateOf(FIRST_DAY + d * DAY_MS));
 export const arbSeed = fc.oneof(fc.string({ maxLength: 8 }), fc.nat());
-const arbBlockId = fc.constantFrom<BlockId>("evening", "late-night");
+const arbBlockId = fc.constantFrom<LegacyBlockId>("evening", "late-night");
 const arbHhMm = fc
   .record({ h: fc.integer({ min: 0, max: 23 }), m: fc.constantFrom(0, 15, 30, 45) })
   .map(({ h, m }) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
@@ -62,8 +63,16 @@ const arbSegment = fc.record({
   hasText: fc.boolean(),
 });
 
+/** A playlist entry of the legacy generators: it names one of the two legacy blocks. */
+export type LegacyPlaylistEntry = PlaylistEntry & { blockId: LegacyBlockId };
+
+/** Schedule inputs in the legacy two-block shape, as arbScheduleInputs builds them. */
+export interface LegacyScheduleInputs extends ScheduleInputs {
+  playlist: { entries: LegacyPlaylistEntry[] };
+}
+
 export interface GeneratedInputs {
-  inputs: ScheduleInputs;
+  inputs: LegacyScheduleInputs;
   /** Playlist files the scheduler must exclude, by reason. */
   unapprovedFiles: string[];
 }
@@ -96,7 +105,7 @@ export const arbScheduleInputs: fc.Arbitrary<GeneratedInputs> = fc
   })
   .map((g) => {
     const assets: LicenseRow[] = [];
-    const entries: PlaylistEntry[] = [];
+    const entries: LegacyPlaylistEntry[] = [];
     const unapprovedFiles: string[] = [];
 
     g.music.forEach((m, i) => {
@@ -110,7 +119,7 @@ export const arbScheduleInputs: fc.Arbitrary<GeneratedInputs> = fc
     });
 
     // Every block gets at least one approved ident so the dead-air guarantee is reachable.
-    const bedsFor = (blockId: BlockId): BedEntry[] => {
+    const bedsFor = (blockId: LegacyBlockId): BedEntry[] => {
       const list: BedEntry[] = [];
       const safe = `public/audio/idents/${blockId}-safe.wav`;
       assets.push(row(safe, "ident", "generated", true, `${blockId} ident`));
@@ -137,7 +146,7 @@ export const arbScheduleInputs: fc.Arbitrary<GeneratedInputs> = fc
       };
     });
 
-    const rules = (blockId: BlockId) => ({
+    const rules = (blockId: LegacyBlockId) => ({
       allowDjSlots: g.allowDj[blockId],
       ...(g.minGap !== undefined ? { minTrackGapForDj: g.minGap } : {}),
     });
@@ -172,7 +181,7 @@ export const arbScheduleInputs: fc.Arbitrary<GeneratedInputs> = fc
       };
     }
 
-    const inputs: ScheduleInputs = {
+    const inputs: LegacyScheduleInputs = {
       scheduleDate: g.date,
       seed: g.seed,
       playlist: { entries },

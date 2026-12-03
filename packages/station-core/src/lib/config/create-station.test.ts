@@ -1,11 +1,13 @@
 // station-template task 7.8 (Req 4.2, 4.3) and 7.4 (Req 3.11, 7.1): createStation loads the root station into the
 // same personas and programme the app builds today, and throws one StationConfigError listing every Field_Path
 // problem of the cross-file checks: a missing or unparsable lines file, a playlist entry with a block id outside the
-// grid, a missing or unparsable moderation file.
+// grid, a missing or unparsable moderation file. Task 8.7 (Req 3.4, 5.3): the scheduler gets the normalised grid.
 import { describe, expect, it } from "vitest";
 import { committedContent, readJson } from "../../test/dj-content";
 import { loadRadioContent } from "../../test/radio-content";
 import { rootStationConfig, rootStationContent } from "../../test/station-config";
+import { normalizeBlocks, type NormalizedBlockConfig } from "../scheduler/block-grid";
+import { buildSchedule } from "../scheduler/build-schedule";
 import { parseBlockConfig } from "../scheduler/load-inputs";
 import { blockGridOf } from "./block-grid";
 import { createStation, type Station } from "./create-station";
@@ -27,6 +29,9 @@ function thrown(config: StationConfig, content: StationContent): StationConfigEr
 
 const paths = (err: StationConfigError) => err.errors.map((e) => e.path);
 
+/** The block config createStation hands the scheduler: normalizeBlocks output (task 8.7). */
+const gridOf = (station: Station) => station.program.base.blockConfig as NormalizedBlockConfig;
+
 /** A config that declares a `tip` lines kind, so the loader looks for its lines file. */
 function withTips(): StationConfig {
   const config = rootStationConfig();
@@ -41,20 +46,54 @@ describe("createStation on the root station", () => {
     expect(station.personaNames).toEqual({ "evening-host": "Mara Vell", "late-night-host": "The Night Clerk" });
   });
 
-  it("builds the programme the radio builds from the same files, with the grid as the block config", () => {
+  it("builds the programme the radio builds from the same files, with the normalised grid as the block config", () => {
     const station = createStation({ config: rootStationConfig(), content: rootStationContent() });
     const radio = loadRadioContent();
-    expect(station.program.base).toEqual(radio.program.base);
-    expect(station.program.base.blockConfig).toEqual(parseBlockConfig(readJson("content/schedule/block-config.json")));
+    const blockConfig = gridOf(station);
+    const legacyBlocks = radio.program.base.blockConfig;
+    expect({ ...station.program.base, blockConfig: legacyBlocks }).toEqual(radio.program.base);
+    // Task 8.7: the adapter output through normalizeBlocks, with the windows of the legacy block-config.json ...
+    expect(legacyBlocks).toEqual(parseBlockConfig(readJson("content/schedule/block-config.json")));
+    expect(blockConfig).toMatchObject(normalizeBlocks(legacyBlocks));
+    expect(blockConfig.blocks.map((b) => [b.blockId, b.window, b.handOffIn, b.overrunMs])).toEqual([
+      ["evening", { startHhMm: "03:00", endHhMm: "23:00" }, false, undefined],
+      ["late-night", { startHhMm: "23:00", endHhMm: "03:00" }, true, 600_000],
+    ]);
+    // ... so the station runs the same days as the radio.
+    for (const scheduleDate of ["2026-11-26", "2026-11-27", "2026-12-31"]) {
+      expect(buildSchedule({ ...station.program.base, scheduleDate })).toEqual(buildSchedule({ ...radio.program.base, scheduleDate }));
+    }
+    expect(station.program.overlay.blockConfig).toBe(blockConfig);
+    expect(station.program.resolve.blockConfig).toBe(blockConfig);
+    expect(station.requests.blockConfig).toBe(blockConfig);
     expect(station.requests.base).toBe(station.program.base);
     expect(station.requests.personas).toBe(station.personas);
     expect(station.personaNames).toEqual(radio.personaNames);
   });
 
-  it("reads the legacy block-config.json when the content has one", () => {
+  it("reads the legacy block-config.json when the content has one, normalised the same way", () => {
     const content = { ...rootStationContent(), blockConfig: readJson("content/schedule/block-config.json") };
     const station = createStation({ config: rootStationConfig(), content });
-    expect(station.program.base.blockConfig).toEqual(parseBlockConfig(content.blockConfig));
+    expect(station.program.base.blockConfig).toEqual(normalizeBlocks(parseBlockConfig(content.blockConfig)));
+  });
+
+  it("runs a grid of any size: a third block hosted by the evening persona", () => {
+    const config = rootStationConfig();
+    config.blocks.push({ ...structuredClone(config.blocks[0]!), id: "morning", name: "the morning show", start: "08:00" });
+    const station = createStation({ config, content: rootStationContent() });
+    expect(gridOf(station).blocks.map((b) => [b.blockId, b.window.startHhMm, b.window.endHhMm])).toEqual([
+      ["evening", "03:00", "08:00"],
+      ["late-night", "23:00", "03:00"],
+      ["morning", "08:00", "23:00"],
+    ]);
+    expect(station.personas.map((p) => [p.personaId, p.blockId])).toEqual([
+      ["evening-host", "evening"],
+      ["late-night-host", "late-night"],
+    ]);
+    const { items } = buildSchedule({ ...station.program.base, scheduleDate: "2026-11-26" }).schedule;
+    const at = (hhmm: string) => items.find((it) => it.startMs <= Date.parse(`2026-11-26T${hhmm}:00Z`) && Date.parse(`2026-11-26T${hhmm}:00Z`) < it.endMs)!;
+    expect([at("02:00").blockId, at("05:00").blockId, at("12:00").blockId, at("23:30").blockId]).toEqual(["late-night", "evening", "morning", "late-night"]);
+    expect(at("12:00").personaId).toBe("evening-host");
   });
 
   it("resolves the skin into CSS custom properties per theme", () => {

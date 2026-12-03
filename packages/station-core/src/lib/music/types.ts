@@ -1,14 +1,17 @@
 // Generated-music data types. Scheduler, licence and provider types are imported, never redefined.
 import type { LlmProviderName } from "../providers/llm/types";
-import type { BlockId } from "../scheduler/types";
+import type { BlockId, LegacyBlockId } from "../scheduler/types";
 
-export type { BlockId };
+export type { BlockId, LegacyBlockId };
 
-/** One planned track: a stable id, its block and a seed derived from the run seed. */
+/**
+ * One planned track: a stable id, its block and a seed derived from the run seed. Tracks are planned for the two legacy
+ * blocks until station-template task 9.9 takes the briefs from the station config.
+ */
 export interface TrackSlot {
   /** "gen-<block>-NN". */
   trackId: string;
-  blockId: BlockId;
+  blockId: LegacyBlockId;
   /** 1-based within the block. */
   index: number;
   /** Unsigned 32-bit seed passed to the music model. */
@@ -18,7 +21,7 @@ export interface TrackSlot {
 /** What the LLM (or the template bank) decided the track is (Req 1). */
 export interface TrackBrief {
   trackId: string;
-  blockId: BlockId;
+  blockId: LegacyBlockId;
   /** Fictional, 1 to 6 words, unique within the catalog. */
   title: string;
   /** A few words, e.g. "calm and a little uncanny". */

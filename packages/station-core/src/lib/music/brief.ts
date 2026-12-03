@@ -6,9 +6,9 @@ import { STATION_NAME } from "../dj/constants";
 import type { ContentRules, Persona } from "../dj/types";
 import type { LlmProvider } from "../providers/llm/types";
 import { createRng, hashSeed } from "../scheduler/prng";
-import type { BlockId } from "../scheduler/types";
+import type { BlockId, LegacyBlockId } from "../scheduler/types";
 import {
-  BLOCK_BPM,
+  bpmRangeFor,
   BPM_MAX,
   BPM_MIN,
   BRIEF_ATTEMPTS,
@@ -17,6 +17,7 @@ import {
   INSTRUMENT_MAX_CHARS,
   INSTRUMENT_MAX_WORDS,
   INSTRUMENTS_MAX,
+  legacyMusicBlock,
   MAX_TRACKS_PER_BLOCK,
   MOOD_MAX_CHARS,
   MOOD_MAX_WORDS,
@@ -25,7 +26,8 @@ import {
 } from "./constants";
 import type { BriefCode, TrackBrief, TrackSlot } from "./types";
 
-const BLOCKS: readonly BlockId[] = ["evening", "late-night"];
+/** The music pipeline plans tracks for the two legacy blocks until station-template task 9.9 reads music.briefs. */
+const BLOCKS: readonly LegacyBlockId[] = ["evening", "late-night"];
 
 /** "gen-<block>-NN" (Req 1.1). */
 export function trackIdFor(blockId: BlockId, index: number): string {
@@ -89,7 +91,7 @@ export function briefViolations(c: BriefCandidate, blockId: BlockId, ctx: BriefC
   } else if (ctx.usedTitles.has(titleKey(t))) codes.add("duplicate-title");
   const m = c.mood;
   if (!m || m.length > MOOD_MAX_CHARS || words(m).length > MOOD_MAX_WORDS || !textShape(true).test(m)) codes.add("bad-mood");
-  const [lo, hi] = BLOCK_BPM[blockId];
+  const [lo, hi] = bpmRangeFor(blockId);
   if (!Number.isInteger(c.tempoBpm) || c.tempoBpm < Math.max(BPM_MIN, lo - 10) || c.tempoBpm > Math.min(BPM_MAX, hi + 20)) codes.add("bad-tempo");
   if (
     !Array.isArray(c.instruments) ||
@@ -149,21 +151,26 @@ function usedTitleWords(used: ReadonlySet<string>): string[] {
 
 // ---------- Prompt ----------
 
-export const BLOCK_STYLE: Readonly<Record<BlockId, string>> = {
+export const BLOCK_STYLE: Readonly<Record<LegacyBlockId, string>> = {
   evening: "warm instrumental lounge for an evening radio show: soft jazz, lo-fi and light piano",
   "late-night": "quiet instrumental ambient for a late-night radio show: slow piano, drones and music-box textures, uncanny but calm",
 };
 
+/** BLOCK_STYLE for any block id (a block the table does not name reads its evening entry). */
+export function blockStyleFor(blockId: BlockId): string {
+  return BLOCK_STYLE[legacyMusicBlock(blockId)];
+}
+
 /** Rendered prompt asking for one brief as a JSON object (Req 1.2). */
 export function briefRequest(slot: TrackSlot, persona: Persona | undefined, ctx: BriefContext): { system: string; user: string; maxTokens: number } {
-  const [lo, hi] = BLOCK_BPM[slot.blockId];
+  const [lo, hi] = bpmRangeFor(slot.blockId);
   const avoid = [...ctx.usedTitles].slice(-30);
   const avoidWords = usedTitleWords(ctx.usedTitles);
   const hint = slotHints(slot);
   const system = [
     `You name and describe instrumental tracks for ${STATION_NAME}, a fictional radio station.`,
     `This track plays in the ${slot.blockId} show${persona ? `, hosted by ${persona.displayName}. Host tone: ${persona.tone}` : "."}`,
-    `Style: ${BLOCK_STYLE[slot.blockId]}.`,
+    `Style: ${blockStyleFor(slot.blockId)}.`,
     "",
     "Content rules:",
     bannedSummary(ctx.rules),
@@ -186,7 +193,15 @@ export function briefRequest(slot: TrackSlot, persona: Persona | undefined, ctx:
 
 // ---------- Template fallback ----------
 
-const BANK: Readonly<Record<BlockId, { adjectives: string[]; nouns: string[]; patterns: string[]; moods: string[]; instruments: string[][] }>> = {
+interface WordBank {
+  adjectives: string[];
+  nouns: string[];
+  patterns: string[];
+  moods: string[];
+  instruments: string[][];
+}
+
+const BANK: Readonly<Record<LegacyBlockId, WordBank>> = {
   evening: {
     adjectives: ["Amber", "Velvet", "Slow", "Warm", "Golden", "Gentle", "Copper", "Lamplit", "Honey", "Quiet", "Soft", "Kindly"],
     nouns: ["Lantern", "Harbor", "Kettle", "Window", "Porch", "Tram", "Teacup", "Cardigan", "Streetlamp", "Bookshop", "Rooftop", "Armchair"],
@@ -216,13 +231,18 @@ const BANK: Readonly<Record<BlockId, { adjectives: string[]; nouns: string[]; pa
   },
 };
 
+/** The template word bank for any block id (a block the table does not name reads its evening entry). */
+function bankFor(blockId: BlockId): WordBank {
+  return BANK[legacyMusicBlock(blockId)];
+}
+
 const SUFFIXES = ["", " Again", " Revisited", " Reprise", " Once More"];
 
 /** Per-slot nudges so a small model does not write the same brief fourteen times. Deterministic. */
 export function slotHints(slot: TrackSlot): { theme: string; lead: string; tempo: number } {
-  const bank = BANK[slot.blockId];
+  const bank = bankFor(slot.blockId);
   const rng = createRng("music-hint", `${slot.seed}:${slot.trackId}`);
-  const [lo, hi] = BLOCK_BPM[slot.blockId];
+  const [lo, hi] = bpmRangeFor(slot.blockId);
   const leads = [...new Set(bank.instruments.flat())];
   return {
     theme: `${bank.adjectives[rng.pickIndex(bank.adjectives.length)]!.toLowerCase()} ${bank.nouns[rng.pickIndex(bank.nouns.length)]!.toLowerCase()}`,
@@ -233,10 +253,10 @@ export function slotHints(slot: TrackSlot): { theme: string; lead: string; tempo
 
 /** A brief built only from the word bank, unique against ctx.usedTitles. Deterministic per slot (Req 1.3). */
 export function templateBrief(slot: TrackSlot, ctx: BriefContext): TrackBrief {
-  const bank = BANK[slot.blockId];
+  const bank = bankFor(slot.blockId);
   const rng = createRng("music-brief", `${slot.seed}:${slot.trackId}`);
   const pick = <T>(xs: readonly T[]) => xs[rng.pickIndex(xs.length)]!;
-  const [lo, hi] = BLOCK_BPM[slot.blockId];
+  const [lo, hi] = bpmRangeFor(slot.blockId);
   const mood = pick(bank.moods);
   const instruments = [...pick(bank.instruments)];
   const tempoBpm = lo + rng.pickIndex(hi - lo + 1);

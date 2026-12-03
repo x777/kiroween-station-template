@@ -1,5 +1,6 @@
+import { normalizeBlocks, resolveGridIntervals } from "./block-grid";
 import type { BlockConfig, BlockDefinition, BlockId, EpochMs, TimeWindow } from "./types";
-import { DAY_MS, midnightUtc, parseHhMm, timeOfDay } from "./utc-day";
+import { DAY_MS, parseHhMm, timeOfDay } from "./utc-day";
 
 export { DAY_MS, addDays, midnightUtc, parseHhMm, timeOfDay, utcDateOf } from "./utc-day";
 
@@ -33,7 +34,10 @@ export function findBlock(config: BlockConfig, blockId: BlockId): BlockDefinitio
   return config.blocks.find((b) => b.blockId === blockId);
 }
 
-/** The late-night window from the block config, or null when it is missing or empty. */
+/**
+ * The late-night window of a legacy block config, or null when it is missing or empty. The engine no longer reads it
+ * (normalizeBlocks does); it stays for the frozen two-block oracle in testing/block-grid-legacy.ts.
+ */
 export function lateNightWindow(config: BlockConfig): WindowMs | null {
   const def = findBlock(config, "late-night");
   if (!def?.window) return null;
@@ -48,37 +52,13 @@ export interface BlockInterval {
 }
 
 /**
- * Absolute block intervals around a date: from midnight of the previous day to midnight
- * two days later, so a late-night window that crosses midnight is one whole interval.
- * `evening` is the complement of `late-night`. Every instant in range maps to one block.
+ * Absolute block intervals around a date: from midnight of the previous day to midnight two days later, so a window
+ * that crosses midnight is one whole interval. Any block shape works (station-template Req 5.1): normalizeBlocks
+ * gives every block its window, a grid's [start, next start) or the legacy late-night window with evening as its
+ * complement, and every instant in range maps to exactly one block.
  */
 export function resolveBlockIntervals(date: string, config: BlockConfig): BlockInterval[] {
-  const dayStart = midnightUtc(date);
-  const from = dayStart - DAY_MS;
-  const to = dayStart + 2 * DAY_MS;
-  const w = lateNightWindow(config);
-  if (!w) return [{ blockId: "evening", startMs: from, endMs: to }];
-
-  const late: BlockInterval[] = [];
-  for (let d = -2; d <= 2; d++) {
-    const base = dayStart + d * DAY_MS;
-    const start = base + w.startTod;
-    const end = w.startTod < w.endTod ? base + w.endTod : base + DAY_MS + w.endTod;
-    const s = Math.max(start, from);
-    const e = Math.min(end, to);
-    if (s < e) late.push({ blockId: "late-night", startMs: s, endMs: e });
-  }
-  late.sort((a, b) => a.startMs - b.startMs);
-
-  const out: BlockInterval[] = [];
-  let cursor = from;
-  for (const iv of late) {
-    if (iv.startMs > cursor) out.push({ blockId: "evening", startMs: cursor, endMs: iv.startMs });
-    out.push(iv);
-    cursor = iv.endMs;
-  }
-  if (cursor < to) out.push({ blockId: "evening", startMs: cursor, endMs: to });
-  return out;
+  return resolveGridIntervals(date, normalizeBlocks(config));
 }
 
 /** The interval containing `ms`, or undefined when out of range. */

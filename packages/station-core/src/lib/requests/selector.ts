@@ -3,6 +3,7 @@ import { catalogTracks } from "../dj/catalog";
 import { composeRequestRead } from "../dj/request-read";
 import type { ContentRules, Persona } from "../dj/types";
 import type { LicenseIndex } from "../licenses/types";
+import { handOffBlockIds } from "../scheduler/block-grid";
 import { findBlock } from "../scheduler/blocks";
 import type { BlockConfig, BlockId, Playlist, Schedule, ScheduleItem } from "../scheduler/types";
 import { isRequestable } from "./catalog";
@@ -61,15 +62,19 @@ export function musicIndexAt(items: readonly ScheduleItem[], ms: number): number
   return -1;
 }
 
+/** The block the legacy selector protected: the late-night block, which always opens with a hand-off. */
+const LEGACY_HAND_OFF_BLOCKS: ReadonlySet<BlockId> = new Set(["late-night"]);
+
 /**
- * The late-night hand-off sequence (broadcast-engine Req 7.8): the DJ item that opens a
- * late-night block occurrence and the first music item after it.
+ * The hand-off sequence (broadcast-engine Req 7.8): the DJ item that opens an occurrence of a block
+ * that opens with a hand-off, and the first music item after it. `handOffBlocks` are those blocks
+ * (handOffBlockIds of the block config: handOffIn blocks of a grid, the legacy late-night block).
  */
-export function isHandOffSlot(items: readonly ScheduleItem[], idx: number): boolean {
+export function isHandOffSlot(items: readonly ScheduleItem[], idx: number, handOffBlocks: ReadonlySet<BlockId> = LEGACY_HAND_OFF_BLOCKS): boolean {
   const it = items[idx];
-  if (!it || it.blockId !== "late-night") return false;
+  if (!it || !handOffBlocks.has(it.blockId)) return false;
   let start = idx;
-  while (start > 0 && items[start - 1]!.blockId === "late-night" && items[start - 1]!.endMs === items[start]!.startMs) start--;
+  while (start > 0 && items[start - 1]!.blockId === it.blockId && items[start - 1]!.endMs === items[start]!.startMs) start--;
   if (items[start]!.type !== "dj") return false;
   for (let k = start + 1; k < idx; k++) if (items[k]!.type === "music") return false;
   return true;
@@ -105,6 +110,7 @@ export function selectRequests(input: SelectorInput): SelectionResult {
     return Math.max(0, musicBefore[b]! - musicBefore[a + 1]!);
   };
   const djIndexes = items.flatMap((it, i) => (it.type === "dj" ? [i] : []));
+  const handOffBlocks = handOffBlockIds(blockConfig);
 
   const fillCache = new Map<BlockId, FillAsset[]>();
   const fillFor = (b: BlockId) => {
@@ -154,7 +160,7 @@ export function selectRequests(input: SelectorInput): SelectionResult {
       if (slot.startMs > latest) break;
       const trackMs = catalogTrackDuration(r.trackFile, slot.blockId, playlist, licenses);
       if (trackMs === undefined) continue;
-      if (isHandOffSlot(items, idx)) continue;
+      if (isHandOffSlot(items, idx, handOffBlocks)) continue;
       // A track intro announces the very next track; a request read must not replace it (generated-music Req 6).
       if (idx > 0 && items[idx - 1]!.type === "dj" && items[idx - 1]!.introFor !== undefined) continue;
       if (!slotOk(idx, minTrackGap(blockConfig, slot.blockId))) continue;

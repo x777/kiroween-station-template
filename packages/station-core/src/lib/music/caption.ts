@@ -1,12 +1,12 @@
 // What the music model is asked for (generated-music Req 2.2): always instrumental. The caption
 // follows the structured format MiniMax-Music3 documents (Global Metadata, Vocal Details, Arrangement).
-import { BLOCK_STYLE } from "./brief";
+import { blockStyleFor } from "./brief";
 import type { TrackBrief } from "./types";
 
 export const NO_VOCALS = "Instrumental only: no vocals, no singing, no spoken words.";
 
 export function musicCaption(b: TrackBrief): string {
-  const style = BLOCK_STYLE[b.blockId];
+  const style = blockStyleFor(b.blockId);
   return [
     `Global Metadata: ${style.charAt(0).toUpperCase()}${style.slice(1)}. ${b.tempoBpm} BPM. Mood: ${b.mood}.`,
     `Vocal Details: none. ${NO_VOCALS}`,

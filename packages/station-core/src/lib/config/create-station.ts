@@ -12,10 +12,10 @@ import { CSS_VARS } from "../radio/palette";
 import type { ProgramContext } from "../radio/program";
 import { loadModerationRules, type ModerationRules } from "../requests/moderation";
 import type { RequestContent } from "../requests/server/handlers";
-import { parseHhMm } from "../scheduler/blocks";
+import { normalizeBlocks, type NormalizedBlockConfig } from "../scheduler/block-grid";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "../scheduler/load-inputs";
-import type { BlockConfig, BlockDefinition, BlockId } from "../scheduler/types";
-import { blockGridOf, type BlockGrid } from "./block-grid";
+import type { BlockConfig } from "../scheduler/types";
+import { normalizedGridOf } from "./block-grid";
 import { configError, StationConfigError } from "./errors";
 import { parseStationLines } from "./lines-file";
 import type { ConfigError, PaletteTokens, PersonaConfig, SkinConfig, StationConfig, StationContent, ValidStationConfig } from "./schema";
@@ -46,8 +46,6 @@ export interface Station {
 }
 
 type Obj = Record<string, unknown>;
-
-const LEGACY_BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
 
 const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
 const get = (o: unknown, key: string): unknown => (isObj(o) && Object.prototype.hasOwnProperty.call(o, key) ? o[key] : undefined);
@@ -93,36 +91,6 @@ function parseContent<T>(errors: ConfigError[], parse: () => T, label: string, p
   }
 }
 
-/**
- * The grid as today's two-block engine runs it: an "evening" block, plus an optional "late-night" block whose window
- * is [its start, the next start); evening is the complement. Station-template task 8.7 replaces this with
- * normalizeBlocks, which runs any grid. A grid this engine cannot run is reported, never guessed.
- */
-function legacyBlockConfigOf(grid: BlockGrid): { config: BlockConfig } | { error: ConfigError } {
-  const ids = grid.blocks.map((b) => b.blockId);
-  if (!ids.includes("evening") || ids.some((id) => !(LEGACY_BLOCK_IDS as readonly string[]).includes(id))) {
-    return {
-      error: configError("blocks", `this scheduler runs an "evening" block and an optional "late-night" block, and this grid has ${ids.map(quote).join(", ")}.`),
-    };
-  }
-  const byStart = [...grid.blocks].sort((a, b) => parseHhMm(a.start) - parseHhMm(b.start));
-  const blocks = grid.blocks.map((b): BlockDefinition => {
-    const def: BlockDefinition = {
-      blockId: b.blockId as BlockId,
-      personaId: b.personaId,
-      beds: b.beds.map((bed) => ({ ...bed })),
-      playlistRules: { ...b.playlistRules },
-    };
-    if (b.blockId === "late-night") {
-      const next = byStart[(byStart.indexOf(b) + 1) % byStart.length]!;
-      def.window = { startHhMm: b.start, endHhMm: next.start };
-    }
-    return def;
-  });
-  const late = grid.blocks.find((b) => b.blockId === "late-night");
-  return { config: { blocks, ...(late?.overrunMs !== undefined ? { lateNightOverrunMs: late.overrunMs } : {}) } };
-}
-
 const PERSONA_CONFIG_FIELDS: Readonly<Record<string, string>> = {
   personaId: "id",
   displayName: "displayName",
@@ -150,6 +118,7 @@ function loadPersonas(config: ValidStationConfig, content: StationContent, block
     errors.push(configError("content.personaLines", `must map each persona id to its lines file, got ${describeValue(content.personaLines)}.`));
     return undefined;
   }
+  const blockIds = blockConfig.blocks.map((b) => b.blockId);
   const personas: Persona[] = [];
   let failed = false;
   config.personas.forEach((persona, i) => {
@@ -162,7 +131,7 @@ function loadPersonas(config: ValidStationConfig, content: StationContent, block
     } else if (!block) {
       errors.push(configError(`${fieldPath("personas", i)}.id`, `${quote(persona.id)} hosts no block of the schedule; give it a block or remove it.`));
     } else {
-      const parsed = parsePersona(persona.linesFile, personaJson(persona, lines, block.blockId), []);
+      const parsed = parsePersona(persona.linesFile, personaJson(persona, lines, block.blockId), [], blockIds);
       if (parsed.ok) {
         personas.push(parsed.persona);
         return;
@@ -172,7 +141,7 @@ function loadPersonas(config: ValidStationConfig, content: StationContent, block
     failed = true;
   });
   if (failed) return undefined;
-  // Block rules that span personas, such as the hand-off line the late-night persona needs (Req 7.1).
+  // Block rules that span personas, such as the hand-off line each handOffIn block's persona needs (Req 7.1).
   const indexByFile = new Map(config.personas.map((p, i) => [personaFileName(p.id), i] as const));
   for (const e of checkPersonas(personas, blockConfig)) {
     const i = indexByFile.get(e.file);
@@ -247,15 +216,17 @@ export function createStation(input: { config: StationConfig; content: StationCo
   const { content } = input;
   const errors: ConfigError[] = [];
 
-  const grid = blockGridOf(config);
-  let blockConfig: BlockConfig | undefined;
+  // The grid the scheduler runs (task 8.7): the adapter output through normalizeBlocks, or the legacy
+  // block-config.json when the content still carries one, normalised the same way.
+  let blockConfig: NormalizedBlockConfig | undefined;
   if (content.blockConfig !== undefined) {
-    blockConfig = parseContent(errors, () => parseBlockConfig(content.blockConfig), "blockConfig", "content.blockConfig");
+    const legacy = parseContent(errors, () => parseBlockConfig(content.blockConfig), "blockConfig", "content.blockConfig");
+    if (legacy) blockConfig = normalizeBlocks(legacy);
   } else {
-    const legacy = legacyBlockConfigOf(grid);
-    if ("error" in legacy) errors.push(legacy.error);
-    else blockConfig = legacy.config;
+    blockConfig = normalizedGridOf(config);
   }
+  const gridIds = config.blocks.map((b) => b.id);
+  const blockIds = blockConfig ? blockConfig.blocks.map((b) => b.blockId) : gridIds;
 
   const personas = blockConfig ? loadPersonas(config, content, blockConfig, errors) : undefined;
   checkLinesFiles(config, content, errors);
@@ -264,9 +235,9 @@ export function createStation(input: { config: StationConfig; content: StationCo
   if (!banned.ok) for (const e of banned.errors) errors.push(contentError(new Error(e), "banned-terms", "content.bannedTerms"));
   const moderation = banned.ok ? loadModeration(config, content, errors) : undefined;
 
-  const playlistBlocksOk = checkPlaylistBlocks(content.playlist, new Set(grid.blocks.map((b) => b.blockId)), errors);
-  const playlist = playlistBlocksOk ? parseContent(errors, () => parsePlaylist(content.playlist), "playlist", "content.playlist") : undefined;
-  const segments = parseContent(errors, () => parseSegmentManifest(content.segments), "segments", "content.segments");
+  const playlistBlocksOk = checkPlaylistBlocks(content.playlist, new Set(gridIds), errors);
+  const playlist = playlistBlocksOk ? parseContent(errors, () => parsePlaylist(content.playlist, blockIds), "playlist", "content.playlist") : undefined;
+  const segments = parseContent(errors, () => parseSegmentManifest(content.segments, blockIds), "segments", "content.segments");
   const manifest = parseContent(errors, () => parseLicenseManifest(content.licenses), "licenses", "content.licenses");
 
   if (errors.length > 0 || !blockConfig || !personas || !banned.ok || !moderation || !playlist || !segments || !manifest) {

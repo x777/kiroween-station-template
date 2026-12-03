@@ -8,6 +8,7 @@
 // fit) and at most one silence no longer than DEAD_AIR_BOUND_MS. Nothing after the resume
 // point moves, so block occurrences, late-night windows and later items stay as in the base.
 import type { LicenseIndex } from "../licenses/types";
+import { blockIdsOf } from "../scheduler/block-grid";
 import { findBlock } from "../scheduler/blocks";
 import { DEAD_AIR_BOUND_MS } from "../scheduler/constants";
 import type { BlockConfig, BlockId, ScheduleItem } from "../scheduler/types";
@@ -51,7 +52,7 @@ export function fillAssetsFor(blockConfig: BlockConfig, blockId: BlockId, licens
     return out;
   };
   const own = of(blockId);
-  const list = own.length ? own : [...of("evening"), ...of("late-night")];
+  const list = own.length ? own : blockIdsOf(blockConfig).flatMap(of);
   return list.sort((a, b) => b.durationMs - a.durationMs || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
 }
 
