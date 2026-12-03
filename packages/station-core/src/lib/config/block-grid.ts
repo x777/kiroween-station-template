@@ -2,10 +2,11 @@
 // config's blocks[] onto the scheduler's block input, one GridBlock per block in config order, carrying everything the
 // engine reads per block. A block has only its `start` here: normalizeBlocks sorts the starts and turns each into the
 // window [start, next start), the latest wrapping past midnight (normalizedGridOf, which createStation hands to the
-// scheduler).
+// scheduler). The grid also carries the kind and placement of every segment type, so the scheduler airs each DJ item
+// only where its kind may air (task 9.17; Req 6.2).
 import type { BlockThemes } from "../radio/theme";
 import { normalizeBlocks, type NormalizedBlockConfig } from "../scheduler/block-grid";
-import type { BedEntry } from "../scheduler/types";
+import type { BedEntry, SegmentKindRule } from "../scheduler/types";
 import type { ValidStationConfig } from "./schema";
 
 /** One Program_Block as the scheduler takes it from a Block_Grid. */
@@ -30,6 +31,8 @@ export interface GridBlock {
 
 export interface BlockGrid {
   blocks: GridBlock[];
+  /** Each declared segment kind with its placement (segmentTypes[].kind and .placement), in config order. */
+  segmentTypes: SegmentKindRule[];
 }
 
 /** The validated config's blocks as the scheduler's block input. Pure; copies every list, so callers may not alias. */
@@ -53,12 +56,17 @@ export function blockGridOf(config: ValidStationConfig): BlockGrid {
         ...(b.requestCadence !== undefined ? { requestCadence: b.requestCadence } : {}),
       };
     }),
+    segmentTypes: config.segmentTypes.map(({ kind, placement }): SegmentKindRule => ({
+      kind,
+      placement: { ...placement, ...(placement.blocks !== undefined ? { blocks: [...placement.blocks] } : {}) },
+    })),
   };
 }
 
 /**
  * The validated config's grid as the scheduler runs it: the adapter output through normalizeBlocks, so every block
- * carries its window [start, next start) next to the fields above (station-template task 8.7; Req 3.4, 5.3).
+ * carries its window [start, next start) next to the fields above, and the grid its segment types (station-template
+ * tasks 8.7 and 9.17; Req 3.4, 5.3, 6.2).
  */
 export function normalizedGridOf(config: ValidStationConfig): NormalizedBlockConfig {
   return normalizeBlocks(blockGridOf(config));

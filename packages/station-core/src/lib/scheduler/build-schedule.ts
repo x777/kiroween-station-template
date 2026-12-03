@@ -1,9 +1,10 @@
 import { indexManifest } from "../licenses/index-manifest";
 import type { LicenseIndex } from "../licenses/types";
-import { normalizeBlocks, type NormalizedBlock } from "./block-grid";
+import { normalizeBlocks, type NormalizedBlock, type NormalizedBlockConfig } from "./block-grid";
 import { DAY_MS, intervalAt, midnightUtc, resolveBlockIntervals, type BlockInterval } from "./blocks";
 import { DEAD_AIR_BOUND_MS } from "./constants";
 import { chooseSegment, findHandOff, hasApprovedAudio, hasStoredText, isValidSegment } from "./dj-slots";
+import { placementIn } from "./placement";
 import { partitionPlaylist, type ApprovedTrack } from "./playlist";
 import { createRng, type Rng } from "./prng";
 import type {
@@ -28,6 +29,9 @@ interface FillAsset {
   durationMs: number;
 }
 
+/** Whether a segment kind may air now: its own track gap (placement minTrackGap) has passed. */
+type KindReady = (kind: string) => boolean;
+
 interface BlockRuntime {
   blockId: BlockId;
   personaId: string;
@@ -37,12 +41,19 @@ interface BlockRuntime {
   overrunBound: number;
   music: ApprovedTrack[];
   fill: FillAsset[];
-  /** Valid segments for the first item of a block occurrence (hand-off preferred, then intro). */
-  startSegment: (rng: Rng) => SegmentRow | undefined;
-  /** Valid segments for a slot between two music items. */
+  /**
+   * The segment that opens a block occurrence: the block's hand-off when its kind may open the block and is ready,
+   * else (with DJ slots) one of the other segments whose kind may open the block (an intro, for the base rules).
+   */
+  startSegment: (rng: Rng, ready: KindReady) => SegmentRow | undefined;
+  /** Valid segments for a slot between two music items: those whose kind may fill one here (station-template Req 6.2). */
   midSegments: SegmentRow[];
   /** Track intros whose track is approved music of this block; each plays only right before its track (generated-music Req 5). */
   trackIntros: SegmentRow[];
+  /** Music items that must play between two segments of a kind in this block (placement minTrackGap). */
+  gapOf: (kind: string) => number;
+  /** Some kind has a gap of its own, so the slot candidates are filtered by readiness. */
+  hasKindGaps: boolean;
   lastMusicFile?: string;
   lastFillFile?: string;
 }
@@ -61,20 +72,26 @@ function approvedFill(def: NormalizedBlock, licenses: LicenseIndex): FillAsset[]
   return out;
 }
 
-function blockRuntime(def: NormalizedBlock, inputs: ScheduleInputs, licenses: LicenseIndex, music: ApprovedTrack[]): BlockRuntime {
+function blockRuntime(def: NormalizedBlock, config: NormalizedBlockConfig, inputs: ScheduleInputs, licenses: LicenseIndex, music: ApprovedTrack[]): BlockRuntime {
   const blockId = def.blockId;
   const personaId = def.personaId ?? blockId;
   const allowDj = def.playlistRules?.allowDjSlots === true;
   const gap = def.playlistRules?.minTrackGapForDj;
-  const valid = (Array.isArray(inputs.segments?.segments) ? inputs.segments.segments : []).filter((s) =>
-    isValidSegment(s, licenses, blockId, personaId),
+  // Where each kind may air in this block (station-template Req 6.2): the station's segment types, else the base
+  // engine's rules, under which every lookup below selects exactly the segments it always selected.
+  const place = placementIn(config, def);
+  const valid = (Array.isArray(inputs.segments?.segments) ? inputs.segments.segments : []).filter(
+    (s) => isValidSegment(s, licenses, blockId, personaId) && place(s.kind) !== undefined,
   );
   const blockMusic = music.filter((t) => t.blockId === blockId);
   // Track intros never stand in for a generic segment; intros of missing tracks are ignored.
   const segments = valid.filter((s) => s.trackFile === undefined);
-  const trackIntros = allowDj ? valid.filter((s) => s.trackFile !== undefined && s.kind !== "hand-off" && blockMusic.some((t) => t.file === s.trackFile)) : [];
-  const handOff = findHandOff(segments, blockId, personaId);
-  const intros = segments.filter((s) => s.kind === "intro");
+  const between = (s: SegmentRow) => s.kind !== "hand-off" && place(s.kind)!.between;
+  const trackIntros = allowDj ? valid.filter((s) => s.trackFile !== undefined && between(s) && blockMusic.some((t) => t.file === s.trackFile)) : [];
+  const opens = (s: SegmentRow) => place(s.kind)!.opens;
+  const handOff = findHandOff(segments.filter(opens), blockId, personaId);
+  const openers = segments.filter((s) => s.kind !== "hand-off" && opens(s));
+  const gapOf = (kind: string) => place(kind)?.minTrackGap ?? 0;
   return {
     blockId,
     personaId,
@@ -87,10 +104,14 @@ function blockRuntime(def: NormalizedBlock, inputs: ScheduleInputs, licenses: Li
     fill: approvedFill(def, licenses),
     // A hand-off always opens its block when one exists (Req 7.8). Segment planning gives one to every block with
     // handOffIn (the legacy late-night block normalises to handOffIn); the two-block engine let any block's hand-off
-    // open it, and the legacy-equivalence property (station-template Property 5) keeps that. Intros only with DJ slots.
-    startSegment: (rng) => handOff ?? (allowDj ? chooseSegment(rng, intros) : undefined),
-    midSegments: allowDj ? segments.filter((s) => s.kind !== "hand-off") : [],
+    // open it, and the legacy-equivalence property (station-template Property 5) keeps that. The other openers (the
+    // intros, under the base rules) only with DJ slots.
+    startSegment: (rng, ready) =>
+      handOff && ready(handOff.kind) ? handOff : allowDj ? chooseSegment(rng, openers.filter((s) => ready(s.kind))) : undefined,
+    midSegments: allowDj ? segments.filter(between) : [],
     trackIntros,
+    gapOf,
+    hasKindGaps: valid.some((s) => gapOf(s.kind) > 0),
   };
 }
 
@@ -112,6 +133,13 @@ function validCarryOver(inputs: ScheduleInputs, dayStart: number): ScheduleItem 
  * evening items by the next late-night start + the longest approved evening track (Req 7.7).
  * When no music fits, approved idents/beds (cut to fit if needed) and single silences
  * no longer than DEAD_AIR_BOUND_MS fill the rest (Req 4.5, 5.2-5.4).
+ *
+ * DJ items go only where their kind may air (station-template Req 6.2, scheduler/placement.ts):
+ * with the block config's segment types, a kind opens a block occurrence only with atBlockStart,
+ * fills a slot between two music items only with betweenTracks, airs only in the blocks its
+ * placement names and that run it, and waits for its own minTrackGap of music items. Without
+ * segment types, the base rules: the hand-off, else an intro, opens a block, and every other kind
+ * fills slots.
  */
 export function buildSchedule(inputs: ScheduleInputs): BuildResult {
   return buildScheduleOn(inputs, resolveBlockIntervals(inputs.scheduleDate, inputs.blockConfig));
@@ -130,7 +158,7 @@ export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly Bloc
   const dayEnd = dayStart + DAY_MS;
 
   const blocks = new Map<BlockId, BlockRuntime>();
-  for (const def of config.blocks) blocks.set(def.blockId, blockRuntime(def, inputs, licenses, approved));
+  for (const def of config.blocks) blocks.set(def.blockId, blockRuntime(def, config, inputs, licenses, approved));
   // A block with no fill of its own borrows every block's idents/beds, in config order.
   const allFill = [...blocks.values()].flatMap((b) => b.fill);
   for (const b of blocks.values()) if (b.fill.length === 0) b.fill = allFill;
@@ -141,6 +169,17 @@ export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly Bloc
   let prevBlock: BlockId = carry ? carry.blockId : (intervalAt(dayStart - 1, intervals)?.blockId ?? config.blocks[0]?.blockId ?? "");
   let prevType: ItemType | null = carry ? carry.type : null;
   let musicSinceDj = carry?.type === "dj" ? 0 : Number.MAX_SAFE_INTEGER;
+  // Each kind's own track gap (placement minTrackGap): music items so far, and that count when the kind last aired.
+  let musicPlayed = 0;
+  const kindAiredAt = new Map<string, number>();
+  const carriedKind =
+    carry?.type === "dj" && Array.isArray(inputs.segments?.segments) ? inputs.segments.segments.find((s) => s && s.segmentId === carry.segmentId)?.kind : undefined;
+  if (typeof carriedKind === "string") kindAiredAt.set(carriedKind, 0);
+  const readyIn = (b: BlockRuntime): KindReady => (kind) => {
+    const gap = b.gapOf(kind);
+    const aired = kindAiredAt.get(kind);
+    return gap <= 0 || aired === undefined || musicPlayed - aired >= gap;
+  };
 
   const push = (b: BlockRuntime, fields: Omit<ScheduleItem, "id" | "startMs" | "endMs" | "blockId" | "personaId">) => {
     const item: ScheduleItem = {
@@ -155,11 +194,15 @@ export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly Bloc
     cursor = item.endMs;
     prevBlock = b.blockId;
     prevType = item.type;
-    if (item.type === "music") musicSinceDj++;
+    if (item.type === "music") {
+      musicSinceDj++;
+      musicPlayed++;
+    }
     if (item.type === "dj") musicSinceDj = 0;
   };
 
   const pushDj = (b: BlockRuntime, s: SegmentRow) => {
+    kindAiredAt.set(s.kind, musicPlayed);
     push(b, {
       type: "dj",
       ...(hasApprovedAudio(s, licenses) ? { assetFile: s.assetFile } : {}),
@@ -188,26 +231,30 @@ export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly Bloc
     const blockStart = prevBlock !== b.blockId;
     const limit = Math.min(dayEnd, iv.endMs + b.overrunBound);
     const fitsAt = (start: number) => b.music.filter((t) => start + t.durationMs <= limit);
+    const ready = readyIn(b);
 
-    // 1. First item of a block occurrence: hand-off or intro (Req 7.8, 9.5).
+    // 1. First item of a block occurrence: hand-off or another opening kind, such as an intro (Req 7.8, 9.5).
     if (blockStart && prevType !== "dj") {
-      const s = b.startSegment(rng);
+      const s = b.startSegment(rng, ready);
       if (s && cursor + s.durationMs <= limit) {
         pushDj(b, s);
         continue;
       }
     }
 
-    // 2. Music, optionally preceded by a DJ slot between two music items (Req 9.5, 9.6).
+    // 2. Music, optionally preceded by a DJ slot between two music items (Req 9.5, 9.6). Only kinds whose own track
+    //    gap has passed are candidates (station-template Req 6.2).
     const fits = fitsAt(cursor);
     if (fits.length) {
-      if (prevType === "music" && musicSinceDj >= b.minTracksBetweenDj && (b.midSegments.length || b.trackIntros.length) && rng.nextFloat() < DJ_SLOT_CHANCE) {
+      const mids = b.hasKindGaps ? b.midSegments.filter((s) => ready(s.kind)) : b.midSegments;
+      const intros = b.hasKindGaps ? b.trackIntros.filter((s) => ready(s.kind)) : b.trackIntros;
+      if (prevType === "music" && musicSinceDj >= b.minTracksBetweenDj && (mids.length || intros.length) && rng.nextFloat() < DJ_SLOT_CHANCE) {
         // A track intro is a candidate only when its own track fits right after it (generated-music Req 5.1).
-        const linked = b.trackIntros.filter((t) => {
+        const linked = intros.filter((t) => {
           const after = cursor + t.durationMs;
           return after < iv.endMs && fitsAt(after).some((m) => m.file === t.trackFile);
         });
-        const pool = linked.length ? [...b.midSegments, ...linked] : b.midSegments;
+        const pool = linked.length ? [...mids, ...linked] : mids;
         const s = chooseSegment(rng, pool);
         if (s && s.trackFile !== undefined) {
           pushDj(b, s);

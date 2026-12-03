@@ -87,8 +87,10 @@ export default defineStation({
       linesFile: "personas/late-night-host.json",
     },
   ],
+  // The base segment types, placed as the two-block engine placed them: a hand-off opens the late-night block, an intro
+  // opens any block that has none, and the other kinds fill DJ slots between two music items.
   segmentTypes: [
-    { kind: "intro", source: "llm", placement: { betweenTracks: true } },
+    { kind: "intro", source: "llm", placement: { atBlockStart: true, betweenTracks: true } },
     { kind: "back-announce", source: "llm", placement: { betweenTracks: true } },
     { kind: "station-ident", source: "llm", placement: { betweenTracks: true } },
     { kind: "hand-off", source: "llm", placement: { blocks: ["late-night"], atBlockStart: true } },

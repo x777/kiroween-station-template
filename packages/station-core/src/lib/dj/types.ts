@@ -30,6 +30,12 @@ export interface Persona {
   };
   /** Voice id per TtsProvider in use. */
   voices: Partial<Record<VoiceProvider, string>>;
+  /**
+   * Per segment kind that reads owner-verified lines (a `lines` segment type, such as tip or history-note): templates
+   * that wrap the line, each with one {line} placeholder. Absent for a kind: the line is read as written
+   * (station-template Req 6.4).
+   */
+  lineTemplates?: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface BannedTermsFile {
@@ -74,11 +80,15 @@ export interface CatalogTrack {
   artist: string;
 }
 
-export interface SegmentPlanItem {
+/**
+ * One planned segment. `K` is PlannedKind for the base pipeline; a plan built from a station's segment types
+ * (station-template Req 6.1, 6.3) holds that station's own kinds too, such as "tip" or "history-note".
+ */
+export interface SegmentPlanItem<K extends string = PlannedKind> {
   segmentId: string;
   personaId: string;
   blockId: BlockId;
-  kind: PlannedKind;
+  kind: K;
   /** 1-based index within (persona, kind). */
   index: number;
   allowedMentions: string[];
@@ -88,11 +98,32 @@ export interface SegmentPlanItem {
   trackFile?: string;
   /** Track intro: what the track is, for the prompt (title, mood, tempo, instruments). */
   trackNote?: string;
+  /**
+   * A kind whose segment type reads lines (source "lines"): the owner-verified line it reads verbatim, at most inside
+   * a persona template. The Segment_Generator calls no LlmProvider for it (station-template Req 6.4, 14.6, 15.3).
+   */
+  line?: PlannedLine;
 }
+
+/** The owner-verified line a `lines` plan item reads. */
+export interface PlannedLine {
+  /** The line's id in its lines file. */
+  id: string;
+  /** Content-relative path of the lines file, as segmentTypes[].linesFile names it. */
+  linesFile: string;
+  /** The line as written. */
+  text: string;
+  /** The persona template that wraps the line, with its {line} placeholder; absent: the line alone. */
+  template?: string;
+}
+
+/** A planned item of any kind the station declares. */
+export type StationPlanItem = SegmentPlanItem<string>;
 
 export interface CopyPrompt {
   persona: Pick<Persona, "personaId" | "displayName" | "tone" | "styleRules">;
-  kind: SegmentKind;
+  /** A SegmentKind, or a station kind whose segment type is generated (source "llm"). */
+  kind: SegmentKind | (string & {});
   allowedMentions: string[];
   maxWords: number;
   contentRules: string;
@@ -102,8 +133,11 @@ export interface CopyPrompt {
   stationName?: string;
 }
 
+/** Who wrote a segment's copy: an LLM, the persona's Fallback_Line, or (`lines`) the station's verified line. */
+export type CopySource = LlmProviderName | "fallback" | "lines";
+
 export interface DjSegmentGenerator {
-  llm: LlmProviderName | "fallback";
+  llm: CopySource;
   tts: TtsProviderName | "none";
 }
 
@@ -120,12 +154,15 @@ export interface SegmentScript {
   segmentId: string;
   personaId: string;
   blockId: BlockId;
-  kind: SegmentKind;
+  /** A SegmentKind, or one of the station's own kinds. */
+  kind: SegmentKind | (string & {});
   text: string;
   mentions: string[];
-  provider: LlmProviderName | "fallback";
+  provider: CopySource;
   /** Track intros only. */
   trackFile?: string;
+  /** `lines` kinds only: the verified line the text reads, for the owner's review. */
+  line?: { id: string; linesFile: string };
 }
 
 export type ViolationCode = "empty" | "too-long" | "unknown-mention" | "mention-not-in-text" | "banned-term" | "disallowed-format";
@@ -145,8 +182,9 @@ export type ReportCode =
 
 export interface ReportEntry {
   segmentId: string;
-  llm: LlmProviderName | "fallback";
-  validation: "accepted" | "fallback";
+  llm: CopySource;
+  /** `rejected`: a `lines` segment whose verified line failed the Copy_Validator; it is omitted, never rewritten. */
+  validation: "accepted" | "fallback" | "rejected";
   tts: "audio" | "text-only" | "failed" | "skipped";
   outcome: "written" | "omitted";
   durationMs?: number;

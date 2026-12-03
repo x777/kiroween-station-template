@@ -119,12 +119,42 @@ export interface BlockDefinition {
     minTrackGapForDj?: number;
     allowDjSlots: boolean;
   };
+  /**
+   * The segment kinds this block runs (a Block_Grid block's segmentKinds). Read only together with
+   * BlockConfig.segmentTypes: a DJ item of a kind the block does not list never airs in it. Absent: every declared
+   * kind may (station-template Req 6.2).
+   */
+  segmentKinds?: readonly string[];
+}
+
+/**
+ * One segment kind of the station and where its DJ items may air: the kind and placement of a Station_Config segment
+ * type (station-template Req 6.2). The scheduler reads nothing else of a segment type.
+ */
+export interface SegmentKindRule {
+  kind: string;
+  placement: {
+    /** Block ids where the kind may air; absent: every block that runs it. An empty list names no block. */
+    blocks?: readonly string[];
+    /** The kind may open a block occurrence. */
+    atBlockStart?: boolean;
+    /** The kind may fill a DJ slot between two music items. */
+    betweenTracks?: boolean;
+    /** Music items that must play between two segments of this kind. */
+    minTrackGap?: number;
+  };
 }
 
 export interface BlockConfig {
   blocks: BlockDefinition[];
   /** Legacy shape: the late-night overrun. Defaults to LATE_NIGHT_OVERRUN_MS. */
   lateNightOverrunMs?: number;
+  /**
+   * The station's segment kinds and where each may air (station-template Req 6.2). Absent: the base engine's rules,
+   * in which a block opens with its hand-off, else (with DJ slots) with an intro, and every other kind fills slots
+   * between two music items (scheduler/placement.ts).
+   */
+  segmentTypes?: readonly SegmentKindRule[];
 }
 
 export interface ScheduleInputs {

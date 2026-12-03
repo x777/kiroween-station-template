@@ -98,18 +98,28 @@ export interface PersonaConfig {
 /** The kinds every station's DJ pipeline knows; a station may declare more, such as tip or history-note. */
 export type BaseSegmentKind = "intro" | "back-announce" | "station-ident" | "hand-off" | "request-read";
 
+/**
+ * Where a segment kind may air (Req 6.2). The scheduler places a DJ item of the kind only where its placement allows,
+ * and the Segment_Plan plans the kind only for blocks where it can air.
+ */
 export interface SegmentPlacement {
-  /** Block ids where this kind may appear (default: every block that lists it). */
+  /** Block ids where this kind may air (default: every block that lists it in segmentKinds). */
   blocks?: string[];
-  /** Opens a block occurrence (hand-off). */
+  /**
+   * The kind may open a block occurrence: a hand-off opens a block with handOffIn; any other kind, such as an intro,
+   * opens a block that has DJ slots and no hand-off.
+   */
   atBlockStart?: boolean;
-  /** A mid-block DJ slot. */
+  /** The kind may fill a mid-block DJ slot between two music items (never a hand-off). */
   betweenTracks?: boolean;
   /** Music tracks required between two segments of this kind. */
   minTrackGap?: number;
 }
 
-/** A Segment_Type (Req 3.6, 6): generated at build time (`llm`) or read verbatim from owner-verified lines (`lines`). */
+/**
+ * A Segment_Type (Req 3.6, 6): generated at build time (`llm`) or read verbatim from owner-verified lines (`lines`).
+ * A `request-read` is composed from the persona's request templates when a request airs, whatever its source.
+ */
 export interface SegmentTypeConfig {
   kind: string;
   source: "llm" | "lines";

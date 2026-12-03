@@ -30,7 +30,8 @@ export interface NormalizedBlock extends BlockDefinition {
 
 /**
  * Blocks with their windows, in config order (the legacy shape: evening, then late-night). Every block on air keeps
- * a `start`, so normalising a normalised config gives the same config.
+ * a `start`, so normalising a normalised config gives the same config. The station's segment types ride along
+ * unchanged (station-template task 9.17).
  */
 export interface NormalizedBlockConfig extends BlockConfig {
   blocks: NormalizedBlock[];
@@ -40,6 +41,10 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 
 const blocksOf = (config: BlockConfig): BlockDefinition[] =>
   (isObj(config) && Array.isArray(config.blocks) ? config.blocks : []).filter((b): b is BlockDefinition => isObj(b));
+
+/** The segment types of a config, to carry into its normalised form; nothing when it declares none. */
+const segmentTypesOf = (config: BlockConfig): Pick<BlockConfig, "segmentTypes"> =>
+  isObj(config) && Array.isArray(config.segmentTypes) ? { segmentTypes: config.segmentTypes } : {};
 
 /** The first definition of each block id, in config order, as findBlock reads them. */
 function uniqueBlocks(config: BlockConfig): BlockDefinition[] {
@@ -104,6 +109,7 @@ function normalizeGrid(config: BlockConfig): NormalizedBlockConfig {
       const anchor = typeof b.start === "string" ? b.start : isHhMm(earlier) ? earlier : "00:00";
       return normalized(b, { startHhMm: anchor, endHhMm: anchor }, parseHhMm(anchor), 0, handOffIn, overrunMs);
     }),
+    ...segmentTypesOf(config),
   };
 }
 
@@ -126,6 +132,7 @@ function normalizeLegacy(config: BlockConfig): NormalizedBlockConfig {
         normalized(evening, { startHhMm: "00:00", endHhMm: "00:00" }, 0, DAY_MS, false, undefined),
         normalized(late, { startHhMm: anchor, endHhMm: anchor }, startTod, 0, true, overrunMs),
       ],
+      ...segmentTypesOf(config),
     };
   }
   const lateSpan = (endTod - startTod + DAY_MS) % DAY_MS;
@@ -134,6 +141,7 @@ function normalizeLegacy(config: BlockConfig): NormalizedBlockConfig {
       normalized(evening, { startHhMm: w.endHhMm, endHhMm: w.startHhMm }, endTod, DAY_MS - lateSpan, false, undefined),
       normalized(late, { startHhMm: w.startHhMm, endHhMm: w.endHhMm }, startTod, lateSpan, true, overrunMs),
     ],
+    ...segmentTypesOf(config),
   };
 }
 
