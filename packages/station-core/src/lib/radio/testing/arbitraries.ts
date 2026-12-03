@@ -7,7 +7,8 @@ import { midnightUtc } from "../../scheduler/blocks";
 import { scheduleForStationTime, type BaseScheduleInputs } from "../../scheduler/schedule-for-time";
 import { arbScheduleInputs, arbUnavailableSet } from "../../scheduler/testing/arbitraries";
 import type { Schedule } from "../../scheduler/types";
-import { DIAL_MAX_TENTHS, DIAL_MIN_TENTHS, JOINING_BOUND_MS, STATION_FREQUENCY_TENTHS } from "../constants";
+import { DIAL_MAX_TENTHS, DIAL_MIN_TENTHS, LEGACY_DIAL, STATION_FREQUENCY_TENTHS } from "../../../test/legacy-station";
+import { JOINING_BOUND_MS } from "../constants";
 import type { ProgramContext } from "../program";
 import type { SessionSnapshot } from "../radio-state";
 
@@ -17,6 +18,7 @@ export const NUM_RUNS = 100;
 
 // ---------- Session snapshots ----------
 
+// Dial positions on the legacy FM dial, biased to the station's lock-on range.
 const arbDial = fc.oneof(
   fc.integer({ min: STATION_FREQUENCY_TENTHS - 4, max: STATION_FREQUENCY_TENTHS + 4 }),
   fc.integer({ min: DIAL_MIN_TENTHS, max: DIAL_MAX_TENTHS }),
@@ -38,6 +40,7 @@ export const arbSnapshot: fc.Arbitrary<SessionSnapshot> = fc
   })
   .map(({ lockedAgo, audibleAgo, ...s }) => ({
     ...s,
+    dialSpec: LEGACY_DIAL,
     ...(lockedAgo !== undefined ? { lockedSinceMs: s.nowMs - lockedAgo } : {}),
     ...(audibleAgo !== undefined ? { lastAudibleMs: s.nowMs - audibleAgo } : {}),
   }));

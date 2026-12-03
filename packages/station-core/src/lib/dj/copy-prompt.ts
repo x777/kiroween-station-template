@@ -1,6 +1,6 @@
 // Copy_Prompt construction (Req 3.1). Deterministic rendering to provider-neutral strings.
 import { bannedSummary } from "./content-rules";
-import { MIN_WORDS_FOR_SEGMENT, STATION_NAME } from "./constants";
+import { MIN_WORDS_FOR_SEGMENT } from "./constants";
 import type { ContentRules, CopyPrompt, Persona, SegmentKind, SegmentPlanItem } from "./types";
 
 export const KIND_PURPOSE: Readonly<Record<SegmentKind, string>> = {
@@ -25,13 +25,14 @@ export function buildCopyPrompt(item: SegmentPlanItem, persona: Persona, rules: 
     maxWords,
     contentRules: `${rules.voiceRules}\n\n${bannedSummary(rules)}`,
     ...(item.trackNote ? { trackNote: item.trackNote } : {}),
+    ...(rules.stationName !== undefined ? { stationName: rules.stationName } : {}),
   };
 }
 
 export function renderPrompt(prompt: CopyPrompt): { system: string; user: string } {
   const p = prompt.persona;
   const system = [
-    `You are ${p.displayName}, a fictional radio host on ${STATION_NAME}.`,
+    prompt.stationName !== undefined ? `You are ${p.displayName}, a fictional radio host on ${prompt.stationName}.` : `You are ${p.displayName}, a fictional radio host.`,
     `Tone: ${p.tone}`,
     "Style rules:",
     ...p.styleRules.map((r) => `- ${r}`),

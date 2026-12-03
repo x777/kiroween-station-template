@@ -1,7 +1,7 @@
 // Feature: retro-radio-ui, Property 1: Dial–audio coupling
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { LOCK_ON_HALF_WIDTH_TENTHS, STATION_FREQUENCY_TENTHS } from "./constants";
+import { LOCK_ON_HALF_WIDTH_TENTHS, STATION_FREQUENCY_TENTHS } from "../../test/legacy-station";
 import { audioDecision, deriveRadioState } from "./radio-state";
 import { NUM_RUNS, arbSnapshot } from "./testing/arbitraries";
 

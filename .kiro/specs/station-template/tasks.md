@@ -256,36 +256,36 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - _Requirements: 17.1, 17.2, 17.4_
 
 - [ ] 9. Route station constants through the config
-  - [ ] 9.1 Write the legacy fixture config and freeze `globals.css`
+  - [x] 9.1 Write the legacy fixture config and freeze `globals.css`
     - `packages/station-core/src/test/fixtures/legacy-station/station.config.ts`: today's values from the design's Defaults table, copied verbatim before the constants go (identity and site metadata, the FM dial, seed `godwoken-air`, the evening and late-night blocks, personas with today's `tone`, `styleRules`, `maxWords` and voices, the base segment types, house band, credit sentence with `{model}`, per-block briefs, palettes, the nine notices, the Wisp guide, control labels, request limits)
     - `fixtures/legacy-station/globals.css`: a frozen copy of `app/globals.css`
     - _Requirements: 2.5, 17.5_
-  - [ ] 9.2 Add the root `station.config.ts` and `src/station.ts`
+  - [x] 9.2 Add the root `station.config.ts` and `src/station.ts`
     - Root `station.config.ts` holds the same values through `defineStation`; `src/station.ts` calls `createStation({ config, content })` and replaces `src/station-content.ts` and the parsing in `app/api/requests/_lib/content.ts`
     - `app/page.tsx`, `app/station-radio.tsx` and `_lib/content.ts` read `src/station.ts`; `app/layout.tsx` takes its `metadata` title and description from `site`
     - `src/station.test.ts`: the root config validates and deep-equals the legacy fixture config (replaced in task 11)
     - _Requirements: 2.3, 4.3, 9.1_
-  - [ ] 9.3 Read runtime Voice_Rules from `content/dj/voice-rules.md`
+  - [x] 9.3 Read runtime Voice_Rules from `content/dj/voice-rules.md`
     - `content/dj/voice-rules.md` holds the body of `.kiro/steering/dj-voice.md` verbatim; `dj-generate`, `music-generate` and `dj-content.ts` read it through the unchanged `stripFrontMatter` and `buildContentRules`; the steering file stays agent guidance only
     - _Requirements: 7.2, 7.3, 7.4_
-  - [ ] 9.4 Split persona prose from persona config
+  - [x] 9.4 Split persona prose from persona config
     - `content/personas/*.json` keep only `fallbackLines` and `requestRead`; `tone`, `styleRules`, `maxWords` and each persona's voices now live only in `personas[]` of the configs; `voices.json` stays content
     - `content/schedule/block-config.json` stays as the legacy `StationContent.blockConfig`, mirrored by `blocks[]`; the 600000 ms overrun stays a core default
     - `dj-content.ts` builds `committedContent()` personas through the `createStation` merge, so the persona tests stay byte-identical; example tests for the merge
     - _Requirements: 3.5, 7.1_
-  - [ ] 9.5 Load the station config in the scripts
+  - [x] 9.5 Load the station config in the scripts
     - `dj-generate` and `music-generate` import `<station>/station.config.ts` or take a config injected into `main`, then run `validateStationConfig` and the cross-file checks, including manifest media under `<station>/public/audio/`, before any provider call or write
     - The baseline script tests inject the legacy fixture config (context line only); without a config file the music tier keeps today's env-only behaviour
     - _Requirements: 4.3, 7.1_
-  - [ ] 9.6 Remove the DJ and scheduler station constants
+  - [x] 9.6 Remove the DJ and scheduler station constants
     - `STATION_NAME` (`dj/constants.ts`) and `STATION_SEED` (`scheduler/constants.ts`) leave non-test core source; the mock LLM and the Copy_Validator take the station name from the prompt and the content rules; the base schedule seed comes from `config.seed`
     - Baseline tests and `testing/` helpers that assert the quoted name, such as `copy-validator.p08`, read it from the fixture context (import or context line only)
     - _Requirements: 2.1, 2.3, 3.3, 7.4_
-  - [ ] 9.7 Pass a `DialSpec` to the dial functions
+  - [x] 9.7 Pass a `DialSpec` to the dial functions
     - `DialSpec { band, min, max, step, page, station, lockOnHalfWidth }` in integer band units goes to `clampTenths`, `quantizeMhz`, `stepDial`, `dragDial`, `isLockedOn`, `formatFrequency`, `dialValueText` and `tenthsToMhz`; `DIAL_MIN_TENTHS`, `DIAL_MAX_TENTHS`, `DIAL_STEP_TENTHS`, `STATION_FREQUENCY_TENTHS`, `LOCK_ON_HALF_WIDTH_TENTHS` and the implicit FM band leave the core, and only `DIAL_PAGE_TENTHS` keeps a core default
     - Formatting switches on `band` (AM "1110 kc" with `labels.dialUnit`, FM "96.6 MHz"); `dialValueText` still names the station when locked on; rui-p06 to p08 and `station-session.test.ts` pass the legacy spec explicitly
     - _Requirements: 2.1, 3.2, 9.3_
-  - [ ] 9.8 Write property test for dial stepping on AM and FM
+  - [x] 9.8 Write property test for dial stepping on AM and FM
     - File: `packages/station-core/src/lib/radio/dial.st-p08-stepping.property.test.ts`
     - **Property 8: Dial stepping is exact for AM and FM**
     - **Validates: Requirements 3.2, 9.3**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createStationClock } from "../../lib/clock/station-clock";
-import { AIR_LOG_POLL_MS, DEAD_AIR_RETRY_MS, DEBUG_JUMP_LEAD_MS, JOINING_BOUND_MS, STATION_FREQUENCY_TENTHS, TICK_MS } from "../../lib/radio/constants";
+import { AIR_LOG_POLL_MS, DEAD_AIR_RETRY_MS, DEBUG_JUMP_LEAD_MS, JOINING_BOUND_MS, TICK_MS } from "../../lib/radio/constants";
+import { LEGACY_DIAL, STATION_FREQUENCY_TENTHS } from "../../test/legacy-station";
 import { loadRadioContent } from "../../test/radio-content";
 import { nextLateNightStart } from "../../lib/radio/debug-clock";
 import { EMPTY_AIR_LOG, assetUrl, programAt } from "../../lib/radio/program";
@@ -95,6 +96,7 @@ function harness(opts: { syncFails?: boolean; airLog?: () => Promise<AirLog>; de
       return opts.airLog ? opts.airLog() : Promise.resolve(EMPTY_AIR_LOG);
     },
     program,
+    dialSpec: LEGACY_DIAL,
     monotonicNow: () => mono,
     setTimer,
     debugEnabled: opts.debugEnabled ?? false,

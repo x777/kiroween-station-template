@@ -8,6 +8,9 @@ import { playlist } from "./testing/fixtures";
 
 const FIELDS = ["requestId", "airedMs", "blockId", "personaId", "readText", "readDurationMs", "trackFile", "assignedMs"].sort();
 
+/** How often `needle` occurs in `haystack`. */
+const occurrences = (haystack: string, needle: string) => haystack.split(needle).length - 1;
+
 describe("Air_Log view", () => {
   // Feature: listener-requests, Property 18: Air_Log response privacy
   it("Property 18: the response holds only Air_Assignment fields and the server time, never keys, tokens or rejected records", () => {
@@ -33,9 +36,20 @@ describe("Air_Log view", () => {
           ok(view.utcMs === t, "utcMs is not the server time");
           for (const a of view.assignments) ok(JSON.stringify(Object.keys(a).sort()) === JSON.stringify(FIELDS), () => `keys ${Object.keys(a)}`);
           const body = JSON.stringify(view);
+          // fast-check feeds the same names ("caller", "constructor", ...) to request ids and to free text, so a
+          // rejected record's id or a key can equal a field the test itself put into an aired assignment. Such a
+          // value may appear only as often as those Air_Assignment fields hold it; any further copy is a leak.
+          const legit = JSON.stringify({
+            utcMs: t,
+            assignments: assignments.map((a) => Object.fromEntries(FIELDS.map((f) => [f, a[f as keyof typeof a]]))),
+          });
+          const leaked = (value: string) => occurrences(body, `"${value}"`) > occurrences(legit, `"${value}"`);
           for (const r of uniq) {
-            ok(!body.includes(`"${r.listenerKey}"`) && !body.includes(`"${r.networkKey}"`), () => `key of ${r.requestId} leaked`);
-            if (r.rejectReason) ok(!body.includes(`"${r.requestId}"`), () => `rejected ${r.requestId} leaked`);
+            ok(!leaked(r.listenerKey) && !leaked(r.networkKey), () => `key of ${r.requestId} leaked`);
+            if (r.rejectReason) {
+              ok(view.assignments.every((a) => a.requestId !== r.requestId), () => `rejected ${r.requestId} leaked`);
+              ok(!leaked(r.requestId), () => `rejected ${r.requestId} leaked`);
+            }
           }
           for (const tok of tokens) ok(!body.includes(tok), "token leaked");
         },

@@ -6,7 +6,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MockLlmProvider } from "../src/lib/providers/llm/mock";
 import type { LlmProvider } from "../src/lib/providers/llm/types";
 import { ROOT } from "../src/test/dj-content";
-import { main, parseArgs } from "./dj-generate";
+import { legacyStationConfig } from "../src/test/legacy-station";
+import { main as generate, parseArgs, type MainOptions } from "./dj-generate";
+
+// The legacy station's config, injected as the station folder's station.config.ts (station-template task 9.5).
+const main = (options: MainOptions) => generate({ config: legacyStationConfig(), ...options });
 
 // The root station's content, from the workspace root rather than process.cwd() (station-template task 5.3).
 const REPO = ROOT;

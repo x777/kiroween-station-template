@@ -1,19 +1,9 @@
 // Radio_Model constants (retro-radio-ui design, `constants.ts`). Pure module: no React, Next.js or browser globals.
-// The dial is stored as integer tenths of a MHz so stepping is exact (no floating-point drift).
+// A dial is stored as integers in its band unit so stepping is exact (no floating-point drift); its band, range,
+// station frequency and lock-on range come from `dial` of the station config (station-template task 9.7, DialSpec).
 
-export const DIAL_MIN_TENTHS = 875; // 87.5 MHz
-export const DIAL_MAX_TENTHS = 1080; // 108.0 MHz
-export const DIAL_STEP_TENTHS = 1; // 0.1 MHz
-export const DIAL_PAGE_TENTHS = 10; // 1.0 MHz (Req 3.4)
-export const STATION_FREQUENCY_TENTHS = 966; // 96.6 MHz
-export const LOCK_ON_HALF_WIDTH_TENTHS = 2; // ±0.2 MHz
-
-// MHz views for display and ARIA values.
-export const DIAL_MIN_MHZ = DIAL_MIN_TENTHS / 10;
-export const DIAL_MAX_MHZ = DIAL_MAX_TENTHS / 10;
-export const DIAL_STEP_MHZ = DIAL_STEP_TENTHS / 10;
-export const STATION_FREQUENCY_MHZ = STATION_FREQUENCY_TENTHS / 10;
-export const LOCK_ON_HALF_WIDTH_MHZ = LOCK_ON_HALF_WIDTH_TENTHS / 10;
+/** The coarse dial step when a station config names none: ten fine steps, 1.0 MHz on an FM dial in tenths (Req 3.4). */
+export const DIAL_PAGE_TENTHS = 10;
 
 /** Longest time the radio may show "Joining" (Req 1.6, 6.9). */
 export const JOINING_BOUND_MS = 5000;

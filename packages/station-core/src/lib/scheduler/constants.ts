@@ -8,5 +8,5 @@ export const LATE_NIGHT_OVERRUN_MS = 600000;
 export const DJ_SEGMENT_MIN_MS = 8000;
 export const DJ_SEGMENT_MAX_MS = 45000;
 
-/** Seed every client and the server use for the base Schedule, so all compute the same programme. */
-export const STATION_SEED = "godwoken-air";
+// The scheduler seed is not a core constant: every station names its own in `seed` of its config, and createStation
+// hands it to the base Schedule (station-template Req 2.1, 3.3).

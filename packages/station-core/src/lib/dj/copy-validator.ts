@@ -1,5 +1,4 @@
 // Copy_Validator (Req 4.1 to 4.6, 4.8). Pure and total: every check runs, every violation is listed.
-import { STATION_NAME } from "./constants";
 import type { ContentRules, CopyPrompt, ViolationCode } from "./types";
 import { countWords } from "./words";
 
@@ -93,8 +92,9 @@ export function validateScript(
     else if (!text.includes(m)) v.push({ code: "mention-not-in-text", detail: m });
   }
 
+  // Besides the Allowed_Mentions, copy may quote only the station's own name (Content_Rules).
   const { phrases, unbalanced } = quotedPhrases(text);
-  for (const p of phrases) if (!allowed.has(p) && p !== STATION_NAME) v.push({ code: "unknown-mention", detail: p });
+  for (const p of phrases) if (!allowed.has(p) && p !== rules.stationName) v.push({ code: "unknown-mention", detail: p });
   if (unbalanced) v.push({ code: "unknown-mention", detail: "unbalanced quote" });
 
   for (const term of rules.bannedTerms) if (term.trim() && termMatcher(term).test(text)) v.push({ code: "banned-term", detail: term });

@@ -23,5 +23,5 @@ export const MIN_WORDS_FOR_SEGMENT = Math.ceil(DJ_SEGMENT_MIN_MS / MS_PER_WORD);
 /** Most words whose Estimated_Duration stays within DJ_SEGMENT_MAX_MS (112). */
 export const MAX_WORDS_FOR_SEGMENT = Math.floor(DJ_SEGMENT_MAX_MS / MS_PER_WORD);
 
-/** The only quoted phrase besides Allowed_Mentions that copy may contain (Req 4.4). */
-export const STATION_NAME = "Godwoken Air";
+// The station name is not a core constant: it comes from identity.name of the station config, through
+// ContentRules.stationName (station-template Req 2.1, 2.3).

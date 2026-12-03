@@ -11,6 +11,7 @@ import { MockLlmProvider } from "../src/lib/providers/llm/mock";
 import { MockMusicProvider } from "../src/lib/providers/music/mock";
 import { NUM_RUNS } from "../src/lib/scheduler/testing/helpers";
 import { ROOT } from "../src/test/dj-content";
+import { legacyStationConfig } from "../src/test/legacy-station";
 import { main as djGenerate } from "./dj-generate";
 import { stationDir as placeholderStationDir } from "./generate-placeholder-audio.mjs";
 import { main as musicGenerate } from "./music-generate";
@@ -127,19 +128,18 @@ describe("--station maps onto main({ root }) of the generation scripts", () => {
     station = mkdtempSync(join(tmpdir(), "station-arg-main-"));
     cpSync(join(ROOT, "content"), join(station, "content"), { recursive: true });
     cpSync(join(ROOT, "public", "audio"), join(station, "public", "audio"), { recursive: true });
-    cpSync(join(ROOT, ".kiro", "steering", "dj-voice.md"), join(station, ".kiro", "steering", "dj-voice.md"));
     rmSync(join(station, "content", "dj-segments", "generation-report.json"), { force: true });
   });
   afterEach(() => rmSync(station, { recursive: true, force: true }));
 
   it("dj-generate reads and writes the --station <dir> folder", async () => {
-    expect(await djGenerate({ argv: ["--station", station, "--seed", "station-arg"], env: {}, log: () => {} })).toBe(0);
+    expect(await djGenerate({ argv: ["--station", station, "--seed", "station-arg"], env: {}, log: () => {}, config: legacyStationConfig() })).toBe(0);
     expect(existsSync(join(station, "content", "dj-segments", "generation-report.json"))).toBe(true);
   });
 
   it("music-generate reads and writes the --station=<dir> folder", async () => {
     const argv = [`--station=${station}`, "--evening", "1", "--late-night", "0", "--briefs-only"];
-    expect(await musicGenerate({ argv, env: {}, log: () => {}, llm: new MockLlmProvider(), music: new MockMusicProvider() })).toBe(0);
+    expect(await musicGenerate({ argv, env: {}, log: () => {}, llm: new MockLlmProvider(), music: new MockMusicProvider(), config: legacyStationConfig() })).toBe(0);
     expect(existsSync(join(station, ".cache", "music", "briefs.json"))).toBe(true);
   });
 });

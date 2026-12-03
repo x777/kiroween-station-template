@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createFetchServerTime } from "../../lib/clock/fetch-server-time";
 import { createStationClock } from "../../lib/clock/station-clock";
-import type { Tenths } from "../../lib/radio/dial";
+import type { DialSpec, Tenths } from "../../lib/radio/dial";
 import type { ProgramContext } from "../../lib/radio/program";
 import type { AirLog } from "../../lib/requests/types";
 import { browserFetchJson, createAudioPort, createStaticPort, speechSynth } from "./browser-ports";
@@ -31,8 +31,11 @@ async function fetchAirLog(): Promise<AirLog> {
   return r.body as AirLog;
 }
 
-/** `program` is the station's content (station-template task 6.2); keep it stable, a new one starts a new session. */
-export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, debugEnabled: boolean, program: ProgramContext) {
+/**
+ * `program` and `dialSpec` are the station's content (station-template tasks 6.2 and 9.7); keep them stable, a new one
+ * starts a new session.
+ */
+export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, debugEnabled: boolean, program: ProgramContext, dialSpec: DialSpec) {
   const [view, setView] = useState<SessionView | undefined>(undefined);
   const ref = useRef<StationSession | null>(null);
 
@@ -57,6 +60,7 @@ export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, 
       speaking: () => synth?.speaking ?? false,
       fetchAirLog,
       program,
+      dialSpec,
       monotonicNow: () => performance.now(),
       setTimer: timer,
       debugEnabled,
@@ -74,7 +78,7 @@ export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, 
       session.dispose();
       ref.current = null;
     };
-  }, [audioRef, debugEnabled, program]);
+  }, [audioRef, debugEnabled, program, dialSpec]);
 
   // Stable handlers; they read the session only when called (inside event handlers, never during render).
   const actions = useMemo<StationActions>(

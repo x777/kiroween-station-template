@@ -14,10 +14,15 @@
 // Commit order: nothing under public/ or content/ changes until every track was tried, then
 // 1. audio -> public/audio/music/, 2. content/licenses.json, 3. content/schedule/playlist.json,
 // 4. content/music/tracks.json + generation-report.json, 5. delete replaced files.
+//
+// The station's station.config.ts (or a config injected into main) is validated first, and the loader's cross-file
+// checks run before any provider call or write (station-template task 9.5; Req 4.3, 7.1). The personas merge each
+// PersonaConfig with its lines file, and the voice rules are the station's content/dj/voice-rules.md (Req 7.2).
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import type { StationConfig } from "../src/lib/config/schema";
 import { buildContentRules, parseBannedTerms } from "../src/lib/dj/content-rules";
 import { parsePersona } from "../src/lib/dj/persona";
 import type { Persona } from "../src/lib/dj/types";
@@ -31,15 +36,16 @@ import { resolveOllamaEnv, type OllamaPorts } from "../src/lib/providers/llm/oll
 import type { LlmProvider } from "../src/lib/providers/llm/types";
 import { createMusicProvider } from "../src/lib/providers/music/factory";
 import type { MusicProvider, MusicRequest } from "../src/lib/providers/music/types";
+import { blockIdsOf } from "../src/lib/scheduler/block-grid";
 import { parseLicenseManifest, parsePlaylist } from "../src/lib/scheduler/load-inputs";
 import type { BlockId } from "../src/lib/scheduler/types";
 import { nodeOllamaPorts } from "./ollama-probe";
 import { loadWorkspaceEnv, stationDir } from "./station-arg";
+import { LEGACY_BLOCK_CONFIG_FILE, VOICE_RULES_FILE, contentDirOf, loadStationConfig, personaSources, readBlockConfig, stationProblems } from "./station-files";
 
-const PERSONA_DIR = "content/personas";
-const NON_PERSONA_FILES = new Set(["banned-terms.json", "voices.json"]);
-const CATALOG_PATH = "content/music/tracks.json";
-const REPORT_PATH = "content/music/generation-report.json";
+/** The generated-music catalog and report, relative to the station's content folder. */
+const CATALOG_FILE = "music/tracks.json";
+const REPORT_FILE = "music/generation-report.json";
 const CACHE_DIR = ".cache/music";
 export const DEFAULT_SEED = "godwoken";
 
@@ -89,6 +95,8 @@ export interface MusicMainOptions {
   env?: Readonly<Record<string, string | undefined>>;
   log?: (line: string) => void;
   argv?: readonly string[];
+  /** The station config; defaults to the default export of <station>/station.config.ts, if the folder has one. */
+  config?: StationConfig;
   /** Test seams. */
   llm?: LlmProvider;
   music?: MusicProvider;
@@ -136,6 +144,20 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
   const env = options.env ?? loadWorkspaceEnv();
   const args = parseMusicArgs(argv, options.argv ? {} : env);
   const signal = new AbortController().signal;
+  const stop = (problems: readonly string[]) => {
+    log("music:generate stopped. Nothing was written. Problems:");
+    for (const e of problems) log(`  - ${e}`);
+    return 1;
+  };
+
+  // The station config, validated before anything else (station-template task 9.5; Req 4.3). Without a
+  // station.config.ts the music tier keeps the env-only behaviour.
+  const station = await loadStationConfig(root, options.config);
+  if (!station.ok) return stop(station.problems);
+  const { config } = station;
+  const content = contentDirOf(config);
+  const personaDir = `${content}/personas`;
+  const catalogPath = `${content}/${CATALOG_FILE}`;
   const errors: string[] = [];
   const tryRead = <T>(label: string, fn: () => T): T | undefined => {
     try {
@@ -146,31 +168,29 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
     }
   };
 
-  // Inputs.
+  // Inputs. With a config, each persona hosts its block of the station's block config.
+  const blockConfig = config ? tryRead(`${content}/${LEGACY_BLOCK_CONFIG_FILE}`, () => readBlockConfig(root, config)) : undefined;
+  const blockIds = blockConfig ? blockIdsOf(blockConfig) : undefined;
   const personas: Persona[] = [];
-  const personaFiles = existsSync(join(root, PERSONA_DIR))
-    ? readdirSync(join(root, PERSONA_DIR)).filter((f) => f.endsWith(".json") && !NON_PERSONA_FILES.has(f)).sort()
-    : [];
-  for (const f of personaFiles) {
-    const rel = `${PERSONA_DIR}/${f}`;
-    const json = tryRead(rel, () => readJson(root, rel));
+  for (const source of config && !blockConfig ? [] : personaSources(root, config, blockConfig ?? { blocks: [] }, (dir) => readdirSync(dir))) {
+    const json = tryRead(source.file, source.load);
     if (json === undefined) continue;
-    const r = parsePersona(rel, json, []);
+    const r = parsePersona(source.file, json, [], blockIds);
     if (r.ok) personas.push(r.persona);
     else errors.push(...r.errors.map((e) => e.message));
   }
-  const banned = tryRead(`${PERSONA_DIR}/banned-terms.json`, () => parseBannedTerms(readJson(root, `${PERSONA_DIR}/banned-terms.json`)));
+  const banned = tryRead(`${personaDir}/banned-terms.json`, () => parseBannedTerms(readJson(root, `${personaDir}/banned-terms.json`)));
   if (banned && !banned.ok) errors.push(...banned.errors);
-  const voiceRules = tryRead(".kiro/steering/dj-voice.md", () => readFileSync(join(root, ".kiro/steering/dj-voice.md"), "utf8"));
-  const licenses = tryRead("content/licenses.json", () => parseLicenseManifest(readJson(root, "content/licenses.json")));
-  const playlist = tryRead("content/schedule/playlist.json", () => parsePlaylist(readJson(root, "content/schedule/playlist.json")));
-  const catalog = tryRead(CATALOG_PATH, () => (existsSync(join(root, CATALOG_PATH)) ? parseMusicCatalog(readJson(root, CATALOG_PATH)) : EMPTY_CATALOG));
-  if (errors.length || !banned?.ok || voiceRules === undefined || !licenses || !playlist || !catalog) {
-    log("music:generate stopped. Nothing was written. Problems:");
-    for (const e of errors) log(`  - ${e}`);
-    return 1;
-  }
-  const rules = buildContentRules(voiceRules, banned.value);
+  const voiceRulesPath = `${content}/${VOICE_RULES_FILE}`;
+  const voiceRules = tryRead(voiceRulesPath, () => readFileSync(join(root, voiceRulesPath), "utf8"));
+  const licenses = tryRead(`${content}/licenses.json`, () => parseLicenseManifest(readJson(root, `${content}/licenses.json`)));
+  const playlist = tryRead(`${content}/schedule/playlist.json`, () => parsePlaylist(readJson(root, `${content}/schedule/playlist.json`), blockIds));
+  const catalog = tryRead(catalogPath, () => (existsSync(join(root, catalogPath)) ? parseMusicCatalog(readJson(root, catalogPath)) : EMPTY_CATALOG));
+  // The loader's cross-file checks, including the media of every licence row, once each input parses on its own.
+  if (config && errors.length === 0) errors.push(...stationProblems(root, config));
+  if (errors.length || !banned?.ok || voiceRules === undefined || !licenses || !playlist || !catalog) return stop(errors);
+  // The station's name rides with its rules: briefs never take it as a title (station-template task 9.6).
+  const rules = buildContentRules(voiceRules, banned.value, config?.identity.name);
 
   const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
   const music = options.music ?? createMusicProvider(env, log);
@@ -232,10 +252,10 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
     mkdirSync(dirname(join(root, a.file)), { recursive: true });
     writeFileSync(join(root, a.file), a.bytes);
   }
-  writeText(root, "content/licenses.json", `${JSON.stringify(out.licenses, null, 2)}\n`);
-  writeText(root, "content/schedule/playlist.json", `${JSON.stringify(out.playlist, null, 2)}\n`);
-  writeText(root, CATALOG_PATH, serializeMusicCatalog(out.catalog));
-  writeText(root, REPORT_PATH, `${JSON.stringify(out.report, null, 2)}\n`);
+  writeText(root, `${content}/licenses.json`, `${JSON.stringify(out.licenses, null, 2)}\n`);
+  writeText(root, `${content}/schedule/playlist.json`, `${JSON.stringify(out.playlist, null, 2)}\n`);
+  writeText(root, catalogPath, serializeMusicCatalog(out.catalog));
+  writeText(root, `${content}/${REPORT_FILE}`, `${JSON.stringify(out.report, null, 2)}\n`);
   for (const f of out.removeFiles) {
     const p = join(root, f);
     if (existsSync(p)) rmSync(p);

@@ -5,12 +5,18 @@
 // It reads and writes the station folder from --station <dir> (default: the working directory) and
 // loads .env.local and .env from the workspace root (station-template Req 1.6, 13.5).
 //
+// The station's station.config.ts (or a config injected into main) is validated first, and the loader's cross-file
+// checks run before any provider call or write (station-template task 9.5; Req 4.3, 7.1). The personas merge each
+// PersonaConfig with its lines file; the voice rules are the station's content/dj/voice-rules.md (Req 7.2). A station
+// folder without station.config.ts keeps the config-free behaviour: every persona file holds its whole persona.
+//
 // Commit order (Req 9.5): nothing is written until every planned segment is processed, then
 // 1. staged audio -> public/audio/dj/, 2. content/licenses.json, 3. content/dj-segments/manifest.json,
 // 4. scripts + generation-report.json, 5. delete audio of removed or omitted segments.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import type { StationConfig } from "../src/lib/config/schema";
 import { buildContentRules, parseBannedTerms } from "../src/lib/dj/content-rules";
 import { runGeneration } from "../src/lib/dj/generate";
 import { parseDjSegmentManifest, serializeDjSegmentManifest } from "../src/lib/dj/manifest-codec";
@@ -25,13 +31,12 @@ import { resolveOllamaEnv, type OllamaPorts } from "../src/lib/providers/llm/oll
 import type { LlmProvider } from "../src/lib/providers/llm/types";
 import { createTtsProvider } from "../src/lib/providers/tts/factory";
 import type { TtsProvider } from "../src/lib/providers/tts/types";
-import { parseBlockConfig, parseLicenseManifest, parsePlaylist } from "../src/lib/scheduler/load-inputs";
+import { blockIdsOf } from "../src/lib/scheduler/block-grid";
+import { parseLicenseManifest, parsePlaylist } from "../src/lib/scheduler/load-inputs";
 import { nodeOllamaPorts } from "./ollama-probe";
 import { loadWorkspaceEnv, stationDir } from "./station-arg";
+import { LEGACY_BLOCK_CONFIG_FILE, VOICE_RULES_FILE, contentDirOf, loadStationConfig, personaSources, readBlockConfig, stationProblems } from "./station-files";
 
-const PERSONA_DIR = "content/personas";
-const NON_PERSONA_FILES = new Set(["banned-terms.json", "voices.json"]);
-const SCRIPTS_DIR = "content/dj-segments/scripts";
 export const DEFAULT_SEED = "godwoken";
 
 export interface MainOptions {
@@ -41,6 +46,8 @@ export interface MainOptions {
   env?: Readonly<Record<string, string | undefined>>;
   log?: (line: string) => void;
   argv?: readonly string[];
+  /** The station config; defaults to the default export of <station>/station.config.ts, if the folder has one. */
+  config?: StationConfig;
   /** Test seams. A provider that throws synchronously aborts the run before anything is written. */
   llm?: LlmProvider;
   tts?: TtsProvider;
@@ -70,9 +77,23 @@ export async function main(options: MainOptions = {}): Promise<number> {
   const log = options.log ?? ((line: string) => console.log(line));
   const env = options.env ?? loadWorkspaceEnv();
   const { seed } = parseArgs(argv);
+  const stop = (problems: readonly string[]) => {
+    log("dj:generate stopped. Nothing was written. Problems:");
+    for (const e of problems) log(`  - ${e}`);
+    return 1;
+  };
+
+  // The station config, validated before anything else (station-template task 9.5; Req 4.3).
+  const station = await loadStationConfig(root, options.config);
+  if (!station.ok) return stop(station.problems);
+  const { config } = station;
+  const content = contentDirOf(config);
+  const personaDir = `${content}/personas`;
+  const scriptsDir = `${content}/dj-segments/scripts`;
   const errors: string[] = [];
 
-  const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
+  // The TTS provider decides which voice each persona needs; it is built offline. The LLM provider (which may probe
+  // a local Ollama) waits until every input and cross-file check has passed.
   const tts = options.tts ?? createTtsProvider(env, log, { fileExists: (p) => existsSync(p) });
 
   // Inputs.
@@ -84,41 +105,40 @@ export async function main(options: MainOptions = {}): Promise<number> {
       return undefined;
     }
   };
+  const blockConfig = tryRead(`${content}/${LEGACY_BLOCK_CONFIG_FILE}`, () => readBlockConfig(root, config));
+  const blockIds = blockConfig ? blockIdsOf(blockConfig) : undefined;
   const personas: Persona[] = [];
-  const personaFiles = existsSync(join(root, PERSONA_DIR))
-    ? readdirSync(join(root, PERSONA_DIR)).filter((f) => f.endsWith(".json") && !NON_PERSONA_FILES.has(f)).sort()
-    : [];
-  for (const f of personaFiles) {
-    const rel = `${PERSONA_DIR}/${f}`;
-    const json = tryRead(rel, () => readJson(root, rel));
+  for (const source of config && !blockConfig ? [] : personaSources(root, config, blockConfig ?? { blocks: [] }, (dir) => readdirSync(dir))) {
+    const json = tryRead(source.file, source.load);
     if (json === undefined) continue;
-    const r = parsePersona(rel, json, [tts.name]);
+    const r = parsePersona(source.file, json, [tts.name], blockIds);
     if (r.ok) personas.push(r.persona);
     else errors.push(...r.errors.map((e) => e.message));
   }
-  const banned = tryRead(`${PERSONA_DIR}/banned-terms.json`, () => parseBannedTerms(readJson(root, `${PERSONA_DIR}/banned-terms.json`)));
+  const banned = tryRead(`${personaDir}/banned-terms.json`, () => parseBannedTerms(readJson(root, `${personaDir}/banned-terms.json`)));
   if (banned && !banned.ok) errors.push(...banned.errors);
-  const voices = tryRead(`${PERSONA_DIR}/voices.json`, () => parseVoiceRegistry(readJson(root, `${PERSONA_DIR}/voices.json`)));
+  const voices = tryRead(`${personaDir}/voices.json`, () => parseVoiceRegistry(readJson(root, `${personaDir}/voices.json`)));
   if (voices && !voices.ok) errors.push(...voices.errors);
-  const voiceRules = tryRead(".kiro/steering/dj-voice.md", () => readFileSync(join(root, ".kiro/steering/dj-voice.md"), "utf8"));
-  const blockConfig = tryRead("content/schedule/block-config.json", () => parseBlockConfig(readJson(root, "content/schedule/block-config.json")));
-  const playlist = tryRead("content/schedule/playlist.json", () => parsePlaylist(readJson(root, "content/schedule/playlist.json")));
-  const licenses = tryRead("content/licenses.json", () => parseLicenseManifest(readJson(root, "content/licenses.json")));
+  const voiceRulesPath = `${content}/${VOICE_RULES_FILE}`;
+  const voiceRules = tryRead(voiceRulesPath, () => readFileSync(join(root, voiceRulesPath), "utf8"));
+  const playlist = tryRead(`${content}/schedule/playlist.json`, () => parsePlaylist(readJson(root, `${content}/schedule/playlist.json`), blockIds));
+  const licenses = tryRead(`${content}/licenses.json`, () => parseLicenseManifest(readJson(root, `${content}/licenses.json`)));
   // Generated tracks get one intro each (generated-music Req 4).
-  const musicCatalog = tryRead("content/music/tracks.json", () =>
-    existsSync(join(root, "content/music/tracks.json")) ? parseMusicCatalog(readJson(root, "content/music/tracks.json")) : EMPTY_CATALOG,
-  );
-  const manifestPath = "content/dj-segments/manifest.json";
+  const catalogPath = `${content}/music/tracks.json`;
+  const musicCatalog = tryRead(catalogPath, () => (existsSync(join(root, catalogPath)) ? parseMusicCatalog(readJson(root, catalogPath)) : EMPTY_CATALOG));
+  const manifestPath = `${content}/dj-segments/manifest.json`;
   const existing = tryRead(manifestPath, () =>
     existsSync(join(root, manifestPath)) ? parseDjSegmentManifest(readFileSync(join(root, manifestPath), "utf8")) : { segments: [] },
   );
   if (blockConfig) errors.push(...checkPersonas(personas, blockConfig).map((e) => e.message));
+  // The loader's cross-file checks, including the media of every licence row, once each input parses on its own.
+  if (config && errors.length === 0) errors.push(...stationProblems(root, config));
 
   if (errors.length || !banned?.ok || !voices?.ok || voiceRules === undefined || !blockConfig || !playlist || !licenses || !existing || !musicCatalog) {
-    log("dj:generate stopped. Nothing was written. Problems:");
-    for (const e of errors) log(`  - ${e}`);
-    return 1;
+    return stop(errors);
   }
+
+  const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
 
   // Generate (no writes yet).
   const plan = buildSegmentPlan({ personas, blockConfig, playlist, licenses: indexManifest(licenses), seed, tracks: musicCatalog.tracks });
@@ -126,7 +146,8 @@ export async function main(options: MainOptions = {}): Promise<number> {
     {
       plan,
       personas,
-      rules: buildContentRules(voiceRules, banned.value),
+      // The station's name rides with its rules: the prompt names it and the Copy_Validator lets copy quote it.
+      rules: buildContentRules(voiceRules, banned.value, config?.identity.name),
       voices: voices.value,
       existing,
       licenses,
@@ -141,16 +162,16 @@ export async function main(options: MainOptions = {}): Promise<number> {
     mkdirSync(dirname(join(root, a.file)), { recursive: true });
     writeFileSync(join(root, a.file), a.bytes);
   }
-  writeText(root, "content/licenses.json", `${JSON.stringify(out.licenses, null, 2)}\n`);
+  writeText(root, `${content}/licenses.json`, `${JSON.stringify(out.licenses, null, 2)}\n`);
   writeText(root, manifestPath, serializeDjSegmentManifest(out.manifest));
   const planIds = new Set(plan.map((p) => p.segmentId));
   const written = new Set(out.scripts.map((s) => s.segmentId));
-  for (const s of out.scripts) writeText(root, `${SCRIPTS_DIR}/${s.segmentId}.json`, `${JSON.stringify(s, null, 2)}\n`);
+  for (const s of out.scripts) writeText(root, `${scriptsDir}/${s.segmentId}.json`, `${JSON.stringify(s, null, 2)}\n`);
   for (const id of planIds) {
-    const p = join(root, SCRIPTS_DIR, `${id}.json`);
+    const p = join(root, scriptsDir, `${id}.json`);
     if (!written.has(id) && existsSync(p)) rmSync(p);
   }
-  writeText(root, "content/dj-segments/generation-report.json", `${JSON.stringify(out.report, null, 2)}\n`);
+  writeText(root, `${content}/dj-segments/generation-report.json`, `${JSON.stringify(out.report, null, 2)}\n`);
   for (const f of out.filesToDelete) {
     const p = join(root, f);
     if (existsSync(p)) rmSync(p);
@@ -160,7 +181,6 @@ export async function main(options: MainOptions = {}): Promise<number> {
   log(`dj:generate done (seed "${seed}", llm ${llm.name}, tts ${tts.name}): ${c.withAudio} with audio, ${c.textOnly} text-only, ${c.omitted} omitted, ${c.failures} failures.`);
   return 0;
 }
-
 const isDirect = (() => {
   try {
     return !!process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;

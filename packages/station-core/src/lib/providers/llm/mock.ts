@@ -1,5 +1,5 @@
 // Mock_LlmProvider (Req 2.5, 2.6): deterministic copy computed only from the prompt, no network.
-import { MIN_WORDS_FOR_SEGMENT, STATION_NAME } from "../../dj/constants";
+import { MIN_WORDS_FOR_SEGMENT } from "../../dj/constants";
 import { renderPrompt } from "../../dj/copy-prompt";
 import type { CopyPrompt, SegmentKind } from "../../dj/types";
 import { countWords } from "../../dj/words";
@@ -40,7 +40,8 @@ export const PHRASE_BANK: Readonly<Record<SegmentKind | "filler", readonly strin
   filler: ["Stay close.", "Listen.", "Still here.", "More music soon.", "Right here with you."],
 };
 
-const STATION_SENTENCE = `This is ${STATION_NAME}.`;
+/** The mock's opening sentence: the station the prompt names (station-template Req 2.1), or a neutral one. */
+const stationSentence = (prompt: CopyPrompt) => (prompt.stationName ? `This is ${prompt.stationName}.` : "This is the station.");
 /** Mock copy is between MIN_WORDS_FOR_SEGMENT and this many words above it. */
 const TARGET_SPREAD_WORDS = 16;
 
@@ -57,10 +58,11 @@ export class MockLlmProvider implements LlmProvider {
 export function mockCopy(prompt: CopyPrompt): string {
   const max = Math.floor(prompt.maxWords);
   const words = (parts: readonly string[]) => countWords(parts.join(" "));
+  const opening = stationSentence(prompt);
 
   if (max < MIN_WORDS_FOR_SEGMENT) {
     // Shortest text that fits; the generator then omits it as below the minimum.
-    if (max >= countWords(STATION_SENTENCE)) return STATION_SENTENCE;
+    if (max >= countWords(opening)) return opening;
     return max >= 1 ? "Listen." : "";
   }
 
@@ -69,7 +71,7 @@ export function mockCopy(prompt: CopyPrompt): string {
   // Say less: aim a little above the minimum, never above maxWords.
   const ceiling = Math.min(max, MIN_WORDS_FOR_SEGMENT + TARGET_SPREAD_WORDS);
   const target = MIN_WORDS_FOR_SEGMENT + rng.pickIndex(ceiling - MIN_WORDS_FOR_SEGMENT + 1);
-  const parts: string[] = [STATION_SENTENCE];
+  const parts: string[] = [opening];
   const fits = (s: string) => words([...parts, s]) <= target;
 
   for (const m of prompt.allowedMentions) {

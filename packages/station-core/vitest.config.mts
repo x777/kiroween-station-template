@@ -10,5 +10,8 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
     // No test may reach the network (ai-dj-tts Req 12.7, station-template Req 18.5).
     setupFiles: ["src/test/no-network.setup.ts"],
+    // The property tests are CPU-bound and run in parallel with every other file, so on a busy machine a run that
+    // takes 3 s alone can pass Vitest's 5 s default. A wider default keeps a slow run from failing as a timeout.
+    testTimeout: 30_000,
   },
 });

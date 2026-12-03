@@ -7,11 +7,10 @@ import {
   CLOCK_RESYNC_DEGRADED_MS,
   CLOCK_RESYNC_MS,
   DEAD_AIR_RETRY_MS,
-  STATION_FREQUENCY_TENTHS,
   TICK_MS,
 } from "../../lib/radio/constants";
 import { jumpOffset } from "../../lib/radio/debug-clock";
-import { clampTenths, isLockedOn, type Tenths } from "../../lib/radio/dial";
+import { clampTenths, isLockedOn, type DialSpec, type Tenths } from "../../lib/radio/dial";
 import { activeCondition, type HauntedCode } from "../../lib/radio/haunted-messages";
 import { EMPTY_AIR_LOG, assetPathOf, needsReseek, playableSrc, programAt, type ProgramContext } from "../../lib/radio/program";
 import { audioDecision, deriveRadioState, lampOf, type Lamp, type RadioState, type SessionSnapshot } from "../../lib/radio/radio-state";
@@ -51,6 +50,8 @@ export interface SessionDeps {
   speaking: () => boolean;
   fetchAirLog: () => Promise<AirLog>;
   program: ProgramContext;
+  /** The station's dial: its band, range, step, station frequency and lock-on range (station-template task 9.7). */
+  dialSpec: DialSpec;
   /** performance.now(): local bounds only, never Station_Time. */
   monotonicNow: () => number;
   setTimer: (ms: number, fn: () => void) => () => void;
@@ -105,7 +106,8 @@ const isBlocked = (e: unknown) => typeof e === "object" && e !== null && (e as {
 export function createStationSession(deps: SessionDeps): StationSession {
   const { clock, audio, noise, speech } = deps;
   let sessionActive = false;
-  let dial: Tenths = STATION_FREQUENCY_TENTHS;
+  const spec = deps.dialSpec;
+  let dial: Tenths = spec.station;
   let lockedSinceMs: number | undefined;
   let lastAudibleMs: number | undefined;
   let airLog: AirLog = EMPTY_AIR_LOG;
@@ -174,7 +176,7 @@ export function createStationSession(deps: SessionDeps): StationSession {
       const t = stationNow();
       const program = firstSyncDone ? programAt(t, airLog, unavailable, deps.program) : undefined;
       const np = program?.nowPlaying;
-      const locked = isLockedOn(dial);
+      const locked = isLockedOn(dial, spec);
       const stationAudio = sessionActive && locked;
 
       if (stationAudio && np) applyProgram(np);
@@ -187,6 +189,7 @@ export function createStationSession(deps: SessionDeps): StationSession {
       const snap: SessionSnapshot = {
         sessionActive,
         dial,
+        dialSpec: spec,
         nowMs: mono,
         audible,
         ...(lockedSinceMs !== undefined ? { lockedSinceMs } : {}),
@@ -302,9 +305,9 @@ export function createStationSession(deps: SessionDeps): StationSession {
       if (disposed) return;
       sessionActive = true;
       audioBlocked = false;
-      if (!opts?.keepDial) dial = STATION_FREQUENCY_TENTHS;
+      if (!opts?.keepDial) dial = spec.station;
       const mono = deps.monotonicNow();
-      lockedSinceMs = isLockedOn(dial) ? mono : undefined;
+      lockedSinceMs = isLockedOn(dial, spec) ? mono : undefined;
       lastAudibleMs = undefined;
       // Everything below runs synchronously inside the gesture, no await before it (Req 1.4, 1.5).
       noise.resumeInGesture();
@@ -312,7 +315,7 @@ export function createStationSession(deps: SessionDeps): StationSession {
       staticOn = true;
       let src: string | undefined;
       let offsetMs = 0;
-      if (firstSyncDone && isLockedOn(dial)) {
+      if (firstSyncDone && isLockedOn(dial, spec)) {
         const np = programAt(stationNow(), airLog, unavailable, deps.program).nowPlaying;
         src = playableSrc(np);
         offsetMs = np.offsetMs;
@@ -358,10 +361,10 @@ export function createStationSession(deps: SessionDeps): StationSession {
     },
 
     setDial(t) {
-      const next = clampTenths(t);
-      const was = isLockedOn(dial);
+      const next = clampTenths(t, spec);
+      const was = isLockedOn(dial, spec);
       dial = next;
-      const now = isLockedOn(dial);
+      const now = isLockedOn(dial, spec);
       if (now !== was) {
         lockedSinceMs = now && sessionActive ? deps.monotonicNow() : undefined;
         lastAudibleMs = undefined;

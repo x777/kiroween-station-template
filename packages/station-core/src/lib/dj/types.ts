@@ -42,6 +42,12 @@ export interface ContentRules {
   voiceRules: string;
   bannedTerms: string[];
   bannedPatterns: RegExp[];
+  /**
+   * The station's name (identity.name of its config): the station the copy prompt names, and the one quoted phrase
+   * copy may hold besides the Allowed_Mentions (Req 4.4; station-template Req 2.1). Absent, no quoted phrase but a
+   * mention passes.
+   */
+  stationName?: string;
 }
 
 export interface VoiceEntry {
@@ -92,6 +98,8 @@ export interface CopyPrompt {
   contentRules: string;
   /** Track intro: description of the song that plays right after this copy. */
   trackNote?: string;
+  /** The station the host is on air for (ContentRules.stationName); the mock LLM names it too. */
+  stationName?: string;
 }
 
 export interface DjSegmentGenerator {

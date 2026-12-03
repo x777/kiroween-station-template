@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
 import { NUM_RUNS, ok } from "../scheduler/testing/helpers";
-import { STATION_NAME } from "./constants";
+import { STATION_NAME } from "../../test/legacy-station";
 import { validateCopy, validateScript, type ValidationResult } from "./copy-validator";
 import { TEST_BANNED, arbCandidate, arbCatalogString, arbCopyPrompt, testRules } from "./testing/arbitraries";
 import { oracleHasFormat, oracleHasTerm, oracleStraightQuoted, oracleWordCount } from "./testing/oracles";

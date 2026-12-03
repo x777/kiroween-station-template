@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readJson } from "../../test/dj-content";
+import { personaFileJson, readJson } from "../../test/dj-content";
 import { parseVoiceRegistry } from "./voices";
 
 describe("committed Voice_Registry (Req 6.6)", () => {
@@ -20,7 +20,7 @@ describe("committed Voice_Registry (Req 6.6)", () => {
     const r = parseVoiceRegistry(readJson("content/personas/voices.json"));
     if (!r.ok) throw new Error("registry invalid");
     for (const f of ["content/personas/evening-host.json", "content/personas/late-night-host.json"]) {
-      const voices = (readJson(f) as { voices: Record<string, string> }).voices;
+      const voices = (personaFileJson(f) as { voices: Record<string, string> }).voices;
       for (const [provider, id] of Object.entries(voices)) {
         expect(r.value.voices.some((v) => v.provider === provider && v.voiceId === id), `${f} ${provider}:${id}`).toBe(true);
       }

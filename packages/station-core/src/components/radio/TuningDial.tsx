@@ -1,33 +1,59 @@
 "use client";
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { DIAL_MAX_MHZ, DIAL_MAX_TENTHS, DIAL_MIN_MHZ, DIAL_MIN_TENTHS, STATION_FREQUENCY_TENTHS } from "../../lib/radio/constants";
-import { dialValueText, dragDial, formatFrequency, isDialKey, isLockedOn, stepDial, tenthsToMhz, type Tenths } from "../../lib/radio/dial";
+import { useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  dialScale,
+  dialValueText,
+  dragDial,
+  formatFrequency,
+  frequencyValue,
+  isDialKey,
+  isLockedOn,
+  stepDial,
+  stepText,
+  tenthsToMhz,
+  type DialSpec,
+  type Tenths,
+} from "../../lib/radio/dial";
 
-const SPAN = DIAL_MAX_TENTHS - DIAL_MIN_TENTHS;
-const pct = (t: number) => ((t - DIAL_MIN_TENTHS) / SPAN) * 100;
-const MAJOR = Array.from({ length: 21 }, (_, i) => 880 + i * 10); // 88 … 108 MHz
-const LABELLED = new Set([880, 920, 960, 1000, 1040, 1080]);
-
-/** WAI-ARIA APG slider with pointer drag (Req 2.2, 2.7, 2.8, 3.1 to 3.8). */
-export function TuningDial({ value, onChange }: { value: Tenths; onChange: (t: Tenths) => void }) {
+/**
+ * WAI-ARIA APG slider with pointer drag (Req 2.2, 2.7, 2.8, 3.1 to 3.8), on the station's own dial: its band, range,
+ * steps and frequency come from the DialSpec, so the scale and the help text follow an AM or an FM dial, printed in the
+ * station's unit, such as "1110 kc" (station-template task 9.7).
+ */
+export function TuningDial({
+  value,
+  onChange,
+  spec,
+  unit,
+  stationName,
+}: {
+  value: Tenths;
+  onChange: (t: Tenths) => void;
+  spec: DialSpec;
+  unit: string;
+  stationName: string;
+}) {
   const drag = useRef<{ x: number; start: Tenths; pxPerTenth: number } | null>(null);
-  const locked = isLockedOn(value);
+  const locked = isLockedOn(value, spec);
+  const span = spec.max - spec.min;
+  const pct = (t: number) => ((t - spec.min) / span) * 100;
+  const scale = useMemo(() => dialScale(spec), [spec]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!isDialKey(e.key)) return;
     e.preventDefault();
-    onChange(stepDial(value, e.key));
+    onChange(stepDial(value, e.key, spec));
   };
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    drag.current = { x: e.clientX, start: value, pxPerTenth: Math.max(0.5, rect.width / SPAN) };
+    drag.current = { x: e.clientX, start: value, pxPerTenth: Math.max(0.5, rect.width / span) };
     e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.focus();
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
-    const next = dragDial(d.start, e.clientX - d.x, d.pxPerTenth);
+    const next = dragDial(d.start, e.clientX - d.x, d.pxPerTenth, spec);
     if (next !== value) onChange(next);
   };
   const endDrag = (e: PointerEvent<HTMLDivElement>) => {
@@ -36,20 +62,20 @@ export function TuningDial({ value, onChange }: { value: Tenths; onChange: (t: T
   };
 
   return (
-    <section className="dial" aria-label="Tuning" data-frequency={formatFrequency(value).replace(" MHz", "")} data-locked={locked ? "true" : "false"}>
+    <section className="dial" aria-label="Tuning" data-frequency={frequencyValue(value, spec)} data-locked={locked ? "true" : "false"}>
       <div className="dial__readout" aria-hidden="true">
-        <span className="dial__freq">{formatFrequency(value)}</span>
-        <span className="dial__station">{locked ? "Godwoken Air" : "static"}</span>
+        <span className="dial__freq">{formatFrequency(value, spec, unit)}</span>
+        <span className="dial__station">{locked ? stationName : "static"}</span>
       </div>
       <div
         className="dial__track"
         role="slider"
         tabIndex={0}
         aria-label="Tuning dial"
-        aria-valuemin={DIAL_MIN_MHZ}
-        aria-valuemax={DIAL_MAX_MHZ}
-        aria-valuenow={tenthsToMhz(value)}
-        aria-valuetext={dialValueText(value)}
+        aria-valuemin={tenthsToMhz(spec.min, spec)}
+        aria-valuemax={tenthsToMhz(spec.max, spec)}
+        aria-valuenow={tenthsToMhz(value, spec)}
+        aria-valuetext={dialValueText(value, spec, stationName, unit)}
         aria-describedby="dial-help"
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
@@ -58,22 +84,22 @@ export function TuningDial({ value, onChange }: { value: Tenths; onChange: (t: T
         onPointerCancel={endDrag}
       >
         <div className="dial__scale" aria-hidden="true">
-          {MAJOR.map((t) => (
-            <span key={t} className={`dial__tick${LABELLED.has(t) ? " dial__tick--major" : ""}`} style={{ left: `${pct(t)}%` }}>
-              {LABELLED.has(t) ? <span className="dial__num">{t / 10}</span> : null}
+          {scale.map((tick) => (
+            <span key={tick.at} className={`dial__tick${tick.label !== undefined ? " dial__tick--major" : ""}`} style={{ left: `${pct(tick.at)}%` }}>
+              {tick.label !== undefined ? <span className="dial__num">{tick.label}</span> : null}
             </span>
           ))}
-          <span className="dial__mark" style={{ left: `${pct(STATION_FREQUENCY_TENTHS)}%` }}>
-            <span className="dial__mark-label">Godwoken Air</span>
+          <span className="dial__mark" style={{ left: `${pct(spec.station)}%` }}>
+            <span className="dial__mark-label">{stationName}</span>
           </span>
           <span className="dial__needle" style={{ left: `${pct(value)}%` }} />
         </div>
       </div>
       <p id="dial-help" className="dial__help">
-        Arrow keys tune by 0.1 MHz. Page Up and Page Down by 1 MHz. Home and End jump to the ends.
+        Arrow keys tune by {stepText(spec.step, spec, unit)}. Page Up and Page Down by {stepText(spec.page, spec, unit)}. Home and End jump to the ends.
       </p>
-      <button type="button" className="btn dial__home" onClick={() => onChange(STATION_FREQUENCY_TENTHS)}>
-        Back to Godwoken Air
+      <button type="button" className="btn dial__home" onClick={() => onChange(spec.station)}>
+        Back to {stationName}
       </button>
     </section>
   );

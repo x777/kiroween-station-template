@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { committedContent, readJson } from "../../test/dj-content";
+import { committedContent, personaFileJson } from "../../test/dj-content";
 import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS } from "./constants";
 import { extractMentions, validateScript } from "./copy-validator";
 import { checkPersonas, parsePersona } from "./persona";
@@ -46,7 +46,7 @@ describe("committed personas (Req 1.1, 4.9)", () => {
 });
 
 describe("parsePersona examples", () => {
-  const raw = readJson("content/personas/evening-host.json") as Record<string, unknown>;
+  const raw = personaFileJson("content/personas/evening-host.json");
 
   it("reports a missing voice for a TTS provider in use", () => {
     const json = { ...raw, voices: {} };

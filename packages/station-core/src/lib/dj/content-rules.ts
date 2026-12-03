@@ -1,4 +1,5 @@
-// Content_Rules: the steering text from .kiro/steering/dj-voice.md plus Banned_Terms (Req 4.5).
+// Content_Rules: a station's voice rules (its content/dj/voice-rules.md) plus Banned_Terms (Req 4.5) and the station
+// name the copy may quote (station-template Req 2.1, 7.2).
 import type { BannedTermsFile, ContentRules } from "./types";
 
 export type BannedTermsResult = { ok: true; value: BannedTermsFile } | { ok: false; errors: string[] };
@@ -36,12 +37,18 @@ export function stripFrontMatter(text: string): string {
   return text.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/, "").trim();
 }
 
-export function buildContentRules(voiceRulesText: string, banned: BannedTermsFile): ContentRules {
-  return {
+/**
+ * The Content_Rules of a station: its voice rules without front matter, its Banned_Terms and, when given, its name
+ * (identity.name of the station config), which the prompt names and the Copy_Validator lets copy quote.
+ */
+export function buildContentRules(voiceRulesText: string, banned: BannedTermsFile, stationName?: string): ContentRules {
+  const rules: ContentRules = {
     voiceRules: stripFrontMatter(voiceRulesText),
     bannedTerms: [...banned.terms],
     bannedPatterns: banned.patterns.map((p) => new RegExp(p, "i")),
   };
+  if (typeof stationName === "string" && stationName.trim() !== "") rules.stationName = stationName;
+  return rules;
 }
 
 /** One-paragraph summary of Banned_Terms for prompts. */

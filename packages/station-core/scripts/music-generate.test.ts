@@ -8,6 +8,7 @@ import { MockMusicProvider } from "../src/lib/providers/music/mock";
 import type { MusicProvider } from "../src/lib/providers/music/types";
 import { ROOT } from "../src/test/dj-content";
 import { checkLicenses } from "../../../scripts/hooks/guards.mjs";
+import { legacyStationConfig } from "../src/test/legacy-station";
 import { main, parseMusicArgs } from "./music-generate";
 
 // The root station's content, from the workspace root rather than process.cwd() (station-template task 5.3).
@@ -36,7 +37,7 @@ const counting = (inner: MusicProvider) => {
   return { p, calls };
 };
 const run = (argv: string[], music: MusicProvider = new MockMusicProvider(), logs: string[] = []) =>
-  main({ root, env: {}, log: (l) => logs.push(l), argv, llm: new MockLlmProvider(), music, today: "2026-12-02" });
+  main({ root, env: {}, log: (l) => logs.push(l), argv, llm: new MockLlmProvider(), music, today: "2026-12-02", config: legacyStationConfig() });
 
 describe("music:generate main", () => {
   it("parses arguments with bounds and defaults", () => {

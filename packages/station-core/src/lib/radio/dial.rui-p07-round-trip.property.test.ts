@@ -1,7 +1,7 @@
 // Feature: retro-radio-ui, Property 7: Step round-trip
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { DIAL_MAX_TENTHS, DIAL_MIN_TENTHS } from "./constants";
+import { DIAL_MAX_TENTHS, DIAL_MIN_TENTHS, LEGACY_DIAL } from "../../test/legacy-station";
 import { stepDial } from "./dial";
 
 describe("dial", () => {
@@ -12,7 +12,7 @@ describe("dial", () => {
         fc.constantFrom("ArrowUp" as const, "ArrowRight" as const),
         fc.constantFrom("ArrowDown" as const, "ArrowLeft" as const),
         (t, up, down) => {
-          expect(stepDial(stepDial(t, up), down)).toBe(t);
+          expect(stepDial(stepDial(t, up, LEGACY_DIAL), down, LEGACY_DIAL)).toBe(t);
         },
       ),
       { numRuns: 200 },

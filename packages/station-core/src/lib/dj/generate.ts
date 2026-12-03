@@ -13,7 +13,6 @@ import {
   LENGTH_RETRY_WORD_FACTOR,
   LLM_MIN_INTERVAL_MS,
   LLM_TIMEOUT_MS,
-  STATION_NAME,
   TTS_TIMEOUT_MS,
 } from "./constants";
 import { mergeLicenses, mergeManifest } from "./merge";
@@ -260,7 +259,7 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
           file: assetFile,
           kind: "dj",
           title: `${KIND_LABEL[item.kind]} (${item.personaId})`,
-          artist: STATION_NAME,
+          artist: input.rules.stationName ?? persona.displayName,
           license: "generated",
           generator: `${tts.name}:${audio.voiceId}`,
           sourceUrl: audio.licenseUrl,

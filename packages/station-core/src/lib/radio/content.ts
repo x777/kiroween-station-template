@@ -4,12 +4,19 @@
 import { parsePersona } from "../dj/persona";
 import { indexManifest } from "../licenses/index-manifest";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "../scheduler/load-inputs";
+import { defaultDialUnit, type DialSpec } from "./dial";
 import type { ProgramContext } from "./program";
 
 export interface RadioContent {
   program: ProgramContext;
   /** personaId → fictional display name, read from the station's persona files. */
   personaNames: Readonly<Record<string, string>>;
+  /** The station's dial (station-template task 9.7). */
+  dial: DialSpec;
+  /** The unit the dial prints, such as "MHz" or "kc" (skin.copy.labels.dialUnit). */
+  dialUnit: string;
+  /** The station's name, which the dial reads out when it is locked on. */
+  stationName: string;
 }
 
 /** The raw, already-imported JSON of one station's content folder. */
@@ -26,6 +33,12 @@ export interface RadioContentInputs {
   playlist: unknown;
   /** Each persona file as [content-relative path, JSON]; the path names the file in parse errors. */
   personas: ReadonlyArray<readonly [file: string, json: unknown]>;
+  /** The station's dial, from `dial` of its config. */
+  dial: DialSpec;
+  /** skin.copy.labels.dialUnit of the config; the band's own unit when absent. */
+  dialUnit?: string;
+  /** identity.name of the station config. */
+  stationName: string;
 }
 
 /** Parse a station's content into the radio's program and persona names. Throws when the content is broken. */
@@ -47,5 +60,8 @@ export function radioContentFrom(inputs: RadioContentInputs): RadioContent {
       resolve: { licenses, blockConfig },
     },
     personaNames: Object.freeze(personaNames),
+    dial: inputs.dial,
+    dialUnit: inputs.dialUnit ?? defaultDialUnit(inputs.dial.band),
+    stationName: inputs.stationName,
   };
 }

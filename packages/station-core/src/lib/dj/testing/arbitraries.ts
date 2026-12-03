@@ -2,6 +2,7 @@
 import fc from "fast-check";
 import type { LicenseRow } from "../../licenses/types";
 import type { BlockConfig, BlockId, LegacyBlockId, Playlist, PlaylistEntry } from "../../scheduler/types";
+import { STATION_NAME } from "../../../test/legacy-station";
 import { buildContentRules } from "../content-rules";
 import type { ContentRules, CopyPrompt, Persona, PlannedKind, RequestRecord } from "../types";
 
@@ -24,7 +25,8 @@ export const TEST_BANNED = {
   patterns: ["\\bforecast\\b", "\\b\\d{1,2}:\\d{2}\\b"],
 };
 export const TEST_VOICE_RULES = "---\ninclusion: always\n---\n# DJ voice rules\nBe kind. Say less when unsure.";
-export const testRules = (): ContentRules => buildContentRules(TEST_VOICE_RULES, TEST_BANNED);
+/** The property tests' Content_Rules, on the legacy station's name (the one quoted phrase copy may hold). */
+export const testRules = (): ContentRules => buildContentRules(TEST_VOICE_RULES, TEST_BANNED, STATION_NAME);
 
 export const arbWord = fc.constantFrom(...WORDS);
 export const arbWords = (min: number, max: number) => fc.array(arbWord, { minLength: min, maxLength: max });
@@ -211,6 +213,7 @@ export const arbCopyPrompt: fc.Arbitrary<CopyPrompt> = fc.record({
   allowedMentions: fc.uniqueArray(arbCatalogString, { maxLength: 4 }),
   maxWords: fc.integer({ min: 20, max: 112 }),
   contentRules: fc.constant("Be kind. Say less when unsure."),
+  stationName: fc.constant(STATION_NAME),
 });
 
 /** Tokens that exercise every validator rule. */

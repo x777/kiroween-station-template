@@ -1,8 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { STATION_FREQUENCY_TENTHS } from "../../lib/radio/constants";
 import type { RadioContent } from "../../lib/radio/content";
-import type { Tenths } from "../../lib/radio/dial";
+import { frequencyValue, type Tenths } from "../../lib/radio/dial";
 import { INITIAL_GUIDE, guideReducer, type GuideEvent, type GuideState } from "../../lib/radio/guide";
 import { nowPlayingText } from "../../lib/radio/now-playing-text";
 import { lampAttr, lampOf } from "../../lib/radio/radio-state";
@@ -44,7 +43,7 @@ function contentView({ personaNames, program }: RadioContent) {
 function Radio({ content, initial, onRemount }: { content: RadioContent; initial: RadioInitial; onRemount: () => void }) {
   const { textCtx, lateLabel, musicCredit } = useMemo(() => contentView(content), [content]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const { view, actions } = useStationSession(audioRef, DEBUG_CLOCK, content.program);
+  const { view, actions } = useStationSession(audioRef, DEBUG_CLOCK, content.program, content.dial);
   const slip = useRequestSlip(actions.stationNow);
   const storage = useMemo(() => createStorage(), []);
   const [guide, setGuide] = useState<GuideState>(INITIAL_GUIDE);
@@ -69,7 +68,7 @@ function Radio({ content, initial, onRemount }: { content: RadioContent; initial
 
   const radioState = view?.radioState ?? "off";
   const lamp = view?.lamp ?? lampOf("off");
-  const dial = view?.dial ?? STATION_FREQUENCY_TENTHS;
+  const dial = view?.dial ?? content.dial.station;
   const synced = view?.firstSyncDone ?? false;
   const theme = themeName(synced ? view!.themeFlag : initial.themeFlag);
   const text =
@@ -107,9 +106,9 @@ function Radio({ content, initial, onRemount }: { content: RadioContent; initial
       <RadioCabinet theme={theme} lamp={<OnAirLamp lamp={lamp} attr={lampAttr(radioState)} />} {...(theme === "late-night" ? { showLabel: lateLabel } : {})}>
         <div className="controls">
           <PowerSwitch on={sessionOn} onToggle={togglePower} />
-          <TuneInButton onTuneIn={tuneIn} active={sessionOn} />
+          <TuneInButton onTuneIn={tuneIn} active={sessionOn} stationFrequency={frequencyValue(content.dial.station, content.dial)} />
         </div>
-        <TuningDial value={dial} onChange={setDial} />
+        <TuningDial value={dial} onChange={setDial} spec={content.dial} unit={content.dialUnit} stationName={content.stationName} />
         <NowPlayingPanel text={text} itemType={itemType} previewClock={(view?.debugOffsetMs ?? 0) !== 0} />
         {condition && condition !== "empty-frequency" ? <HauntedNotice code={condition} onRetune={condition === "unknown" ? onRemount : undefined} /> : null}
         {view?.clockDegraded && condition !== "clock-degraded" ? <HauntedNotice code="clock-degraded" subtle /> : null}

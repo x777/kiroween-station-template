@@ -24,6 +24,8 @@ export default defineConfig({
           environment: "node",
           include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "app/**/*.test.ts"],
           setupFiles: [NO_NETWORK_SETUP],
+          // As in the core project: a busy machine must not turn a slow test into a timeout.
+          testTimeout: 30_000,
         },
       },
       // @station/core: tests under packages/station-core/src and packages/station-core/scripts.

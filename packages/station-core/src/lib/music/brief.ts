@@ -2,7 +2,6 @@
 // gets wrong falls back to a deterministic template brief. Pure apart from the injected provider.
 import { termMatcher } from "../dj/copy-validator";
 import { bannedSummary } from "../dj/content-rules";
-import { STATION_NAME } from "../dj/constants";
 import type { ContentRules, Persona } from "../dj/types";
 import type { LlmProvider } from "../providers/llm/types";
 import { createRng, hashSeed } from "../scheduler/prng";
@@ -78,7 +77,8 @@ function hasBanned(text: string, rules: ContentRules): boolean {
 export function briefViolations(c: BriefCandidate, blockId: BlockId, ctx: BriefContext): BriefCode[] {
   const codes = new Set<BriefCode>();
   const t = c.title;
-  const reserved = [STATION_NAME, ...ctx.reservedNames].map(titleKey).filter((n) => n !== "");
+  // The station's own name (ContentRules.stationName) is never a title, nor are the hosts' names.
+  const reserved = [ctx.rules.stationName ?? "", ...ctx.reservedNames].map(titleKey).filter((n) => n !== "");
   const titleWords = ` ${titleKey(t ?? "")} `;
   if (
     !t ||
@@ -168,7 +168,9 @@ export function briefRequest(slot: TrackSlot, persona: Persona | undefined, ctx:
   const avoidWords = usedTitleWords(ctx.usedTitles);
   const hint = slotHints(slot);
   const system = [
-    `You name and describe instrumental tracks for ${STATION_NAME}, a fictional radio station.`,
+    ctx.rules.stationName !== undefined
+      ? `You name and describe instrumental tracks for ${ctx.rules.stationName}, a fictional radio station.`
+      : "You name and describe instrumental tracks for a fictional radio station.",
     `This track plays in the ${slot.blockId} show${persona ? `, hosted by ${persona.displayName}. Host tone: ${persona.tone}` : "."}`,
     `Style: ${blockStyleFor(slot.blockId)}.`,
     "",

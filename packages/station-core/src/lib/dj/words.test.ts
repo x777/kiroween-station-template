@@ -11,9 +11,9 @@ import {
   MAX_WORDS_FOR_SEGMENT,
   MIN_WORDS_FOR_SEGMENT,
   SPEECH_WORDS_PER_MINUTE,
-  STATION_NAME,
   TTS_TIMEOUT_MS,
 } from "./constants";
+import { STATION_NAME } from "../../test/legacy-station";
 import { countWords, estimateDurationForWords, estimateDurationMs } from "./words";
 
 describe("DJ constants", () => {

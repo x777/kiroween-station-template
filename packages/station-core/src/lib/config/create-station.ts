@@ -8,6 +8,7 @@ import { buildContentRules, parseBannedTerms } from "../dj/content-rules";
 import { checkPersonas, parsePersona, personaFileName, type PersonaLoadError } from "../dj/persona";
 import type { ContentRules, Persona } from "../dj/types";
 import { indexManifest } from "../licenses/index-manifest";
+import { defaultDialUnit, dialSpecOf, type DialSpec } from "../radio/dial";
 import { CSS_VARS } from "../radio/palette";
 import type { ProgramContext } from "../radio/program";
 import { loadModerationRules, type ModerationRules } from "../requests/moderation";
@@ -18,7 +19,8 @@ import type { BlockConfig } from "../scheduler/types";
 import { normalizedGridOf } from "./block-grid";
 import { configError, StationConfigError } from "./errors";
 import { parseStationLines } from "./lines-file";
-import type { ConfigError, PaletteTokens, PersonaConfig, SkinConfig, StationConfig, StationContent, ValidStationConfig } from "./schema";
+import { personaJson } from "./persona-merge";
+import type { ConfigError, PaletteTokens, SkinConfig, StationConfig, StationContent, ValidStationConfig } from "./schema";
 import { describeValue, fieldPath, validateStationConfig } from "./validate";
 
 /** The skin as the UI reads it: palettes, their CSS custom properties, fonts, effects and copy. */
@@ -39,6 +41,12 @@ export interface Station {
   personas: Persona[];
   /** personaId → fictional display name. */
   personaNames: Readonly<Record<string, string>>;
+  /** The station's dial as the dial functions take it, with the core's page step when the config names none. */
+  dial: DialSpec;
+  /** The unit the dial prints: skin.copy.labels.dialUnit (such as "kc"), else "MHz" on FM and "kHz" on AM. */
+  dialUnit: string;
+  /** identity.name: the name the dial reads out and the DJ copy may quote. */
+  stationName: string;
   rules: ContentRules;
   skin: ResolvedSkin;
   /** The content the Request_API route handlers read. */
@@ -52,27 +60,9 @@ const get = (o: unknown, key: string): unknown => (isObj(o) && Object.prototype.
 const quote = (s: string) => JSON.stringify(s);
 const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
-/**
- * The persona JSON that parsePersona validates, merged from the config (displayName, character as tone, promptStyle,
- * voice) and the persona's lines file (fallbackLines, requestRead). parsePersona, checkPersonas and buildCopyPrompt
- * stay unchanged, so the DJ core never learns that a station keeps its persona in two places.
- */
-export function personaJson(persona: PersonaConfig, lines: unknown, blockId: string): Record<string, unknown> {
-  const voices: Record<string, string> = {};
-  if (persona.voice.piper !== undefined) voices.piper = persona.voice.piper;
-  if (persona.voice.cloudflare !== undefined) voices.cloudflare = persona.voice.cloudflare;
-  return {
-    personaId: persona.id,
-    blockId,
-    displayName: persona.displayName,
-    tone: persona.character,
-    styleRules: [...persona.promptStyle.styleRules],
-    maxWords: persona.promptStyle.maxWords,
-    fallbackLines: get(lines, "fallbackLines"),
-    requestRead: get(lines, "requestRead"),
-    voices,
-  };
-}
+// The persona merge lives in persona-merge.ts, which the scripts and test helpers share; re-exported for callers of
+// createStation's module.
+export { personaJson };
 
 /** A parser's "<where>: <why>" error as a Field_Path into the content, such as `content.playlist.entries[3]`. */
 function contentError(err: unknown, label: string, path: string): ConfigError {
@@ -244,7 +234,9 @@ export function createStation(input: { config: StationConfig; content: StationCo
     throw new StationConfigError(errors, "The station content");
   }
 
-  const rules = buildContentRules(content.voiceRules ?? "", banned.value);
+  // The station's name rides with its Content_Rules: the copy prompt names it and the Copy_Validator lets copy quote
+  // it (station-template task 9.6; Req 2.1).
+  const rules = buildContentRules(content.voiceRules ?? "", banned.value, config.identity.name);
   const licenses = indexManifest(manifest);
   const base = { seed: config.seed, playlist, manifest, segments, blockConfig };
   return {
@@ -252,6 +244,9 @@ export function createStation(input: { config: StationConfig; content: StationCo
     program: { base, overlay: { licenses, blockConfig, playlist }, resolve: { licenses, blockConfig } },
     personas,
     personaNames: Object.freeze(Object.fromEntries(config.personas.map((p) => [p.id, p.displayName]))),
+    dial: dialSpecOf(config.dial),
+    dialUnit: config.skin.copy.labels.dialUnit ?? defaultDialUnit(config.dial.band),
+    stationName: config.identity.name,
     rules,
     skin: resolveSkin(config.skin),
     requests: { personas, rules, moderation, blockConfig, playlist, licenses, base },
