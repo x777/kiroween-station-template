@@ -61,13 +61,13 @@ export async function setup(options: SetupOptions = {}): Promise<number> {
     const fit = m.sizeBytes <= sel.budget.bytes ? "fits" : "too large";
     log(`  ${m.name.padEnd(36)} ${formatBytes(m.sizeBytes).padStart(8)}  ${e === "ok" ? fit : `skipped (${e})`}`);
   }
-  if (!isAutoModel(env.OLLAMA_MODEL)) log(`Note: OLLAMA_MODEL=${env.OLLAMA_MODEL!.trim()} is set, so dj:generate uses it instead of the pick below.`);
+  if (!isAutoModel(env.OLLAMA_MODEL)) log(`Note: OLLAMA_MODEL=${env.OLLAMA_MODEL!.trim()} is set, so npm run generate uses it instead of the pick below.`);
   if (!sel.ok) {
     log(`No model selected: ${sel.reason}.`);
     return 1;
   }
   if (sel.source === "installed") {
-    log(`Selected: ${sel.model} (${formatBytes(sel.sizeBytes)}, installed). Run "npm run dj:generate" with LLM_PROVIDER=ollama.`);
+    log(`Selected: ${sel.model} (${formatBytes(sel.sizeBytes)}, installed). Run "npm run generate -w apps/<station>" with LLM_PROVIDER=ollama.`);
     if (sel.upgrade) log(`Hint: ${sel.upgrade.name} (${formatBytes(sel.upgrade.sizeBytes)}, ${sel.upgrade.license}) also fits: "ollama pull ${sel.upgrade.name}".`);
     return 0;
   }
@@ -81,7 +81,7 @@ export async function setup(options: SetupOptions = {}): Promise<number> {
     log(`"ollama pull ${sel.model}" failed (exit ${code}).`);
     return 1;
   }
-  log(`Pulled ${sel.model}. Run "npm run dj:generate" with LLM_PROVIDER=ollama.`);
+  log(`Pulled ${sel.model}. Run "npm run generate -w apps/<station>" with LLM_PROVIDER=ollama.`);
   return 0;
 }
 

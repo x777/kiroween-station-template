@@ -38,7 +38,7 @@ export function createLlmProvider(env: Env, log: (msg: string) => void, deps: { 
       return new MockLlmProvider();
     }
     if (isAutoModel(env.OLLAMA_MODEL)) {
-      log("Warning: LLM_PROVIDER=ollama needs OLLAMA_MODEL, which is not set or not resolved (auto-selection runs in npm run dj:generate); using the mock LLM.");
+      log("Warning: LLM_PROVIDER=ollama needs OLLAMA_MODEL, which is not set or not resolved (auto-selection runs in npm run generate); using the mock LLM.");
       return new MockLlmProvider();
     }
     const model = env.OLLAMA_MODEL!.trim();

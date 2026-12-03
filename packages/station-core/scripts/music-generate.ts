@@ -304,7 +304,7 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
     const c = out.report.counts;
     log(`music:generate done (seed "${args.seed}", llm ${llm.name}, music ${out.report.providers.music}): ${c.written} written, ${c.failed} failed, ${c.templateBriefs} template briefs.`);
     if (out.removeFiles.length) log(`Removed ${out.removeFiles.length} replaced file(s).`);
-    if (c.written > 0) log('Next: "npm run dj:generate" writes an intro for each new track.');
+    if (c.written > 0) log('Next: "npm run generate -w apps/<station>" writes an intro for each new track (this replaced "npm run dj:generate").');
     return c.written > 0 ? 0 : 1;
   };
   if (options.music) return renderWith(options.music);
