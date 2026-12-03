@@ -9,6 +9,8 @@ next-env.d.ts
 
 # tests
 coverage
+# Vitest JSON report from every `npm test`, read by `npm run test:baseline`
+test-results/
 
 # secrets (commit .env.example only)
 .env

@@ -11,10 +11,10 @@
     },
     {
       "name": "Full check after spec task",
-      "description": "After a spec task completes, run typecheck, lint, license/.kiro guards and the test suite.",
+      "description": "After a spec task completes, run npm run check: typecheck, lint, guards, the test suite, the baseline check (test:baseline) and the production build.",
       "trigger": "PostTaskExec",
       "action": { "type": "command", "command": "npm run check --silent" },
-      "timeout": 300,
+      "timeout": 600,
       "enabled": true
     }
   ]

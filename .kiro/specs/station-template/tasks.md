@@ -8,31 +8,31 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
 
 ## Tasks
 
-- [ ] 0. Capture the Baseline_Test_Set
-  - [ ] 0.1 Write the Vitest JSON report on every `npm test`
+- [x] 0. Capture the Baseline_Test_Set
+  - [x] 0.1 Write the Vitest JSON report on every `npm test`
     - Root `vitest.config.mts`: reporters `default` and `json`, with the JSON report at `test-results/vitest.json`, so one test run per check feeds `test:baseline`
     - `.gitignore` adds `test-results/`
     - _Requirements: 17.3_
-  - [ ] 0.2 Write `scripts/test-baseline/verify.mjs`
+  - [x] 0.2 Write `scripts/test-baseline/verify.mjs`
     - Verify mode: map each `baseline.json` entry's `file` through `moves.json` in order (a path ending in `/` maps a folder prefix) and require a passed result with the same `fullName` in the mapped file; count duplicate titles per file so `it.each` rows are not lost
     - A missing, skipped, todo or failing entry exits 1 and prints the test with its old and mapped path; success prints found and passed against the baseline plus the count of tests outside it
     - Capture mode writes `{ capturedOn, tests: [{ file, fullName }] }` from the report, with repo-relative POSIX paths
     - _Requirements: 17.3, 17.4_
-  - [ ] 0.3 Capture `baseline.json` and an empty `moves.json`
+  - [x] 0.3 Capture `baseline.json` and an empty `moves.json`
     - Capture from two consecutive `npm test` runs and diff them before freezing `scripts/test-baseline/baseline.json`: 458 entries, none skipped or todo
     - `scripts/test-baseline/moves.json` starts as `[]`
     - _Requirements: 17.3_
-  - [ ] 0.4 Write tests for `verify.mjs` with fake reports
+  - [x] 0.4 Write tests for `verify.mjs` with fake reports
     - `scripts/test-baseline/verify.test.ts`: all-pass, one missing, one skipped, one renamed through a `moves.json` row, and duplicate `it.each` titles; assert the exit code and the printed paths
     - Written after 0.3, so it counts as a new test on top of the 458
     - _Requirements: 17.4_
-  - [ ] 0.5 Add `test:baseline` and the full `check`
+  - [x] 0.5 Add `test:baseline` and the full `check`
     - Root `package.json`: `test:baseline` = `node scripts/test-baseline/verify.mjs`; `check` = `typecheck && lint && guards && test && test:baseline && build`
     - _Requirements: 1.7, 17.2_
-  - [ ] 0.6 Raise the PostTaskExec timeout to 600 s
+  - [x] 0.6 Raise the PostTaskExec timeout to 600 s
     - `.kiro/hooks/check-after-task.json`, "Full check after spec task": timeout from 300 to 600 s; the PreTaskExec typecheck hook stays as it is
     - _Requirements: 17.2_
-  - [ ] 0.7 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 0.7 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - `baseline.json` holds 458 entries and `test:baseline` reports 458 of 458 passed
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.3, 17.4_

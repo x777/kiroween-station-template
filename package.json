@@ -15,8 +15,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:baseline": "node scripts/test-baseline/verify.mjs",
     "guards": "node scripts/hooks/run-guards.mjs all",
-    "check": "npm run typecheck && npm run lint && npm run guards && npm test",
+    "check": "npm run typecheck && npm run lint && npm run guards && npm test && npm run test:baseline && npm run build",
     "dj:generate": "tsx scripts/dj-generate.ts",
     "ollama:setup": "tsx scripts/ollama-setup.ts",
     "music:generate": "tsx scripts/music-generate.ts"
