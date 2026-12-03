@@ -19,6 +19,10 @@
 // 1. audio -> public/audio/music/, 2. content/licenses.json, 3. content/schedule/playlist.json,
 // 4. content/music/tracks.json + generation-report.json, 5. delete replaced files.
 //
+// On the generated tier the music comes from a ComfyUI on this machine at COMFYUI_HOST or music.comfyui.url. One that
+// runs is used and left running; with music.comfyui.installPath the script starts one for the render and stops it
+// again; without either, the mock renders (comfy-process.ts, station-template Req 10.3 to 10.5, 10.9 to 10.11).
+//
 // The station's station.config.ts (or a config injected into main) is validated first, and the loader's cross-file
 // checks run before any provider call or write (station-template task 9.5; Req 4.3, 7.1). The personas merge each
 // PersonaConfig with its lines file, and the voice rules are the station's content/dj/voice-rules.md (Req 7.2).
@@ -40,13 +44,15 @@ import type { TrackBrief } from "../src/lib/music/types";
 import { createLlmProvider } from "../src/lib/providers/llm/factory";
 import { resolveOllamaEnv, type OllamaPorts } from "../src/lib/providers/llm/ollama-select";
 import type { LlmProvider } from "../src/lib/providers/llm/types";
+import { comfyUiUrl } from "../src/lib/providers/music/comfyui";
 import { createMusicProvider } from "../src/lib/providers/music/factory";
 import type { MusicProvider, MusicRequest } from "../src/lib/providers/music/types";
 import { LEGACY_BLOCK_IDS, blockIdsOf } from "../src/lib/scheduler/block-grid";
 import { parseLicenseManifest, parsePlaylist } from "../src/lib/scheduler/load-inputs";
 import type { BlockId } from "../src/lib/scheduler/types";
+import { nodeComfyProcess, withComfyUi, type ComfyRun } from "./comfy-process";
 import { nodeOllamaPorts } from "./ollama-probe";
-import { loadWorkspaceEnv, stationDir } from "./station-arg";
+import { SCRIPTS_DIR, findWorkspaceRoot, loadWorkspaceEnv, stationDir } from "./station-arg";
 import { LEGACY_BLOCK_CONFIG_FILE, STATION_CONFIG_FILE, VOICE_RULES_FILE, contentDirOf, loadStationConfig, personaSources, readBlockConfig, stationProblems } from "./station-files";
 
 /** The generated-music catalog and report, relative to the station's content folder. */
@@ -122,6 +128,8 @@ export interface MusicMainOptions {
   llm?: LlmProvider;
   music?: MusicProvider;
   ollamaPorts?: OllamaPorts;
+  /** How ComfyUI is probed, started and stopped; defaults to real processes. */
+  comfy?: Pick<ComfyRun, "port" | "sleep" | "onInterrupt">;
   today?: string;
 }
 
@@ -221,7 +229,6 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
   const rules = buildContentRules(voiceRules, banned.value, config.identity.name);
 
   const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
-  const music = options.music ?? createMusicProvider({ ...env, MUSIC_PROVIDER: tier.generation }, log);
   const slots = planTracks(args.counts, args.seed);
   if (slots.length === 0) {
     log("music:generate: no tracks planned (every block's count is 0). Nothing was written.");
@@ -250,54 +257,82 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
     return 0;
   }
 
-  // Render.
-  if ("ready" in music && typeof (music as { ready?: unknown }).ready === "function") {
-    const ready = await (music as unknown as { ready(s: AbortSignal): Promise<{ ok: true } | { ok: false; reason: string }> }).ready(signal);
-    if (!ready.ok) {
-      log(`music:generate stopped before rendering: ${ready.reason}.`);
-      log("Start ComfyUI (C:\\ComfyUI_windows_portable\\run_nvidia_gpu.bat) and run the same command again; the briefs are saved.");
-      return 1;
+  /** Renders the tracks of `planned` with `music`, then commits the result. Returns the exit code. */
+  const renderWith = async (music: MusicProvider, planned = slots): Promise<number> => {
+    if ("ready" in music && typeof (music as { ready?: unknown }).ready === "function") {
+      const ready = await (music as unknown as { ready(s: AbortSignal): Promise<{ ok: true } | { ok: false; reason: string }> }).ready(signal);
+      if (!ready.ok) {
+        log(`music:generate stopped before rendering: ${ready.reason}.`);
+        log("Run npm run music:setup to see what is missing, then run the same command again; the briefs are saved.");
+        return 1;
+      }
     }
-  }
-  const out = await renderTracks(
-    {
-      slots,
-      briefs,
-      briefCodes: codes,
-      durationSec: args.seconds,
-      licencePolicy: LICENCE_POLICY,
-      licenses,
-      playlist,
-      catalog,
-      today: options.today ?? new Date().toISOString().slice(0, 10),
-      seed: args.seed,
-      replacePlaceholders: args.replacePlaceholders,
-      musicBriefs,
-      houseBand: config.music.houseBand,
-      stationName: config.identity.name,
-    },
-    { music: cachedMusic(music, root), llmName: llm.name, log },
-    signal,
-  );
+    const out = await renderTracks(
+      {
+        slots: planned,
+        briefs,
+        briefCodes: codes,
+        durationSec: args.seconds,
+        licencePolicy: LICENCE_POLICY,
+        licenses,
+        playlist,
+        catalog,
+        today: options.today ?? new Date().toISOString().slice(0, 10),
+        seed: args.seed,
+        replacePlaceholders: args.replacePlaceholders,
+        musicBriefs,
+        houseBand: config.music.houseBand,
+        stationName: config.identity.name,
+      },
+      { music: cachedMusic(music, root), llmName: llm.name, log },
+      signal,
+    );
 
-  // Commit.
-  for (const a of out.staged) {
-    mkdirSync(dirname(join(root, a.file)), { recursive: true });
-    writeFileSync(join(root, a.file), a.bytes);
-  }
-  writeText(root, `${content}/licenses.json`, `${JSON.stringify(out.licenses, null, 2)}\n`);
-  writeText(root, `${content}/schedule/playlist.json`, `${JSON.stringify(out.playlist, null, 2)}\n`);
-  writeText(root, catalogPath, serializeMusicCatalog(out.catalog));
-  writeText(root, `${content}/${REPORT_FILE}`, `${JSON.stringify(out.report, null, 2)}\n`);
-  for (const f of out.removeFiles) {
-    const p = join(root, f);
-    if (existsSync(p)) rmSync(p);
-  }
-  const c = out.report.counts;
-  log(`music:generate done (seed "${args.seed}", llm ${llm.name}, music ${out.report.providers.music}): ${c.written} written, ${c.failed} failed, ${c.templateBriefs} template briefs.`);
-  if (out.removeFiles.length) log(`Removed ${out.removeFiles.length} replaced file(s).`);
-  if (c.written > 0) log('Next: "npm run dj:generate" writes an intro for each new track.');
-  return c.written > 0 ? 0 : 1;
+    // Commit.
+    for (const a of out.staged) {
+      mkdirSync(dirname(join(root, a.file)), { recursive: true });
+      writeFileSync(join(root, a.file), a.bytes);
+    }
+    writeText(root, `${content}/licenses.json`, `${JSON.stringify(out.licenses, null, 2)}\n`);
+    writeText(root, `${content}/schedule/playlist.json`, `${JSON.stringify(out.playlist, null, 2)}\n`);
+    writeText(root, catalogPath, serializeMusicCatalog(out.catalog));
+    writeText(root, `${content}/${REPORT_FILE}`, `${JSON.stringify(out.report, null, 2)}\n`);
+    for (const f of out.removeFiles) {
+      const p = join(root, f);
+      if (existsSync(p)) rmSync(p);
+    }
+    const c = out.report.counts;
+    log(`music:generate done (seed "${args.seed}", llm ${llm.name}, music ${out.report.providers.music}): ${c.written} written, ${c.failed} failed, ${c.templateBriefs} template briefs.`);
+    if (out.removeFiles.length) log(`Removed ${out.removeFiles.length} replaced file(s).`);
+    if (c.written > 0) log('Next: "npm run dj:generate" writes an intro for each new track.');
+    return c.written > 0 ? 0 : 1;
+  };
+  if (options.music) return renderWith(options.music);
+
+  const create = (generation: string) => createMusicProvider({ ...env, MUSIC_PROVIDER: generation }, log, {}, config.music);
+  const address = comfyUiUrl(env, config.music.comfyui?.url);
+  /** Renders on the mock because no ComfyUI can be used. Test chords never replace a track that a model rendered. */
+  const fallBack = async (music: MusicProvider): Promise<number> => {
+    const rendered = new Set(catalog.tracks.filter((t) => !t.generator.startsWith("mock:")).map((t) => t.trackId));
+    const missing = slots.filter((slot) => !rendered.has(slot.trackId));
+    if (missing.length < slots.length) log(`Keeping ${slots.length - missing.length} track(s) that are already rendered.`);
+    return missing.length ? renderWith(music, missing) : 0;
+  };
+  if (tier.generation !== "comfyui") return renderWith(create(tier.generation));
+  // The factory says why an address that is not on this machine is not used; such an address is never probed.
+  if (!address.ok) return fallBack(create("comfyui"));
+  return withComfyUi(
+    {
+      generation: "comfyui",
+      url: address.url,
+      // COMFYUI_INSTALL_PATH does not override this yet: .env.example has to list it first.
+      installPath: config.music.comfyui?.installPath,
+      logFile: join(root, CACHE_DIR, "comfyui.log"),
+      log,
+      ...(options.comfy ?? { port: nodeComfyProcess(findWorkspaceRoot(SCRIPTS_DIR)) }),
+    },
+    (generation) => (generation === "mock" ? fallBack(create("mock")) : renderWith(create(generation))),
+  );
 }
 
 const isDirect = (() => {

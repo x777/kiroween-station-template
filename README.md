@@ -61,6 +61,7 @@ A mistake in a config stops the dev server and the build, and names the field: `
 | `npm test`, `npm run test:baseline` | All tests; then proof that the 458 tests from before the template still pass |
 | `npm run station:literals` | Update `station.literals.json` after you change a station's name, hosts or frequency |
 | `npm run ollama:setup` | Pick a local text model for this PC |
+| `npm run music:setup` | Install ComfyUI and the music model on this PC; `--dry-run` only prints the plan |
 
 | Run for one station, with `-w apps/<station>` | What it does |
 | --- | --- |
@@ -68,14 +69,20 @@ A mistake in a config stops the dev server and the build, and names the field: `
 | `npm run generate` | Write the hosts' segments (text, and speech when a voice is set up) |
 | `npm run generate:music` | Render music, for a station on the `generated` tier |
 
-PowerShell drops the `--` in `npm run x -- --flag`. The scripts also read flags the way npm passes them on, so `npm run generate:music -w apps/godwoken-air --briefs-only` works there too. Write values as `--name=value`.
+PowerShell drops the `--` in `npm run x -- --flag`. The scripts also read flags the way npm passes them on, so `npm run music:setup -- --dry-run` and `npm run music:setup --dry-run` both work. Write values as `--name=value`.
 
 ## Music
 
 `music.tier` in the config decides where music comes from. Listeners never need more than a browser.
 
 1. **`bundled` (the default).** Tracks in `public/audio/music/`, plus beds and short stingers the browser plays itself from note data, with no media file. Godwoken Air's beds are OLD HUNDREDTH, LASST UNS ERFREUEN and the opening of ST. ANNE.
-2. **`generated`.** `npm run generate:music` writes a brief per track and renders an instrumental with MiniMax-Music3 on a ComfyUI that you run on this machine. It needs the three Comfy-Org model files and takes about 15 minutes per track on an 8 GB GPU. An interrupted run resumes.
+2. **`generated`.** `npm run generate:music` writes a brief per track and renders an instrumental with MiniMax-Music3 on a ComfyUI on this machine. A track takes about 15 minutes on an 8 GB GPU, and an interrupted run resumes.
+   - A ComfyUI that is already running is used, and left running.
+   - Otherwise the command starts the one in `music.comfyui.installPath` and stops it when it is done. Keep that path out of commits.
+   - With neither, it says how to start ComfyUI and renders soft test chords for the tracks that are still missing.
+   - The address is `COMFYUI_HOST` in `.env.local`, else `music.comfyui.url`, else `http://127.0.0.1:8188`. It must be on this machine.
+
+**No ComfyUI yet?** `npm run music:setup` installs it and the three model files (14.3 GB) into the gitignored `.tools/` folder. Run it with `--dry-run` first to see every step. The model files download only with `--accept-model-licence`: read [the licence](https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE) before you use it. So far only the dry run has been tested.
 
 **The tracks are placeholders for now:** soft test tones, marked `"placeholder": true` in each `content/licenses.json`. The `notes` of every row say what to look for. To replace one, add the file, its licence row and its playlist entry with the measured length, and remove the placeholder. Music must be one of:
 
@@ -84,11 +91,6 @@ PowerShell drops the `--` in `npm run x -- --flag`. The scripts also read flags 
 - Generated, under its model's own licence. MiniMax-Music3 tracks are not claimed as CC0, because that check is still open (`.kiro/steering/licensing.md`).
 
 `npm run guards` fails on anything else.
-
-**Next steps, not built yet:**
-
-- `npm run music:setup`, a one-command install of ComfyUI and the model. Until then, install ComfyUI yourself and set `MUSIC_PROVIDER=comfyui`.
-- Starting and stopping ComfyUI from `generate:music`, and reading its address from `music.comfyui`. Until then, start it first; `COMFYUI_HOST` sets the address.
 
 ## Hosts and segments
 

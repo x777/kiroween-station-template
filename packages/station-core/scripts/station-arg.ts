@@ -61,7 +61,7 @@ export function findWorkspaceRoot(from: string, read: ReadText = readIfExists): 
 export const envFilesOf = (workspaceRoot: string): string[] => [".env.local", ".env"].map((name) => join(workspaceRoot, name));
 
 /** This scripts folder: where the walk up to the workspace root starts by default. */
-const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
+export const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
 
 export interface EnvPorts {
   /** Where the walk up to the workspace root starts; defaults to this scripts folder. */

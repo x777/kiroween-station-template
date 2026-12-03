@@ -42,22 +42,29 @@ export interface ComfyUiDeps {
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
-/** Base URL of a server on this machine only: localhost, 127.x.x.x or ::1 (Req 2.5). */
-export function parseLocalUrl(raw: string | undefined, fallback = COMFYUI_DEFAULT_URL): { ok: true; url: string } | { ok: false; reason: string } {
+export type LocalUrl = { ok: true; url: string } | { ok: false; reason: string };
+
+/** Base URL of a server on this machine only: localhost, 127.x.x.x or ::1 (Req 2.5). `setting` names the value in a reason. */
+export function parseLocalUrl(raw: string | undefined, fallback = COMFYUI_DEFAULT_URL, setting = "COMFYUI_HOST"): LocalUrl {
   const text = (raw ?? "").trim() || fallback;
   let u: URL;
   try {
     u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `http://${text}`);
   } catch {
-    return { ok: false, reason: "COMFYUI_HOST is not a valid URL" };
+    return { ok: false, reason: `${setting} is not a valid URL` };
   }
-  if (u.protocol !== "http:" && u.protocol !== "https:") return { ok: false, reason: "COMFYUI_HOST must use http or https" };
+  if (u.protocol !== "http:" && u.protocol !== "https:") return { ok: false, reason: `${setting} must use http or https` };
   const host = u.hostname.toLowerCase();
   const loopback = host === "localhost" || host === "[::1]" || (LOOPBACK_V4.test(host) && host.split(".").every((p) => Number(p) <= 255));
-  if (!loopback) return { ok: false, reason: "COMFYUI_HOST must point at this machine (localhost, 127.x.x.x or ::1)" };
-  if (u.username || u.password) return { ok: false, reason: "COMFYUI_HOST must not contain credentials" };
+  if (!loopback) return { ok: false, reason: `${setting} must point at this machine (localhost, 127.x.x.x or ::1)` };
+  if (u.username || u.password) return { ok: false, reason: `${setting} must not contain credentials` };
   const port = u.port || (new URL(fallback).port ?? "");
   return { ok: true, url: `${u.protocol}//${host}${port ? `:${port}` : ""}` };
+}
+
+/** Where ComfyUI answers: COMFYUI_HOST, else the station's music.comfyui.url, else the default (station-template Req 10.3). */
+export function comfyUiUrl(env: Readonly<Record<string, string | undefined>>, configUrl?: string): LocalUrl {
+  return env.COMFYUI_HOST?.trim() ? parseLocalUrl(env.COMFYUI_HOST) : parseLocalUrl(configUrl, COMFYUI_DEFAULT_URL, "music.comfyui.url");
 }
 
 /** The MiniMax-Music3 text-to-music graph in ComfyUI API format (same nodes as the official template). */

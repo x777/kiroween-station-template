@@ -21,6 +21,7 @@
     "guards": "node scripts/hooks/run-guards.mjs all",
     "check": "npm run typecheck && npm run lint && npm run guards && npm test && npm run test:baseline && npm run build",
     "ollama:setup": "tsx packages/station-core/scripts/ollama-setup.ts",
+    "music:setup": "tsx packages/station-core/scripts/music-setup.ts",
     "station:literals": "tsx scripts/station-literals.ts"
   },
   "devDependencies": {

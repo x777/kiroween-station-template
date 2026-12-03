@@ -1,6 +1,7 @@
 // The music tier (station-template Req 10.1 to 10.3, 10.8). The tier decides only what the scripts produce: listeners
 // always hear committed files plus recipes rendered in the browser. Pure.
 import type { MusicConfig, MusicTier } from "../config/schema";
+import { safeValue } from "../providers/llm/factory";
 
 export interface MusicTierPlan {
   tier: MusicTier;
@@ -21,5 +22,5 @@ export function selectMusicTier(config: Pick<MusicConfig, "tier">, env: Readonly
   const provider = (env.MUSIC_PROVIDER ?? "").trim().toLowerCase();
   if (provider === "mock") return plan("generated", "mock", "Music tier: generated, on the mock (MUSIC_PROVIDER=mock).");
   if (provider === "" || provider === "comfyui") return plan("generated", "comfyui", "Music tier: generated, on a local ComfyUI.");
-  return plan("generated", "comfyui", "Warning: MUSIC_PROVIDER is not comfyui or mock; using a local ComfyUI for the generated tier.");
+  return plan("generated", "comfyui", `Warning: MUSIC_PROVIDER=${safeValue(env.MUSIC_PROVIDER!, env)} is not comfyui or mock; using a local ComfyUI for the generated tier.`);
 }

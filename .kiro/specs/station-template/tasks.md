@@ -601,25 +601,25 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
   - [x] 17.3 Run every guard mode
     - `npm run guards`, then `node scripts/hooks/run-guards.mjs <mode>` for `license`, `gitignore`, `dj`, `requests`, `radio`, `neutrality` and `apps`
     - _Requirements: 2.2, 12.1, 13.5_
-  - [ ] 17.4 Check that the setup dry run is inert
+  - [x] 17.4 Check that the setup dry run is inert
     - `npm run music:setup --dry-run` prints the ordered plan, and `git status --porcelain` is the same before and after
     - _Requirements: 11.3, 18.4_
   - [ ] 17.5 Check the hooks by hand
     - Saving a `.ts` file runs tests-on-save; a media file without a row fails license-guard in each app (remove it afterwards); the PostTaskExec "Full check after spec task" finishes within 600 s (time it once, and raise the timeout rather than drop a stage)
     - _Requirements: 12.1, 17.2_
-  - [ ] 17.6 Review the open items
+  - [x] 17.6 Review the open items
     - Go through "## Open items" 1 to 11 in `design.md`, note which remain open and which fallback holds, and carry the result into the usage-log row
     - _Requirements: 12.3, 13.4_
   - [x] 17.7 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 18. Usage-log row
-  - [ ] 18.1 Append one row to the usage log
+- [x] 18. Usage-log row
+  - [x] 18.1 Append one row to the usage log
     - Insert one row into the Log table of `docs/04-KIRO-USAGE-LOG.md`, directly after the last filled row and above the empty template rows, with the real counts from task 17 (458 of 458 baseline tests, the new tests, the 13 properties, both builds, the guard modes) and the open items that remain; change nothing else
     - `git diff docs/04-KIRO-USAGE-LOG.md` shows exactly one added line and no removed line
     - _Requirements: 19.4_
-  - [ ] 18.2 Gate GK green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 18.2 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
