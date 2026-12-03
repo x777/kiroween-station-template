@@ -65,7 +65,7 @@ function approvedFill(def: NormalizedBlock, licenses: LicenseIndex): FillAsset[]
   for (const bed of beds) {
     if (!bed || typeof bed.file !== "string" || !Number.isInteger(bed.durationMs) || bed.durationMs <= 0) continue;
     const kind = licenses.row(bed.file)?.kind;
-    if (kind !== "ident" && kind !== "sfx" && kind !== "dj") continue;
+    if (kind !== "ident" && kind !== "sfx" && kind !== "dj" && kind !== "bed") continue;
     if (!licenses.isApproved(bed.file, kind)) continue;
     out.push({ file: bed.file, type: kind === "ident" ? "ident" : "bed", durationMs: bed.durationMs });
   }
@@ -151,7 +151,7 @@ export function buildSchedule(inputs: ScheduleInputs): BuildResult {
  */
 export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly BlockInterval[]): BuildResult {
   const config = normalizeBlocks(inputs.blockConfig);
-  const licenses = indexManifest(inputs.manifest);
+  const licenses = indexManifest(inputs.manifest, inputs.licencePolicy);
   const { approved, excluded } = partitionPlaylist(inputs.playlist, licenses, config.blocks.map((b) => b.blockId));
   const rng = createRng(inputs.scheduleDate, inputs.seed);
   const dayStart = midnightUtc(inputs.scheduleDate);

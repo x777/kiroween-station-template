@@ -1,19 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "plugins": [{ "name": "next" }],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "**/*.mts",
-    "scripts/**/*.mjs",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
-  "exclude": ["node_modules", "packages/**", "apps/**"]
+  "include": ["scripts/**/*.ts", "scripts/**/*.mjs", "vitest.config.mts"],
+  "exclude": ["node_modules"]
 }

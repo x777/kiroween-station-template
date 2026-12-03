@@ -1,4 +1,5 @@
 // Segment_Manifest_Codec (Req 9.1, 9.2, 9.7 to 9.9).
+import { LEGACY_BLOCK_IDS } from "../scheduler/block-grid";
 import type { BlockId } from "../scheduler/types";
 import type { DjSegmentGenerator, DjSegmentManifest, DjSegmentRow } from "./types";
 
@@ -13,16 +14,19 @@ export class SegmentManifestParseError extends Error {
   }
 }
 
-const BLOCK_IDS: readonly BlockId[] = ["evening", "late-night"];
-const LLM_NAMES = ["cloudflare", "groq", "gemini", "ollama", "mock", "fallback"];
+/** Who may have written a row's copy (CopySource): `lines` is an owner-verified line of the station. */
+const LLM_NAMES = ["cloudflare", "groq", "gemini", "ollama", "mock", "fallback", "lines"];
 const TTS_NAMES = ["cloudflare", "piper", "mock", "none"];
 const STRING_FIELDS = ["segmentId", "personaId", "kind", "assetFile", "text"] as const;
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => !!x && typeof x === "object" && !Array.isArray(x);
 
-/** Parse a manifest document. Throws SegmentManifestParseError naming `segments[<i>].<field>`. */
-export function parseDjSegmentManifest(json: string): DjSegmentManifest {
+/**
+ * Parse a manifest document. Throws SegmentManifestParseError naming `segments[<i>].<field>`. `blockIds` are the blocks
+ * of the station's grid; the legacy evening and late-night by default.
+ */
+export function parseDjSegmentManifest(json: string, blockIds: readonly BlockId[] = LEGACY_BLOCK_IDS): DjSegmentManifest {
   let doc: unknown;
   try {
     doc = JSON.parse(json);
@@ -39,7 +43,7 @@ export function parseDjSegmentManifest(json: string): DjSegmentManifest {
     if (!isObj(s)) throw new SegmentManifestParseError(`segments[${i}]: must be an object`, i);
     for (const f of STRING_FIELDS) if (typeof s[f] !== "string") fail(f, "must be a string");
     if (!Number.isInteger(s.durationMs) || (s.durationMs as number) <= 0) fail("durationMs", "must be a positive integer");
-    if (!BLOCK_IDS.includes(s.blockId as BlockId)) fail("blockId", `must be one of ${BLOCK_IDS.join(", ")}`);
+    if (!blockIds.includes(s.blockId as BlockId)) fail("blockId", `must be one of ${blockIds.join(", ")}`);
     const row: DjSegmentRow = {
       segmentId: s.segmentId as string,
       personaId: s.personaId as string,

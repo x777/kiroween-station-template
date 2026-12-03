@@ -1,0 +1,27 @@
+{
+  "fallbackLines": {
+    "intro": [
+      "This is Amos Whitlock, keeping the vigil on Godwoken Air. The candle is steady and the house is still. Rest a while, and listen.",
+      "You have company tonight. This is Godwoken Air, and Amos Whitlock is here with you. We will have a quiet hymn now."
+    ],
+    "back-announce": [
+      "Let the last note settle. This is Amos Whitlock on Godwoken Air. There is no hurry here. Another hymn is ready when you are.",
+      "Thank you for keeping watch with us. This is Godwoken Air. Be at peace, and stay for the next hymn if you can."
+    ],
+    "station-ident": [
+      "This is Godwoken Air, W9XGA, through the quiet hours. Amos Whitlock is at the desk, with a candle lit for you until morning.",
+      "You are listening to the vigil on Godwoken Air. Wherever you are resting, may you find comfort in the music. Morning is coming."
+    ],
+    "hand-off": [
+      "Thank you, Ruth. This is Amos Whitlock with The Vigil on Godwoken Air. We light one candle now, and we wait together for the morning.",
+      "The evening program has gone home to rest. This is The Vigil on Godwoken Air, and I am Amos Whitlock. Come and sit with us in the quiet."
+    ]
+  },
+  "requestRead": {
+    "withDedication": [
+      "A letter from {name}. It says: {dedication}. We will keep it close. This is {title} by {artist}."
+    ],
+    "withoutDedication": ["{name} is awake and has asked for a hymn. This is {title} by {artist}."],
+    "closingLine": "Thank you for writing to the vigil on Godwoken Air. May you rest well, and wake to a bright morning."
+  }
+}

@@ -11,7 +11,7 @@ describe("debug clock flag (Req 13.3, 13.5)", () => {
   });
 
   it(".env.example lists NEXT_PUBLIC_DEBUG_CLOCK=false", () => {
-    const env = readFileSync(join(ROOT, ".env.example"), "utf8");
+    const env = readFileSync(join(ROOT, "env.example"), "utf8");
     expect(env).toMatch(/^NEXT_PUBLIC_DEBUG_CLOCK=false\s*$/m);
   });
 });

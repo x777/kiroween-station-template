@@ -1,11 +1,12 @@
-// station-template task 3.3 (Req 17.4, 17.5): the DJ content helper finds the repository root by walking up from its
-// own file to the package.json that declares `workspaces`, not from process.cwd(), so the core's tests read the same
-// content whether Vitest starts in the repo root or in packages/station-core.
+// station-template tasks 9.3 and 10.2 (Req 7.2, 17.5): the DJ content helper reads the frozen legacy station, with its own
+// voice rules, from its fixture folder rather than from process.cwd() or a live app.
 import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { findWorkspaceRoot, type ReadText } from "../../scripts/station-arg";
 import { stripFrontMatter } from "../lib/dj/content-rules";
-import { ROOT, VOICE_RULES_PATH, committedContent, findWorkspaceRoot, readJson, type ReadText } from "./dj-content";
+import { ROOT, VOICE_RULES_PATH, committedContent } from "./dj-content";
 
 describe("dj-content reads the station's own voice rules (station-template task 9.3, Req 7.2)", () => {
   it("from content/dj/voice-rules.md, which holds no steering front matter", () => {
@@ -21,10 +22,10 @@ describe("dj-content reads the station's own voice rules (station-template task 
 /** A fake file system: absolute path -> file text. */
 const filesAt = (files: Record<string, string>): ReadText => (file) => files[file];
 
-describe("dj-content finds the workspace root from its own file", () => {
-  it("ROOT is the folder whose package.json declares the workspaces, above the core package", () => {
-    expect(readJson("package.json")).toMatchObject({ workspaces: expect.arrayContaining(["packages/*", "apps/*"]) });
-    expect(existsSync(join(ROOT, "packages/station-core/package.json"))).toBe(true);
+describe("the legacy station folder and the workspace root", () => {
+  it("ROOT is the fixture's station folder, with its content and audio", () => {
+    expect(ROOT).toBe(join(dirname(fileURLToPath(import.meta.url)), "fixtures", "legacy-station"));
+    for (const rel of ["station.config.ts", "content/licenses.json", "public/audio/music"]) expect(existsSync(join(ROOT, rel)), rel).toBe(true);
   });
 
   it("walks up past a member's package.json and an unparsable one to the workspaces root", () => {

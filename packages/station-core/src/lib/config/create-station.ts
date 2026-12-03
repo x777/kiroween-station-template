@@ -8,6 +8,9 @@ import { buildContentRules, parseBannedTerms } from "../dj/content-rules";
 import { checkPersonas, parsePersona, personaFileName, type PersonaLoadError } from "../dj/persona";
 import type { ContentRules, Persona } from "../dj/types";
 import { indexManifest } from "../licenses/index-manifest";
+import { LICENCE_POLICY } from "../licenses/policy";
+import { buildRecipe, isProceduralKey, proceduralKey } from "../procedural/build-recipe";
+import type { ProceduralRecipe } from "../procedural/types";
 import { radioLookOf, type RadioContent } from "../radio/content";
 import { dialSpecOf } from "../radio/dial";
 import { CSS_VARS } from "../radio/palette";
@@ -21,7 +24,8 @@ import { normalizedGridOf } from "./block-grid";
 import { configError, StationConfigError } from "./errors";
 import { parseStationLines } from "./lines-file";
 import { personaJson } from "./persona-merge";
-import type { ConfigError, PaletteTokens, SkinConfig, StationConfig, StationContent, ValidStationConfig } from "./schema";
+import type { ConfigError, PaletteTokens, SkinConfig, StationConfig, StationContent, TuneFile, ValidStationConfig } from "./schema";
+import { parseTuneFile } from "./tune-file";
 import { describeValue, fieldPath, validateStationConfig } from "./validate";
 
 /** The skin as the UI reads it: palettes, their CSS custom properties, fonts, effects and copy. */
@@ -166,6 +170,44 @@ function checkPlaylistBlocks(playlist: unknown, gridIds: ReadonlySet<string>, er
   return ok;
 }
 
+/**
+ * The recipes of music.procedural, by asset key, and the check that every `procedural:` bed names one and has its exact
+ * length (Req 10.2). A bed the browser renders has no file to measure, so the recipe is its measure.
+ */
+function loadRecipes(config: ValidStationConfig, content: StationContent, errors: ConfigError[]): Record<string, ProceduralRecipe> {
+  const recipes: Record<string, ProceduralRecipe> = {};
+  const failed = new Set<string>();
+  for (const list of ["beds", "stingers"] as const) {
+    (config.music.procedural?.[list] ?? []).forEach((preset, i) => {
+      const key = proceduralKey(preset.id);
+      const path = `${fieldPath(`music.procedural.${list}`, i)}.tuneFile`;
+      let tune: TuneFile | undefined;
+      if (preset.style === "tune") {
+        const json = get(content.tunes, preset.tuneFile);
+        const parsed = json === undefined ? undefined : parseTuneFile(json);
+        if (!parsed) errors.push(configError(path, `${quote(preset.tuneFile)} is missing from the station content.`));
+        else if (!parsed.ok) for (const e of parsed.errors) errors.push(configError(path, sentence(`${preset.tuneFile} ${e}`)));
+        else tune = parsed.tune;
+        if (!tune) {
+          failed.add(key);
+          return;
+        }
+      }
+      recipes[key] = buildRecipe({ preset, ...(tune ? { tune } : {}) });
+    });
+  }
+  config.blocks.forEach((block, b) =>
+    block.beds.forEach((bed, i) => {
+      if (!isProceduralKey(bed.file) || failed.has(bed.file)) return;
+      const path = `${fieldPath("blocks", b)}.beds[${i}]`;
+      const recipe = Object.hasOwn(recipes, bed.file) ? recipes[bed.file] : undefined;
+      if (!recipe) errors.push(configError(`${path}.file`, `${quote(bed.file)} is not a preset of music.procedural.`));
+      else if (recipe.totalMs !== bed.durationMs) errors.push(configError(`${path}.durationMs`, `${bed.durationMs} does not match ${bed.file} (${recipe.totalMs} ms).`));
+    }),
+  );
+  return recipes;
+}
+
 function loadModeration(config: ValidStationConfig, content: StationContent, errors: ConfigError[]): ModerationRules | undefined {
   const file = config.requests.moderationFile;
   if (content.moderation === undefined) {
@@ -215,6 +257,7 @@ export function createStation(input: { config: StationConfig; content: StationCo
 
   const personas = blockConfig ? loadPersonas(config, content, blockConfig, errors) : undefined;
   checkLinesFiles(config, content, errors);
+  const recipes = loadRecipes(config, content, errors);
 
   const banned = parseBannedTerms(content.bannedTerms);
   if (!banned.ok) for (const e of banned.errors) errors.push(contentError(new Error(e), "banned-terms", "content.bannedTerms"));
@@ -232,8 +275,8 @@ export function createStation(input: { config: StationConfig; content: StationCo
   // The station's name rides with its Content_Rules: the copy prompt names it and the Copy_Validator lets copy quote
   // it (station-template task 9.6; Req 2.1).
   const rules = buildContentRules(content.voiceRules ?? "", banned.value, config.identity.name);
-  const licenses = indexManifest(manifest);
-  const base = { seed: config.seed, playlist, manifest, segments, blockConfig };
+  const licenses = indexManifest(manifest, LICENCE_POLICY);
+  const base = { seed: config.seed, playlist, manifest, segments, blockConfig, licencePolicy: LICENCE_POLICY };
   return {
     ...radioLookOf(config),
     config,
@@ -242,6 +285,7 @@ export function createStation(input: { config: StationConfig; content: StationCo
     personaNames: Object.freeze(Object.fromEntries(config.personas.map((p) => [p.id, p.displayName]))),
     // The station's dial, with the core's page step when the config names none.
     dial: dialSpecOf(config.dial),
+    recipes,
     rules,
     skin: resolveSkin(config.skin),
     requests: { personas, rules, moderation, blockConfig, playlist, licenses, base, requestRules: requestRulesOf(config) },

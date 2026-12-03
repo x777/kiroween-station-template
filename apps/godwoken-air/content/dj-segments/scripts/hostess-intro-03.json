@@ -1,0 +1,9 @@
+{
+  "segmentId": "hostess-intro-03",
+  "personaId": "hostess",
+  "blockId": "all-hallows-eve",
+  "kind": "intro",
+  "text": "This is Godwoken Air. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Right here with you.",
+  "mentions": [],
+  "provider": "mock"
+}

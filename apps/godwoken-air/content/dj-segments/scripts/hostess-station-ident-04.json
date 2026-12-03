@@ -1,0 +1,9 @@
+{
+  "segmentId": "hostess-station-ident-04",
+  "personaId": "hostess",
+  "blockId": "all-hallows-eve",
+  "kind": "station-ident",
+  "text": "This is Godwoken Air. The signal is warm and steady. Stay close to the dial. Thank you for tuning in. More music soon.",
+  "mentions": [],
+  "provider": "mock"
+}

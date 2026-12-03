@@ -1,4 +1,5 @@
 import type { EpochMs } from "../clock/types";
+import type { LicencePolicy } from "../licenses/policy";
 import type { LicenseIndex, LicenseManifest } from "../licenses/types";
 
 export type { EpochMs };
@@ -164,6 +165,8 @@ export interface ScheduleInputs {
   manifest: LicenseManifest;
   segments: SegmentManifest;
   blockConfig: BlockConfig;
+  /** Which licences may air (createStation passes LICENCE_POLICY); absent: the rules from before the station template. */
+  licencePolicy?: LicencePolicy;
   /** Previous day's last item when it overran midnight (Req 2.5, 3.3). */
   carryOverItem?: ScheduleItem;
 }

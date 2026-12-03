@@ -1,0 +1,9 @@
+{
+  "segmentId": "day-host-station-ident-06",
+  "personaId": "day-host",
+  "blockId": "lunch-and-learn",
+  "kind": "station-ident",
+  "text": "This is Kiro Community Radio. Stay close to the dial. Thank you for tuning in. The signal is warm and steady. Right here with you.",
+  "mentions": [],
+  "provider": "mock"
+}

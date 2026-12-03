@@ -2,19 +2,26 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   GUARD_SCAN_FOLDERS,
+  LEGACY_FIXTURE,
   PROVIDER_FACTORY_FILES,
+  checkAppIsolation,
   checkDjPurity,
   checkEnvVars,
+  checkGitignoreHidesTools,
   checkGitignoreKeepsKiro,
   checkLicenses,
+  checkNeutrality,
   checkProviderConstruction,
   checkRadioPurity,
   checkRequestApiImports,
   checkRequestEnv,
   checkRequestPurity,
+  checkRuntimeImports,
   checkUiProviderImports,
+  guardScanFolders,
   isIgnored,
   sourcePath,
+  stationFolders,
 } from "./guards.mjs";
 
 const cc0Music = {
@@ -247,5 +254,73 @@ describe("station-template: guards read the root app and packages/station-core a
       }
       expect(checkRequestPurity([f(server, "localStorage.getItem('salt');")]).join()).toContain("localStorage");
     }
+  });
+});
+
+// station-template task 10.10 (Req 12.1, 13.5): every station is an app folder, so each guard reads apps/<app>/ paths by
+// the rules of the folder inside the app, and each station's media is checked against its own manifest.
+describe("station-template: guards read every app", () => {
+  const f = (path: string, text: string) => ({ path, text });
+  const APP = "apps/some-station/";
+
+  it("scans each app's own folders, and the license guard each station folder", () => {
+    const scan = guardScanFolders(["one", "two"]);
+    expect(scan.dj).toEqual(expect.arrayContaining(["apps/one/src", "apps/one/app", "apps/two/src", "apps/two/app", "packages/station-core/src"]));
+    expect(scan.radio).toEqual(expect.arrayContaining(["apps/one/src", "apps/two/src"]));
+    expect(stationFolders(["one"])).toEqual(["", "apps/one/", LEGACY_FIXTURE]);
+    expect(scan.license).toEqual(["public/audio", "apps/one/public/audio", "apps/two/public/audio", `${LEGACY_FIXTURE}public/audio`]);
+  });
+
+  it("applies the UI, Request_API, purity and env checks inside an app", () => {
+    expect(sourcePath(`${APP}src/lib/dj/a.ts`)).toBe("lib/dj/a.ts");
+    expect(checkDjPurity([f(`${APP}src/lib/dj/a.ts`, 'import { readFileSync } from "node:fs";')]).join()).toContain("node:fs");
+    for (const path of [`${APP}app/page.tsx`, `${APP}src/station.ts`]) expect(checkUiProviderImports([f(path, 'import x from "@station/core/lib/providers/llm/factory";')]).length, path).toBe(1);
+    expect(checkRequestApiImports([f(`${APP}app/api/requests/route.ts`, 'import x from "@station/core/lib/providers/tts/factory";')]).length).toBe(1);
+    expect(checkProviderConstruction([f(`${APP}src/station.ts`, "new MockLlmProvider()")]).length).toBe(1);
+    const example = "REQUESTS_HASH_SALT=\nREQUEST_STORE=memory\n";
+    expect(checkRequestEnv([f(`${APP}app/api/requests/a.ts`, "process.env.NEXT_PUBLIC_X")], example).join()).toContain("NEXT_PUBLIC_");
+  });
+});
+
+// station-template tasks 14.7 to 14.9 (Req 1.4, 2.1, 2.2, 11.5, 13.1, 13.3, 13.5).
+describe("station-template: the core stays neutral and the apps stay apart", () => {
+  const f = (path: string, text: string) => ({ path, text });
+  const CORE = "packages/station-core/src/";
+  const stations = [{ app: "one", literals: { strings: ["Night Owl", "~/owl", "day-host"], numbers: [1110] } }];
+  const hits = (path: string, text: string) => checkNeutrality([f(path, text)], stations);
+
+  it("checkNeutrality names the file, the line, the literal and its app, comments included", () => {
+    expect(hits(`${CORE}lib/a.ts`, "const x = 1;\n// the Night Owl show\n")).toEqual([`${CORE}lib/a.ts:2: holds "Night Owl", which belongs to apps/one`]);
+    for (const text of ["night-owl:", "NIGHT_OWL", "nightOwl", '"day host"', "dayHost", "~/owl", "const dial = 1110;"]) expect(hits(`${CORE}lib/a.ts`, text), text).toHaveLength(1);
+    expect(hits(`${CORE}components/radio/a.css`, ".night-owl {}")).toHaveLength(1);
+  });
+
+  it("checkNeutrality matches whole words and numbers, and short words in their exact case", () => {
+    for (const text of ["nightowls", "today-hosting", "~/OWL", "11100", "x1110", "3.1110", "1110.5"]) expect(hits(`${CORE}lib/a.ts`, text), text).toEqual([]);
+  });
+
+  it("checkNeutrality skips tests, test helpers and everything outside the core, and wants each app's literals", () => {
+    for (const path of [`${CORE}lib/a.test.ts`, `${CORE}lib/dj/testing/a.ts`, `${CORE}test/legacy-station.ts`, "apps/one/station.config.ts", "README.md"]) expect(hits(path, "Night Owl"), path).toEqual([]);
+    expect(checkNeutrality([], [{ app: "two", literals: undefined }]).join()).toContain("npm run station:literals");
+  });
+
+  it("checkAppIsolation: a relative import stays inside its app", () => {
+    const from = (spec: string) => checkAppIsolation([f("apps/one/src/station.ts", `import x from "${spec}";`)]);
+    for (const spec of ["../station.config", "./a", "@/station", "@station/core/config", "react"]) expect(from(spec), spec).toEqual([]);
+    for (const spec of ["../../two/station.config", "../../../packages/station-core/src/lib/config", "../../one-more/x"]) expect(from(spec), spec).toHaveLength(1);
+  });
+
+  it("checkRuntimeImports: apps and components load no build-time module, process or test helper", () => {
+    for (const spec of ["@station/core/test/skin-css", "node:child_process", "../../scripts/ollama-probe", "@station/core/lib/providers/llm/ollama-select"]) {
+      expect(checkRuntimeImports([f("apps/one/app/page.tsx", `import x from "${spec}";`)]), spec).toHaveLength(1);
+      expect(checkRuntimeImports([f("apps/one/app/page.test.ts", `import x from "${spec}";`)]), spec).toEqual([]);
+    }
+    expect(checkRuntimeImports([f(`${CORE}components/radio/a.ts`, 'import x from "node:child_process";')])).toHaveLength(1);
+    expect(checkRuntimeImports([f("apps/one/app/page.tsx", 'import x from "@station/core/lib/radio/program";')])).toEqual([]);
+  });
+
+  it("checkGitignoreHidesTools: .tools/ is ignored", () => {
+    expect(checkGitignoreHidesTools(".tools/\n")).toEqual([]);
+    expect(checkGitignoreHidesTools("node_modules\n")).toHaveLength(1);
   });
 });

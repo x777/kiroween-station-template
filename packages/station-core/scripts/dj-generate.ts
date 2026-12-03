@@ -1,4 +1,4 @@
-// npm run dj:generate [-- --seed <text>]   (the root script passes --station .)
+// npm run generate -w apps/<station> [-- --seed <text>]   (each app's script passes --station .)
 // tsx packages/station-core/scripts/dj-generate.ts --station <dir> [--seed <text>]
 // Build-time Segment_Generator (ai-dj-tts Req 5, 8.3, 9.5, 12.3). All file I/O lives here;
 // the logic is in the core's src/lib/dj. Runs fully on mock providers when no key is set.
@@ -25,6 +25,7 @@ import { buildSegmentPlan } from "../src/lib/dj/segment-plan";
 import type { Persona } from "../src/lib/dj/types";
 import { parseVoiceRegistry } from "../src/lib/dj/voices";
 import { indexManifest } from "../src/lib/licenses/index-manifest";
+import { LICENCE_POLICY } from "../src/lib/licenses/policy";
 import { EMPTY_CATALOG, parseMusicCatalog } from "../src/lib/music/catalog";
 import { createLlmProvider } from "../src/lib/providers/llm/factory";
 import { resolveOllamaEnv, type OllamaPorts } from "../src/lib/providers/llm/ollama-select";
@@ -35,7 +36,7 @@ import { blockIdsOf } from "../src/lib/scheduler/block-grid";
 import { parseLicenseManifest, parsePlaylist } from "../src/lib/scheduler/load-inputs";
 import { nodeOllamaPorts } from "./ollama-probe";
 import { loadWorkspaceEnv, stationDir } from "./station-arg";
-import { LEGACY_BLOCK_CONFIG_FILE, VOICE_RULES_FILE, contentDirOf, loadStationConfig, personaSources, readBlockConfig, stationProblems } from "./station-files";
+import { LEGACY_BLOCK_CONFIG_FILE, VOICE_RULES_FILE, contentDirOf, loadStationConfig, personaSources, readBlockConfig, stationLines, stationProblems } from "./station-files";
 
 export const DEFAULT_SEED = "godwoken";
 
@@ -76,7 +77,6 @@ export async function main(options: MainOptions = {}): Promise<number> {
   const root = options.root ?? stationDir(argv, options.argv ? {} : process.env);
   const log = options.log ?? ((line: string) => console.log(line));
   const env = options.env ?? loadWorkspaceEnv();
-  const { seed } = parseArgs(argv);
   const stop = (problems: readonly string[]) => {
     log("dj:generate stopped. Nothing was written. Problems:");
     for (const e of problems) log(`  - ${e}`);
@@ -87,6 +87,8 @@ export async function main(options: MainOptions = {}): Promise<number> {
   const station = await loadStationConfig(root, options.config);
   if (!station.ok) return stop(station.problems);
   const { config } = station;
+  // Without --seed, a station generates from its own seed; a folder without a config from the scripts' default.
+  const seed = argv.includes("--seed") ? parseArgs(argv).seed : (config?.seed ?? DEFAULT_SEED);
   const content = contentDirOf(config);
   const personaDir = `${content}/personas`;
   const scriptsDir = `${content}/dj-segments/scripts`;
@@ -125,10 +127,10 @@ export async function main(options: MainOptions = {}): Promise<number> {
   const licenses = tryRead(`${content}/licenses.json`, () => parseLicenseManifest(readJson(root, `${content}/licenses.json`)));
   // Generated tracks get one intro each (generated-music Req 4).
   const catalogPath = `${content}/music/tracks.json`;
-  const musicCatalog = tryRead(catalogPath, () => (existsSync(join(root, catalogPath)) ? parseMusicCatalog(readJson(root, catalogPath)) : EMPTY_CATALOG));
+  const musicCatalog = tryRead(catalogPath, () => (existsSync(join(root, catalogPath)) ? parseMusicCatalog(readJson(root, catalogPath), blockIds) : EMPTY_CATALOG));
   const manifestPath = `${content}/dj-segments/manifest.json`;
   const existing = tryRead(manifestPath, () =>
-    existsSync(join(root, manifestPath)) ? parseDjSegmentManifest(readFileSync(join(root, manifestPath), "utf8")) : { segments: [] },
+    existsSync(join(root, manifestPath)) ? parseDjSegmentManifest(readFileSync(join(root, manifestPath), "utf8"), blockIds) : { segments: [] },
   );
   if (blockConfig) errors.push(...checkPersonas(personas, blockConfig).map((e) => e.message));
   // The loader's cross-file checks, including the media of every licence row, once each input parses on its own.
@@ -141,7 +143,17 @@ export async function main(options: MainOptions = {}): Promise<number> {
   const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
 
   // Generate (no writes yet).
-  const plan = buildSegmentPlan({ personas, blockConfig, playlist, licenses: indexManifest(licenses), seed, tracks: musicCatalog.tracks });
+  // With a station config, the plan covers the kinds its segmentTypes declare; a `lines` kind reads the verified lines
+  // of its lines file (station-template task 9.16).
+  const plan = buildSegmentPlan({
+    personas,
+    blockConfig,
+    playlist,
+    licenses: indexManifest(licenses, LICENCE_POLICY),
+    seed,
+    tracks: musicCatalog.tracks,
+    ...(config ? { segmentTypes: config.segmentTypes, lines: stationLines(root, config) } : {}),
+  });
   const out = await runGeneration(
     {
       plan,

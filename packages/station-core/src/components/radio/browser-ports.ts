@@ -1,7 +1,11 @@
 // Thin browser adapters for the Station_Session and Request_Slip. The only module that touches
 // HTMLAudioElement, AudioContext, speechSynthesis, localStorage and crypto.getRandomValues.
-// Program audio plays only manifest assets; static and the priming blip are generated here (Req 15.2).
+// Program audio plays only manifest assets: files, and `procedural:` recipes rendered here. Static, crackle and the priming
+// blip are generated here too (Req 15.2).
+import { isProceduralKey } from "../../lib/procedural/build-recipe";
+import type { ProceduralEvent, ProceduralRecipe } from "../../lib/procedural/types";
 import { encodeListenerToken, isStoredTokenValid } from "../../lib/radio/request-slip";
+import { createRng } from "../../lib/scheduler/prng";
 import type { FetchJson, StoragePort } from "./request-slip-controller";
 import type { AudioPort, StaticPort } from "./station-session";
 import type { SynthLike } from "./speech-fallback-player";
@@ -107,45 +111,66 @@ export function createAudioPort(el: HTMLAudioElement): AudioPort {
 }
 
 type AudioContextCtor = new () => AudioContext;
+/** The radio's AudioContext, or undefined without Web Audio. */
+export type AudioContextOf = () => AudioContext | undefined;
 
-/** Generated band-passed white noise; silently skipped without Web Audio. */
-export function createStaticPort(): StaticPort {
+/**
+ * One AudioContext for the whole radio, made on first use: the static port resumes it in the tune-in gesture, and the
+ * procedural and crackle ports play through the same one.
+ */
+export function createAudioContextSource(): { get: AudioContextOf; close(): void } {
   let ctx: AudioContext | undefined;
+  return {
+    get() {
+      if (ctx) return ctx;
+      const w = window as unknown as { AudioContext?: AudioContextCtor; webkitAudioContext?: AudioContextCtor };
+      const Ctor = w.AudioContext ?? w.webkitAudioContext;
+      if (!Ctor) return undefined;
+      try {
+        return (ctx = new Ctor());
+      } catch {
+        return undefined;
+      }
+    },
+    close() {
+      void ctx?.close().catch(() => {});
+      ctx = undefined;
+    },
+  };
+}
+
+/** A looping noise bed that fades in and out; silently skipped without Web Audio. */
+function createLoopPort(contextOf: AudioContextOf, level: number, seconds: number, fill: (data: Float32Array, sampleRate: number) => void, band: { hz: number; q: number }): StaticPort {
   let gain: GainNode | undefined;
-  let source: AudioBufferSourceNode | undefined;
 
   const ensure = (): AudioContext | undefined => {
-    if (ctx) return ctx;
-    const w = window as unknown as { AudioContext?: AudioContextCtor; webkitAudioContext?: AudioContextCtor };
-    const Ctor = w.AudioContext ?? w.webkitAudioContext;
-    if (!Ctor) return undefined;
+    const ctx = contextOf();
+    if (!ctx || gain) return ctx;
     try {
-      ctx = new Ctor();
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+      fill(buffer.getChannelData(0), ctx.sampleRate);
       const filter = ctx.createBiquadFilter();
       filter.type = "bandpass";
-      filter.frequency.value = 1800;
-      filter.Q.value = 0.7;
-      gain = ctx.createGain();
-      gain.gain.value = 0;
-      source = ctx.createBufferSource();
+      filter.frequency.value = band.hz;
+      filter.Q.value = band.q;
+      const out = ctx.createGain();
+      out.gain.value = 0;
+      const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
-      source.connect(filter).connect(gain).connect(ctx.destination);
+      source.connect(filter).connect(out).connect(ctx.destination);
       source.start();
+      gain = out;
       return ctx;
     } catch {
-      ctx = undefined;
       return undefined;
     }
   };
 
   const ramp = (to: number) => {
-    const c = ensure();
-    if (!c || !gain) return;
-    const now = c.currentTime;
+    const ctx = ensure();
+    if (!ctx || !gain) return;
+    const now = ctx.currentTime;
     gain.gain.cancelScheduledValues(now);
     gain.gain.setValueAtTime(gain.gain.value, now);
     gain.gain.linearRampToValueAtTime(to, now + 0.04);
@@ -153,11 +178,190 @@ export function createStaticPort(): StaticPort {
 
   return {
     resumeInGesture() {
-      const c = ensure();
-      void c?.resume().catch(() => {});
+      void ensure()?.resume().catch(() => {});
     },
-    start: () => ramp(0.08),
+    start: () => ramp(level),
     stop: () => ramp(0),
+  };
+}
+
+/** Generated band-passed white noise between stations. */
+export function createStaticPort(contextOf: AudioContextOf): StaticPort {
+  const whiteNoise = (data: Float32Array) => {
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  };
+  return createLoopPort(contextOf, 0.08, 2, whiteNoise, { hz: 1800, q: 0.7 });
+}
+
+/** The soft crackle of an old set (skin.effects.crackle): short seeded clicks under the programme. */
+export function createCracklePort(contextOf: AudioContextOf): StaticPort {
+  const clicks = (data: Float32Array, sampleRate: number) => {
+    const rng = createRng("crackle", "bed");
+    const clickLength = Math.round(sampleRate * 0.002);
+    for (let n = 0; n < 60; n++) {
+      const at = rng.pickIndex(data.length - clickLength);
+      const level = 0.2 + 0.8 * rng.nextFloat() ** 3;
+      for (let i = 0; i < clickLength; i++) data[at + i] = level * (rng.nextFloat() * 2 - 1) * (1 - i / clickLength);
+    }
+  };
+  return createLoopPort(contextOf, 0.05, 6, clicks, { hz: 2600, q: 0.5 });
+}
+
+/** How far ahead notes are scheduled, and how often the window is refilled. */
+const LOOK_AHEAD_MS = 2000;
+const REFILL_MS = 500;
+const FADE_IN_S = 0.03;
+
+/** An AudioPort that renders `procedural:` keys; it needs no priming of its own. */
+export type ProceduralPort = Omit<AudioPort, "prime">;
+
+/**
+ * Plays a recipe through oscillators on the AudioContext clock, from any offset, as a file would play: ended notes are
+ * skipped, a sounding note starts at once with a short fade-in, and later notes wait for their time. A key without a
+ * recipe, a browser without Web Audio and a failed render are reported through onError, so the radio falls back.
+ */
+export function createProceduralPort(
+  contextOf: AudioContextOf,
+  recipeFor: (key: string) => ProceduralRecipe | undefined,
+  every: (ms: number, fn: () => void) => () => void = (ms, fn) => {
+    const id = setInterval(fn, ms);
+    return () => clearInterval(id);
+  },
+): ProceduralPort {
+  let errorCb: ((key: string) => void) | undefined;
+  let playing: { recipe: ProceduralRecipe; ctx: AudioContext; bus: GainNode; input: AudioNode; t0: number; next: number; stopRefill: () => void } | undefined;
+
+  const positionMs = () => (playing ? (playing.ctx.currentTime - playing.t0) * 1000 : undefined);
+
+  const stop = () => {
+    const p = playing;
+    playing = undefined;
+    if (!p) return;
+    p.stopRefill();
+    const now = p.ctx.currentTime;
+    p.bus.gain.setTargetAtTime(0, now, 0.01);
+    setTimeout(() => p.bus.disconnect(), 100);
+  };
+
+  /** Asynchronously: load() runs inside the session's tick, which must finish before it hears of the failure. */
+  const fail = (key: string) => {
+    stop();
+    void Promise.resolve().then(() => errorCb?.(key));
+  };
+
+  const schedule = (p: NonNullable<typeof playing>, e: ProceduralEvent) => {
+    const { ctx, t0 } = p;
+    const now = ctx.currentTime;
+    const start = t0 + e.startMs / 1000;
+    const end = start + e.durationMs / 1000;
+    const gone = end + e.gain.releaseMs / 1000;
+    if (gone <= now) return;
+    const osc = ctx.createOscillator();
+    osc.type = e.waveform;
+    osc.frequency.value = e.frequencyHz;
+    if (e.detuneCents !== undefined) osc.detune.value = e.detuneCents;
+    const g = ctx.createGain();
+    const { peak, attackMs, decayMs, sustain } = e.gain;
+    const from = Math.max(start, now);
+    g.gain.setValueAtTime(0, from);
+    if (start >= now) {
+      g.gain.linearRampToValueAtTime(peak, from + attackMs / 1000);
+      if (decayMs > 0) g.gain.setTargetAtTime(peak * sustain, from + attackMs / 1000, decayMs / 3000);
+    } else {
+      // Joined mid-note: fade in to where the decay has come to.
+      const held = decayMs > 0 ? sustain + (1 - sustain) * Math.exp((-3 * (now - start) * 1000) / decayMs) : 1;
+      g.gain.linearRampToValueAtTime(peak * held, from + FADE_IN_S);
+    }
+    g.gain.setTargetAtTime(0, Math.max(end, from), Math.max(0.005, e.gain.releaseMs / 4000));
+    osc.connect(g).connect(p.input);
+    osc.start(from);
+    osc.stop(gone);
+  };
+
+  const refill = () => {
+    const p = playing;
+    if (!p) return;
+    const until = positionMs()! + LOOK_AHEAD_MS;
+    try {
+      while (p.next < p.recipe.events.length && p.recipe.events[p.next]!.startMs < until) schedule(p, p.recipe.events[p.next++]!);
+    } catch {
+      fail(p.recipe.key);
+    }
+  };
+
+  const load = (key: string, offsetMs: number) => {
+    stop();
+    const ctx = contextOf();
+    const recipe = recipeFor(key);
+    if (!ctx || !recipe) return fail(key);
+    try {
+      const bus = ctx.createGain();
+      bus.gain.value = recipe.master.gain;
+      bus.connect(ctx.destination);
+      let input: AudioNode = bus;
+      if (recipe.master.lowpassHz !== undefined) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = recipe.master.lowpassHz;
+        filter.connect(bus);
+        input = filter;
+      }
+      playing = { recipe, ctx, bus, input, t0: ctx.currentTime - offsetMs / 1000, next: 0, stopRefill: every(REFILL_MS, refill) };
+    } catch {
+      return fail(key);
+    }
+    refill();
+  };
+
+  return {
+    load,
+    seek(offsetMs) {
+      if (playing) load(playing.recipe.key, offsetMs);
+    },
+    stop,
+    positionMs,
+    isAudible() {
+      const at = positionMs();
+      return playing !== undefined && playing.ctx.state === "running" && at !== undefined && at >= 0 && at < playing.recipe.totalMs;
+    },
+    onError(cb) {
+      errorCb = cb;
+    },
+  };
+}
+
+/** One AudioPort over both kinds of asset: `procedural:` keys go to the renderer, every other source to the files. */
+export function createRoutingAudioPort(files: AudioPort, procedural: ProceduralPort): AudioPort {
+  let active: ProceduralPort = files;
+  const route = (src: string | undefined): boolean => {
+    const next: ProceduralPort = isProceduralKey(src) ? procedural : files;
+    if (next !== active) active.stop();
+    active = next;
+    return next === procedural;
+  };
+  return {
+    prime(src, offsetMs = 0) {
+      if (!route(src)) return files.prime(src, offsetMs);
+      // The element still needs its play() inside the gesture, for the files that follow.
+      const primed = files.prime(undefined);
+      procedural.load(src!, offsetMs);
+      return primed;
+    },
+    load(src, offsetMs) {
+      route(src);
+      active.load(src, offsetMs);
+    },
+    seek: (offsetMs) => active.seek(offsetMs),
+    stop() {
+      files.stop();
+      procedural.stop();
+    },
+    positionMs: () => active.positionMs(),
+    isAudible: () => active.isAudible(),
+    onError(cb) {
+      files.onError(cb);
+      procedural.onError(cb);
+    },
   };
 }
 

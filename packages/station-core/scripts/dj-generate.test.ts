@@ -12,7 +12,7 @@ import { main as generate, parseArgs, type MainOptions } from "./dj-generate";
 // The legacy station's config, injected as the station folder's station.config.ts (station-template task 9.5).
 const main = (options: MainOptions) => generate({ config: legacyStationConfig(), ...options });
 
-// The root station's content, from the workspace root rather than process.cwd() (station-template task 5.3).
+// The legacy station's frozen folder (station-template task 10.3).
 const REPO = ROOT;
 let root: string;
 
@@ -20,7 +20,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "dj-generate-"));
   cpSync(join(REPO, "content"), join(root, "content"), { recursive: true });
   cpSync(join(REPO, "public", "audio"), join(root, "public", "audio"), { recursive: true });
-  cpSync(join(REPO, ".kiro", "steering", "dj-voice.md"), join(root, ".kiro", "steering", "dj-voice.md"));
+  cpSync(join(REPO, "content", "dj", "voice-rules.md"), join(root, ".kiro", "steering", "dj-voice.md"));
   rmSync(join(root, "content", "dj-segments", "scripts"), { recursive: true, force: true });
   rmSync(join(root, "content", "dj-segments", "generation-report.json"), { force: true });
 });

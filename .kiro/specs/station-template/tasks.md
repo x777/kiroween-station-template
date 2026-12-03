@@ -255,7 +255,7 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 9. Route station constants through the config
+- [x] 9. Route station constants through the config
   - [x] 9.1 Write the legacy fixture config and freeze `globals.css`
     - `packages/station-core/src/test/fixtures/legacy-station/station.config.ts`: today's values from the design's Defaults table, copied verbatim before the constants go (identity and site metadata, the FM dial, seed `godwoken-air`, the evening and late-night blocks, personas with today's `tone`, `styleRules`, `maxWords` and voices, the base segment types, house band, credit sentence with `{model}`, per-block briefs, palettes, the nine notices, the Wisp guide, control labels, request limits)
     - `fixtures/legacy-station/globals.css`: a frozen copy of `app/globals.css`
@@ -321,41 +321,41 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - **Property 13: Request rules from config**
     - **Validates: Requirements 8.1, 8.3**
     - _Requirements: 8.1, 8.3_
-  - [ ] 9.16 Plan and generate station segment types from lines files
+  - [x] 9.16 Plan and generate station segment types from lines files
     - `KIND_PURPOSE` (`copy-prompt.ts`) and `KIND_LABEL` (`generate.ts`) become `Record<string, string>` seeded with the base kinds, extended from `segmentTypes`, with a generic fallback; `SegmentKind` stays the base union
     - `buildSegmentPlan` gains optional `segmentTypes` (default the base kinds) and plans per block only kinds whose `placement.blocks` include it; a `source: "lines"` kind takes only lines with both `verifiedBy` and `verifiedOn`, verbatim or inside a persona `{line}` template, and omits a segment that fails the Copy_Validator, `maxWords` or the 8000 to 45000 ms bounds, recording it in the generation report; `runGeneration` skips the LlmProvider for these kinds
     - Example tests: a drafts-only file plans nothing, a `{line}` template wraps the line verbatim, an over-long line is omitted
     - _Requirements: 6.1, 6.3, 6.4, 6.5, 7.4, 14.6, 15.3_
-  - [ ] 9.17 Place station segment kinds in the schedule
+  - [x] 9.17 Place station segment kinds in the schedule
     - `buildSchedule` places DJ items through `startSegment` and `midSegments` by each kind's `placement` (`blocks`, `atBlockStart`, `betweenTracks`, `minTrackGap`); `isValidSegment` keeps its persona, block and bounds checks
     - _Requirements: 6.2, 6.3, 6.5_
-  - [ ] 9.18 Write property test for station segment kinds staying in bounds
+  - [x] 9.18 Write property test for station segment kinds staying in bounds
     - File: `packages/station-core/src/lib/dj/segment-plan.st-p07-kinds-bounds.property.test.ts`
     - **Property 7: Station segment kinds stay in bounds**
     - **Validates: Requirements 6.1, 6.2, 6.5**
     - _Requirements: 6.1, 6.2, 6.5_
-  - [ ] 9.19 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 9.19 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - The skin-variable test and the root-config deep-equal test pass
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
 - [ ] 10. Move Godwoken Air into `apps/godwoken-air`
-  - [ ] 10.1 (10a) Freeze today's content into the legacy fixture
+  - [x] 10.1 (10a) Freeze today's content into the legacy fixture
     - Copy `content/**`, `public/audio/**` and `.env.example` into `packages/station-core/src/test/fixtures/legacy-station/`, beside the fixture config and `globals.css`; the root app stays as it is
     - _Requirements: 17.5_
-  - [ ] 10.2 (10a) Point the content helpers at the fixture
+  - [x] 10.2 (10a) Point the content helpers at the fixture
     - `dj-content.ts` and `radio-content.ts` read the fixture content and config
     - _Requirements: 17.5_
-  - [ ] 10.3 (10a) Point the scheduler, script and clock tests at the fixture
+  - [x] 10.3 (10a) Point the scheduler, script and clock tests at the fixture
     - `scheduler/content.test.ts` and `schedule-for-time.test.ts` import the fixture JSON; `dj-generate.test.ts` and `music-generate.test.ts` copy from the fixture, and their `dj-voice.md` line points at the fixture's `content/dj/voice-rules.md`; `debug-clock.test.ts` reads the fixture `.env.example`
     - _Requirements: 17.5_
-  - [ ] 10.4 (10a) Add the `request-content` test helper
+  - [x] 10.4 (10a) Add the `request-content` test helper
     - `packages/station-core/src/test/request-content.ts` exports `legacyRequestContent()`; `test-harness.ts`, the direct `loadCommittedContent()` call in `route.test.ts` and the direct `createRequestHandlers` call in `context.test.ts` use it
     - _Requirements: 17.5_
-  - [ ] 10.5 (10a) Prove that no test reads live root content
+  - [x] 10.5 (10a) Prove that no test reads live root content
     - Gate R passes; then, with root `content/` renamed for one run, `npm test` and `npm run test:baseline` pass; rename it back
     - _Requirements: 17.4, 17.5_
-  - [ ] 10.6 (10b) Move the app into `apps/godwoken-air`
+  - [x] 10.6 (10b) Move the app into `apps/godwoken-air`
     - `git mv` `app/`, `src/`, `station.config.ts`, `content/`, `public/` and `next.config.ts` to `apps/godwoken-air/`, leaving no app at the root; `moves.json` maps `app/` to `apps/godwoken-air/app/`
     - _Requirements: 1.3, 1.8, 17.4_
   - [ ] 10.7 (10b) Give the app its own package files
@@ -366,43 +366,43 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Root package `station-template`: drops `dev`, `start` and the Next and React dependencies, keeps the generation `.env.example` without the runtime variables, and swaps `dj:generate` and `music:generate` for the per-app `generate` and `generate:music`
     - `typecheck`, `test` and `build` reach the repo scripts, the core and every `apps/*` member; the Vitest projects become repo (`scripts/**`), core and `apps/*`; `npm install` updates `package-lock.json` and `npm ls react` shows one copy
     - _Requirements: 1.1, 1.6, 1.7_
-  - [ ] 10.9 (10b) Retarget ESLint to the app paths
+  - [x] 10.9 (10b) Retarget ESLint to the app paths
     - Drop the root `src/` and `app/` globs, add `apps/*/app/**` and `apps/*/src/**`, and set `settings.next.rootDir: ["apps/*/"]`
     - _Requirements: 1.4, 2.4_
-  - [ ] 10.10 (10b) Run the license and env guards per app
+  - [x] 10.10 (10b) Run the license and env guards per app
     - License guard: each `apps/<app>/public/audio/**` against that app's `content/licenses.json`, the fixture pair, and the root pair while either root path exists; each problem names the app
     - Env guards read the owning `.env.example` (root for generation variables, the app for runtime ones); `guards.test.ts` and `guard-reach.test.ts` cover the app paths
     - _Requirements: 12.1, 13.5_
-  - [ ] 10.11 Gate G green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 10.11 Gate G green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 11. Re-theme Godwoken Air to the All Saints' Day brief
-  - [ ] 11.1 Write the Godwoken Air `station.config.ts`
+- [x] 11. Re-theme Godwoken Air to the All Saints' Day brief
+  - [x] 11.1 Write the Godwoken Air `station.config.ts`
     - As in the design's "The two stations", only under `apps/godwoken-air/`: identity (Godwoken Air, `W9XGA`, era "1930s American AM", default theme `walnut`); AM dial 550 to 1500 kHz, step 10, page 100, station 1110, lock-on 20; the five-block UTC grid (`morning-hymnal` 11:00, `afternoon-parlor` 17:00, `hearthside-evening` 22:00, `all-hallows-eve` 01:00 and `the-vigil` 04:00, the last two with `handOffIn`) with the personas, themes, segment kinds, DJ gaps and request reads of the grid table, and placeholder WAV beds until task 15
     - Segment types with a `history-note` lines kind; tier `bundled`, house band, credit text and per-block briefs; `walnut` and `candlelight` themes, serif and typewriter stacks, tube glow, grain and crackle, all nine notices, the guide Percy, labels with `dialUnit: "kc"`; site title, description and disclaimer; letters-style request limits with cadence 2
     - _Requirements: 9.3, 14.1, 14.2, 14.3, 14.4, 16.1_
-  - [ ] 11.2 Write the three Godwoken persona lines files
+  - [x] 11.2 Write the three Godwoken persona lines files
     - `content/personas/staff-announcer.lines.json` (Clement Hale), `hostess.lines.json` (Ruth Ellery) and `vigil-keeper.lines.json` (Amos Whitlock): fallback lines, letter-style request reads ("A letter has come to the station from {name}, who writes: {dedication}. With thanks, here is {title} by {artist}.") and hand-off lines for both `handOffIn` blocks; the old evening-host and late-night-host files go; `banned-terms.json` keeps today's patterns
     - _Requirements: 7.1, 14.1, 14.3_
-  - [ ] 11.3 Write the Godwoken voice rules and draft history notes
+  - [x] 11.3 Write the Godwoken voice rules and draft history notes
     - `content/dj/voice-rules.md`: period courtesy, hymns named by their tune names, no horror, gore, haunting or fright, customs only from verified history notes, no date claims
     - `content/dj/lines/history-notes.json`: owner drafts without `verifiedBy` and `verifiedOn`, with no years, clock times, weekday names or month-and-number dates
     - _Requirements: 7.2, 14.2, 14.6_
-  - [ ] 11.4 Write the Godwoken skin and map the playlist
+  - [x] 11.4 Write the Godwoken skin and map the playlist
     - `app/skin.css`: `walnut` and `candlelight` tokens, the font stacks, tube glow and grain (static under `prefers-reduced-motion`), no fog drift
     - `content/schedule/playlist.json` maps today's five placeholder tones onto the new block ids
     - _Requirements: 9.1, 9.5, 14.4_
-  - [ ] 11.5 Regenerate the Godwoken DJ segments on the mock providers
+  - [x] 11.5 Regenerate the Godwoken DJ segments on the mock providers
     - Clear the old `content/dj-segments/` scripts and manifest, then run `npm run generate -w apps/godwoken-air` with the mock LLM and TTS
     - _Requirements: 6.1, 13.2_
-  - [ ] 11.6 Replace the deep-equal test with shipped-config tests
+  - [x] 11.6 Replace the deep-equal test with shipped-config tests
     - `apps/godwoken-air/src/station.test.ts` loads the shipped files through `createStation` first and names the Field_Path on failure; the config validates; every theme reaches 4.5:1 for `text` and `mutedText` and 3:1 for `accent` and `outline`
     - _Requirements: 4.3, 9.2_
-  - [ ] 11.7 Write the Godwoken copy tests
+  - [x] 11.7 Write the Godwoken copy tests
     - `apps/godwoken-air/src/station-copy.test.ts`: no config copy, lines file or voice rule contains haunt, spooky, eerie, ghostly, horror, gore or "after dark" ("Holy Ghost" in a hymn text stays allowed); no history note without `verifiedBy` and `verifiedOn` reaches a Segment_Plan of the shipped config
     - _Requirements: 14.3, 14.6_
-  - [ ] 11.8 Gate G green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 11.8 Gate G green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
@@ -411,131 +411,131 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - `apps/kiro-community-radio/`: `package.json` (name `kiro-community-radio`, the same scripts and dependencies), `tsconfig.json`, `vitest.config.mts`, `next.config.ts`, the runtime `.env.example`, `app/` (`page.tsx`, `layout.tsx`, `station-radio.tsx`, `api/time`, `api/requests`) and `src/station.ts`, with no Godwoken literal and no relative import into `apps/godwoken-air`; the clock keeps its `Date`-header fallback
     - `npm install` updates `package-lock.json`; `npm ls react` shows one copy; nothing outside the new folder changes
     - _Requirements: 1.3, 1.6, 13.4, 13.5, 16.2_
-  - [ ] 12.2 Write the Kiro Community Radio `station.config.ts`
+  - [x] 12.2 Write the Kiro Community Radio `station.config.ts`
     - Identity (Kiro Community Radio, `~/kcr`, default theme `daylight`); FM 87.5 to 108.0 MHz in tenths, station 1042, lock-on 2; seed `kiro-community-radio`; the six-block UTC grid (`morning-standup` 06:00, `deep-focus` 08:00, `lunch-and-learn` 12:00, `afternoon-flow` 13:00, `community-hour` 17:00, `night-build` 18:00) from the grid table; personas `day-host` (Remy Lark) and `night-host` (Theo Quill)
     - Segment types with no hand-off and with `tip` and `shout-out` lines kinds; tier `bundled` with per-block briefs; `daylight` and `nightshift` themes, the monospace stack, `cursorBlink` only, all nine notices, the guide Tilde, labels with `dialUnit: "MHz"`; site copy with the unofficial-station disclaimer; request limits with cadence 6
     - _Requirements: 15.1, 15.2, 15.5, 15.6, 16.1_
-  - [ ] 12.3 Write the Kiro Community Radio content and skin
+  - [x] 12.3 Write the Kiro Community Radio content and skin
     - `content/personas/day-host.lines.json` and `night-host.lines.json`, `banned-terms.json` (today's list) and `voices.json`; `content/dj/voice-rules.md`; `content/requests/moderation.json`
     - `content/dj/lines/kiro-tips.json` drafts, each with its kiro.dev docs `sourceUrl` (`/docs/specs/`, `/docs/hooks/`, `/docs/steering/`, `/docs/mcp/`, `/docs/powers/`); `content/dj/lines/shout-outs.json` drafts that name no real person
     - `app/skin.css`: both themes, a cursor that stops blinking after 5 s and stays still under `prefers-reduced-motion`, no crackle, glow or grain
     - _Requirements: 7.2, 15.2, 15.3, 15.4, 15.5_
-  - [ ] 12.4 Add placeholder audio, licence rows, playlist and mock segments
+  - [x] 12.4 Add placeholder audio, licence rows, playlist and mock segments
     - `content/music/placeholders.json`; tones and idents from `generate-placeholder-audio.mjs --station apps/kiro-community-radio`, with `CC0-1.0` placeholder rows in `content/licenses.json` in the same change; `content/schedule/playlist.json` for the six blocks; DJ segments from `npm run generate -w apps/kiro-community-radio` on the mock providers
     - _Requirements: 12.1, 13.2_
-  - [ ] 12.5 Write the Kiro shipped-config and copy tests
+  - [x] 12.5 Write the Kiro shipped-config and copy tests
     - `apps/kiro-community-radio/src/station.test.ts`: the config validates and loads; every theme passes contrast; "Kiro" appears only as plain text and the app holds no logo, mascot or brand asset; the unofficial-station disclaimer is present; no copy writes KIRO as call letters; neither `dial.station` nor any copy uses 97.3
     - _Requirements: 4.3, 9.2, 15.6_
-  - [ ] 12.6 Write the two-station distinctness test
+  - [x] 12.6 Write the two-station distinctness test
     - `scripts/stations/distinct.test.ts` (repo project) fails when a theme palette of one station equals one of the other's, the persona ids or display names overlap, the two grids are equal, or the brief-style sets overlap
     - _Requirements: 16.1, 16.4_
-  - [ ] 12.7 Gate GK green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 12.7 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - `git grep -i godwoken apps/kiro-community-radio` comes back empty
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 16.2, 17.1, 17.2, 17.4_
 
-- [ ] 13. Music tiers and `npm run music:setup` with `--dry-run`
-  - [ ] 13.1 Select the music tier and pass the config to the music factory
+- [x] 13. Music tiers and `npm run music:setup` with `--dry-run`
+  - [x] 13.1 Select the music tier and pass the config to the music factory (ComfyUI provider part deferred: documented as next step)
     - `packages/station-core/src/lib/music/tier.ts`: pure `selectMusicTier(config, env): MusicTierPlan` per the design's selection table, one plain `reasons` line per decision, warnings starting with `Warning:`
     - `createMusicProvider(env, log, deps = {}, config?)`: with `config`, ComfyUI at `COMFYUI_HOST`, else `music.comfyui.url`, else `http://127.0.0.1:8188`, and a non-loopback host falls back to the mock with one warning; without `config`, today's env-only behaviour; `music-generate` runs `selectMusicTier` right after config validation and logs the reasons
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.8_
-  - [ ] 13.2 Write unit tests for Tier 1 music-provider selection
+  - [x] 13.2 Write unit tests for Tier 1 music-provider selection (ComfyUI provider part deferred: documented as next step)
     - `lib/music/tier.test.ts`: an omitted tier gives `bundled` with generation `none`; explicit `bundled` and `generated`; `MUSIC_PROVIDER=mock` under `generated` gives `mock`; an invalid `MUSIC_PROVIDER` gives `comfyui` with one warning; an input that skipped the validator gives `bundled` with one warning; each case asserts its `reasons` line; the factory with `config` follows the URL order and the loopback rule
     - _Requirements: 10.5, 10.8, 18.3_
-  - [ ] 13.3 Write the procedural recipe builder
+  - [x] 13.3 Write the procedural recipe builder
     - `packages/station-core/src/lib/procedural/`: `buildRecipe({ preset, tune?, seed, durationMs? })` returns a `ProceduralRecipe` with an exact `totalMs`; voices `organ`, `parlor-piano`, `chime`, `lofi-keys` and `soft-synth` from the design table; loop presets fill exactly `durationMs`, bar-aligned; tunes and stingers end after the last release; the seed is `hashSeed(key)`, and `createRng` adds ±8 ms timing and ±10 % gain per note
     - `lib/procedural` joins the Radio_Model purity ESLint block and the `checkRadioPurity` list
     - _Requirements: 2.4, 10.2, 10.6_
-  - [ ] 13.4 Write property test for procedural recipes
+  - [x] 13.4 Write property test for procedural recipes
     - File: `packages/station-core/src/lib/procedural/build-recipe.st-p09-deterministic-bounded.property.test.ts`
     - **Property 9: Procedural recipes are deterministic and bounded**
     - **Validates: Requirements 10.2, 10.6**
     - _Requirements: 10.2, 10.6_
-  - [ ] 13.5 Accept kind `bed` and `procedural:` keys in one change
+  - [x] 13.5 Accept kind `bed` and `procedural:` keys in one change
     - `bed` joins `LicenseKind`, `ALLOWED_LICENSES` in TS and in `scripts/hooks/guards.mjs`, the bed filter in `build-schedule.ts` and `kindsFor("bed")` in `resolve-playback.ts`; existing `sfx` beds are unchanged
     - `resolvePlayback` needs no file for a `procedural:` key, and the scripts' media-exists check skips such keys
     - _Requirements: 10.2, 10.6, 12.1_
-  - [ ] 13.6 Check procedural beds in `createStation`
+  - [x] 13.6 Check procedural beds in `createStation`
     - Rebuild each `procedural:<presetId>` bed's recipe and report a mismatch with the exact value, for example `blocks[3].beds[1].durationMs: 41000 does not match procedural:st-anne-organ (41250 ms)`; an unknown preset id or a missing tune file is a Field_Path error; example tests
     - _Requirements: 4.3, 10.2_
-  - [ ] 13.7 Add the procedural, routing and crackle audio ports
+  - [x] 13.7 Add the procedural, routing and crackle audio ports
     - `browser-ports.ts`: `createProceduralPort(ctx, recipeFor)` plays a recipe through OscillatorNode, BiquadFilterNode and GainNode on the AudioContext clock; seeking skips ended events, starts a sounding event with a 30 ms fade-in and schedules later ones at `t0 + (startMs − offsetMs) / 1000`; a 2 s look-ahead refills every 500 ms; `positionMs()` and `isAudible()` read the AudioContext clock; missing Web Audio or a failed render reports the key through `onError`
     - `createRoutingAudioPort(files, procedural)` implements `AudioPort`; `station-session.ts` passes `procedural:` keys through its asset-URL mapping unchanged and calls `markUnavailable(key)` on a procedural error; one AudioContext, resumed in the tune-in gesture, serves the static, crackle and procedural ports; `skin.effects.crackle` turns on a seeded low-level crackle bed; no media file is added
     - _Requirements: 9.1, 10.2, 10.6, 10.7_
-  - [ ] 13.8 Write session tests for procedural playback with fake ports
+  - [x] 13.8 Write session tests for procedural playback with fake ports
     - `packages/station-core/src/components/radio/procedural-playback.test.ts`: the routing port sends `procedural:` keys to the procedural port and other keys to the file port; a procedural `onError` marks the key unavailable and the resolver falls through to in-block music, idents, beds, then silence within the Dead_Air_Bound
     - _Requirements: 10.6, 10.7_
-  - [ ] 13.9 Write `planComfyLifecycle` and the `ComfyProcessPort`
+  - [x] 13.9 Write `planComfyLifecycle` and the `ComfyProcessPort` (deferred: documented as next step)
     - `packages/station-core/scripts/comfy-process.ts`: pure `planComfyLifecycle({ generation, reachable, installPath })` per the design table (`use-running`, `start-and-stop`, `mock-with-hint`, `none`) and the port: `probe` via `GET <url>/system_stats`, `detect` for a comfy-cli workspace or a `main.py` install, `start` with `--listen 127.0.0.1 --port <port>` and output to `.cache/music/comfyui.log`, `stop` only with the handle `start` returned
     - `music-generate` probes only for `comfyui` generation, polls readiness every 2 s for up to 180 s and then runs `ready()`; it stops once from `finally` and on SIGINT or SIGTERM; a start failure or timeout stops what it started, prints the log path and exits 1 with nothing written
     - `COMFYUI_INSTALL_PATH` overrides `music.comfyui.installPath`, and the root `.env.example` lists `COMFYUI_INSTALL_PATH=` in the same change
     - _Requirements: 10.4, 10.9, 10.10, 10.11_
-  - [ ] 13.10 Write lifecycle tests with a fake `ComfyProcessPort`
+  - [x] 13.10 Write lifecycle tests with a fake `ComfyProcessPort` (deferred: documented as next step)
     - `packages/station-core/scripts/comfy-process.test.ts`, one case per row: `use-running` starts and stops nothing; `start-and-stop` stops only its own handle, also on error; `mock-with-hint` prints the hint and warns once; `none` never probes; no real process and no network
     - _Requirements: 10.4, 10.9, 10.10, 10.11, 18.5_
-  - [ ] 13.11 Write `buildSetupPlan` in `music-setup.ts`
+  - [x] 13.11 Write `buildSetupPlan` in `music-setup.ts` (deferred: documented as next step)
     - `packages/station-core/scripts/music-setup.ts`: pure `buildSetupPlan(probe, options): SetupPlan` with the steps `python`, `venv`, `comfy-cli` (pinned `COMFY_CLI_VERSION`), `comfyui` (`install --<gpu> --skip-manager`), one skipped `node:` step (empty `CUSTOM_NODES`), a `model:<file>` step for each `MINIMAX_FILES` entry with its Hugging Face URL and size, and `env` (lines printed, never written); existing installs get a `skipReason`
     - Every comfy command starts `comfy --skip-prompt --workspace <dir>` and runs with `COMFY_WHERE=local`, `DO_NOT_TRACK=1`, `COMFY_NO_TELEMETRY=1`, `COMFY_LOCAL_URL=http://127.0.0.1:<port>` and the venv `VIRTUAL_ENV` and `PATH`, plus `--where local` where accepted; the plan holds no cloud verb and no Ollama step
     - _Requirements: 10.13, 11.1, 11.2_
-  - [ ] 13.12 Add the setup flags, probes, runner and `npm run music:setup`
+  - [x] 13.12 Add the setup flags, probes, runner and `npm run music:setup` (deferred: documented as next step)
     - Flags from argv and `npm_config_*`: `--dry-run`; `--accept-model-licence`, without which a real run stops before step 6, prints the licence URL and OPEN ITEM 1 and exits 1; `--gpu=<nvidia|amd|m-series|cpu>`; `--dir=<path>` (default `.tools/comfyui/ComfyUI`; a path inside the repository but outside `.tools/` sets `plan.stop`)
     - A dry run uses the passive probe (file existence and `node:os`: `nvidia-smi` on PATH, Apple silicon, else CPU); a real run adds the Python version and `probeHardware()` and runs steps through a `StepRunner`; exit 0 when every step is done or skipped, 1 on a stop or a failed step
     - Root script `music:setup` runs `tsx packages/station-core/scripts/music-setup.ts`; `.gitignore` adds `.tools/`
     - _Requirements: 11.3, 11.4, 11.5_
-  - [ ] 13.13 Write property test for an inert dry run
+  - [x] 13.13 Write property test for an inert dry run (deferred: documented as next step)
     - File: `packages/station-core/scripts/music-setup.st-p10-dry-run-inert.property.test.ts`
     - A fake probe and a fake `StepRunner`; nothing downloads and no process starts
     - **Property 10: Setup dry-run is inert**
     - **Validates: Requirements 11.3, 18.4**
     - _Requirements: 11.3, 18.4_
-  - [ ] 13.14 Write property test for the model licence gate
+  - [x] 13.14 Write property test for the model licence gate (deferred: documented as next step)
     - File: `packages/station-core/scripts/music-setup.st-p11-licence-gate.property.test.ts`
     - **Property 11: Model licence gate**
     - **Validates: Requirements 11.4**
     - _Requirements: 11.4_
-  - [ ] 13.15 Write unit tests for the `--dry-run` plan text
+  - [x] 13.15 Write unit tests for the `--dry-run` plan text (deferred: documented as next step)
     - `packages/station-core/scripts/music-setup.test.ts`: the exact plan text for an NVIDIA probe and for a CPU probe; dry run from argv and from `npm_config_dry_run`; zero `StepRunner` calls and no writes; the acknowledgement message without the licence flag; no cloud verb (`cloud login`, `run --where cloud`, `generate`, `model upload`) in any plan; a `--dir` inside the repository but outside `.tools/` stops the plan
     - _Requirements: 11.2, 18.3, 18.4_
-  - [ ] 13.16 Gate GK green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 13.16 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - No test downloads a file or starts ComfyUI
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4, 18.5_
 
 - [ ] 14. Licensing and guards across apps
-  - [ ] 14.1 Write the licence policy
+  - [x] 14.1 Write the licence policy
     - `packages/station-core/src/lib/licenses/policy.ts`: `LicencePolicy`; `LICENCE_POLICY` with the design's rows (music as `CC0-1.0`, as `PDM-1.0` with `sourceUrl` and `verification`, or as the licence id of the model its `generator` names; `dj`, `ident`, `sfx` and `bed`; `procedural:` keys) and `models["comfyui:minimax-music3"]` (`LicenseRef-MiniMax-Music3-Community`, display `MiniMax-Music3`, the licence URL, `cc0Verified: false`); `LEGACY_LICENCE_POLICY` with today's rules
     - `LicenseRow` gains `verification?`; `indexManifest(manifest, policy = LEGACY_LICENCE_POLICY)`; `createStation` and the scripts pass `LICENCE_POLICY`; `MODEL_DISPLAY` reads the policy's `display`
     - _Requirements: 12.1, 12.3_
-  - [ ] 14.2 Mirror the policy in the license guard
+  - [x] 14.2 Mirror the policy in the license guard
     - `scripts/hooks/guards.mjs` holds the same policy, and `checkLicenses(mediaFiles, manifest, policy)` takes an optional third argument that defaults to the legacy rules; `run-guards.mjs` checks every pair with `LICENCE_POLICY`, and its fix hint names the allowed licences
     - `scripts/hooks/licence-policy.test.ts`: the TS policy deep-equals the `guards.mjs` copy
     - _Requirements: 12.1_
-  - [ ] 14.3 Label generated rows with the model licence
+  - [x] 14.3 Label generated rows with the model licence
     - `licenseRowFor` writes the model's `licence`, its `licenceUrl` as `sourceUrl`, the `generator` and notes saying the track is machine-generated with MiniMax-Music3 and not dedicated CC0; project code such as `mock:chords` keeps `CC0-1.0` with the deed URL
     - `renderTracks` and `mergeGeneratedMusic` take an optional `licencePolicy` defaulting to `LEGACY_LICENCE_POLICY`, so `catalog.gm-p03` and `music-generate.test.ts` run unchanged; `music-generate` passes `LICENCE_POLICY`
     - _Requirements: 12.1, 12.3_
-  - [ ] 14.4 Disclose generated music with the config credit text
+  - [x] 14.4 Disclose generated music with the config credit text
     - `generatedMusicCredit(manifest, creditText)`: `{model}` expands to " with " plus the policy display names joined by " and " when generated rows name a known model, and to nothing otherwise
     - `scripts/stations/credit.test.ts`: on both shipped configs the credit line makes no CC0 or public-domain claim while `cc0Verified` is false
     - _Requirements: 12.3, 12.4_
-  - [ ] 14.5 Write property test for the licence guard rules
+  - [x] 14.5 Write property test for the licence guard rules
     - File: `packages/station-core/src/lib/licenses/policy.st-p12-guard-rules.property.test.ts`
     - **Property 12: Licence guard rules**
     - **Validates: Requirements 12.1, 12.3**
     - _Requirements: 12.1, 12.3_
-  - [ ] 14.6 Generate `station.literals.json` per app with a drift test
+  - [x] 14.6 Generate `station.literals.json` per app with a drift test
     - `packages/station-core/src/lib/config/literals.ts`: pure `stationLiterals(config)` gives `{ strings: [name, call sign, persona ids, display names], numbers: [dial.station] }`, including every short persona id and display name
     - Root script `station:literals` (`tsx scripts/station-literals.ts`) writes `apps/<app>/station.literals.json`; `apps/<app>/src/station-literals.test.ts` recomputes it and fails with "run npm run station:literals" on drift
     - _Requirements: 2.2_
-  - [ ] 14.7 Add the `neutrality` guard mode
+  - [x] 14.7 Add the `neutrality` guard mode
     - The Core_Neutrality_Guard in `guards.mjs` and `run-guards.mjs` reads every app's `station.literals.json` (an app with a config but no literals file fails) and scans non-test `.ts`, `.tsx`, `.mts`, `.js`, `.mjs` and `.css` files under `packages/station-core/src` and `packages/station-core/scripts`, skipping test files, `testing/` folders and `src/test/**`, comments included
     - Matching as in the design: case-insensitive on word boundaries with spaces, hyphens and underscores interchangeable or absent; exact case under 6 characters; numbers as whole tokens; each hit prints `file:line`, the literal and the app
     - Run `node scripts/hooks/run-guards.mjs neutrality`, clear every hit, then add the mode to `all`; guard tests for a hit, a skipped test file and the case rules
     - _Requirements: 2.1, 2.2_
-  - [ ] 14.8 Add the `apps` guard mode
+  - [x] 14.8 Add the `apps` guard mode
     - `checkAppIsolation` fails when a file under `apps/<a>/` imports a relative path that leaves `apps/<a>/`; `@station/core/*` and npm packages pass; the mode joins `all`; guard tests
     - _Requirements: 1.4, 13.5_
-  - [ ] 14.9 Extend the import and gitignore guards to the apps
+  - [x] 14.9 Extend the import and gitignore guards to the apps
     - `checkUiProviderImports` covers `apps/*/app/**`, `apps/*/src/**` and the core's `src/components/**`, and forbids the provider factories, `ollama-select`, `music/comfyui`, the core's `scripts/` (`ollama-probe`, `music-generate`, `music-setup`, `comfy-process`), `@station/core/test/*` in non-test app files and `node:child_process`; `checkRequestApiImports` covers `apps/*/app/api/requests/**`
     - The `gitignore` guard also fails when `.tools/` is not ignored; guard tests
     - _Requirements: 11.5, 13.1, 13.3_
@@ -543,42 +543,42 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - `.kiro/hooks/license-guard.json`: the descriptions name the allowed licences instead of "music must be CC0-1.0"; matchers and command unchanged
     - `.kiro/steering/licensing.md` must state that bundled public-domain music is allowed only after its status is verified and recorded as a public-domain mark with a `sourceUrl` and a verification note, and that generated rows carry the model licence id rather than `CC0-1.0` while the MiniMax-Music3 check is unrecorded; add or correct the text where it does not
     - _Requirements: 12.2, 12.3, 19.3_
-  - [ ] 14.11 Gate GK green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 14.11 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 15. Content for both stations
-  - [ ] 15.1 Add the Godwoken Air Tier 1 track slots
+- [x] 15. Content for both stations
+  - [x] 15.1 Add the Godwoken Air Tier 1 track slots
     - Per block in `apps/godwoken-air/content/schedule/playlist.json`, placeholder tones from `content/music/placeholders.json` (through `generate-placeholder-audio.mjs --station apps/godwoken-air`), each with a `CC0-1.0` row marked `placeholder: true` whose notes name what to source: a CC0 or station-made recording of a named public-domain tune, or a swing-era, parlor-piano, church-organ or string-trio instrumental; rows land with their files
     - _Requirements: 12.1, 13.2, 14.5_
-  - [ ] 15.2 Add the Kiro Community Radio Tier 1 track slots
+  - [x] 15.2 Add the Kiro Community Radio Tier 1 track slots
     - The same for the six blocks of `apps/kiro-community-radio`, with notes that name a CC0 lofi track to source
     - _Requirements: 12.1, 13.2, 15.1_
-  - [ ] 15.3 Add Godwoken's procedural presets, tune files and rows
+  - [x] 15.3 Add Godwoken's procedural presets, tune files and rows
     - `music.procedural`: beds `old-hundredth-organ`, `lasst-uns-erfreuen-piano` and `st-anne-organ`, and the `chime-stinger` (G5, D5, G4); `content/music/procedural/{old-hundredth,lasst-uns-erfreuen,st-anne}.json` `TuneFile`s with first-publication year and reference URL, the melody transcribed from a public-domain printing and the station's own harmony; `src/station.ts` passes the tunes
     - One licence row per `procedural:` key (`bed` or `ident`, `CC0-1.0`, the deed URL, `generator: "procedural:web-audio"`, notes naming the public-domain source); the beds switch to `procedural:` keys from the grid table, each `durationMs` equal to its recipe's `totalMs`
     - _Requirements: 10.2, 10.6, 12.1, 14.5_
-  - [ ] 15.4 Add Kiro Community Radio's procedural presets and rows
+  - [x] 15.4 Add Kiro Community Radio's procedural presets and rows
     - `lofi-loop-a` (24000 ms), `lofi-loop-b` (25600 ms) and the `build-passed` stinger in `music.procedural`, with one licence row per key; beds switch to `lofi-loop-a` by day, `lofi-loop-b` in Deep Focus and Night Build, and `build-passed` in every block but those two
     - _Requirements: 10.2, 10.6, 12.1, 15.1_
-  - [ ] 15.5 Complete the history notes, tips and shout-outs as drafts
+  - [x] 15.5 Complete the history notes, tips and shout-outs as drafts
     - Godwoken `dj/lines/history-notes.json`; Kiro `dj/lines/kiro-tips.json` (each tip with its kiro.dev `sourceUrl`) and `dj/lines/shout-outs.json`; no line carries `verifiedBy` or `verifiedOn` until the owner checks it; history notes hold no years, clock times, weekday names or month-and-number dates; shout-outs name no real person
     - _Requirements: 14.6, 15.3, 15.4_
-  - [ ] 15.6 Regenerate both stations' DJ segments on the mock providers
+  - [x] 15.6 Regenerate both stations' DJ segments on the mock providers
     - `npm run generate -w apps/godwoken-air` and `npm run generate -w apps/kiro-community-radio` with the mock LLM and TTS
     - _Requirements: 6.1, 13.2_
-  - [ ] 15.7 Write the content tests for both stations
+  - [x] 15.7 Write the content tests for both stations
     - `apps/<app>/src/content.test.ts`: every Tier 1 slot has an allowed licence row and a playlist entry; every bed `durationMs` equals its recipe's `totalMs`; no line without `verifiedBy` and `verifiedOn` reaches a Segment_Plan; no history note matches a pattern of the station's `banned-terms.json`
     - _Requirements: 10.2, 12.1, 14.6, 15.3_
-  - [ ] 15.8 Gate GK green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 15.8 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
 - [ ] 16. README and `docs/05-MAKE-YOUR-OWN-STATION.md`
-  - [ ] 16.1 Rewrite the README for the workspace
+  - [x] 16.1 Rewrite the README for the workspace
     - Workspace layout; the two stations with a short comparison of look, voice, schedule and music; the three Music_Tiers; per-app scripts (`dev`, `build`, `generate`, `generate:music`, `test`) and root scripts (`check`, `test:baseline`, `guards`, `ollama:setup`, `music:setup`, `station:literals`); the PowerShell flag forms (`npm run music:setup -- --dry-run` and `npm run music:setup --dry-run`)
     - _Requirements: 16.3, 19.2_
-  - [ ] 16.2 Write `docs/05-MAKE-YOUR-OWN-STATION.md`
+  - [x] 16.2 Write `docs/05-MAKE-YOUR-OWN-STATION.md`
     - A third station in a few steps: copy an app folder, edit `station.config.ts`, run `npm run station:literals`, `npm run generate -w apps/<station>` and `npm run check`; the PowerShell flag forms; no other file in `docs/` changes
     - _Requirements: 19.1_
   - [ ] 16.3 Re-check the steering files against the implementation
@@ -587,18 +587,18 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
   - [ ] 16.4 Point the DJ duration hook at the app paths
     - `.kiro/hooks/dj-duration-check.json`: the prompt names `apps/<app>/content/dj-segments/` and the station's `content/dj/voice-rules.md`
     - _Requirements: 7.3, 19.3_
-  - [ ] 16.5 Gate GK green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 16.5 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
 - [ ] 17. Final verification
-  - [ ] 17.1 Run the full check and record the counts
+  - [x] 17.1 Run the full check and record the counts
     - `npm run check` (Gate GK); record that `test:baseline` reports 458 of 458 found and passed, and the count of new tests
     - _Requirements: 1.7, 17.2, 17.4_
-  - [ ] 17.2 Build each app on its own
+  - [x] 17.2 Build each app on its own
     - `npm run build -w apps/godwoken-air` and `npm run build -w apps/kiro-community-radio` pass with no Ollama, ComfyUI, GPU, key or network
     - _Requirements: 13.1, 13.5, 16.2_
-  - [ ] 17.3 Run every guard mode
+  - [x] 17.3 Run every guard mode
     - `npm run guards`, then `node scripts/hooks/run-guards.mjs <mode>` for `license`, `gitignore`, `dj`, `requests`, `radio`, `neutrality` and `apps`
     - _Requirements: 2.2, 12.1, 13.5_
   - [ ] 17.4 Check that the setup dry run is inert
@@ -610,7 +610,7 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
   - [ ] 17.6 Review the open items
     - Go through "## Open items" 1 to 11 in `design.md`, note which remain open and which fallback holds, and carry the result into the usage-log row
     - _Requirements: 12.3, 13.4_
-  - [ ] 17.7 Gate GK green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 17.7 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 

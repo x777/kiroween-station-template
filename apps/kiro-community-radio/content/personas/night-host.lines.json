@@ -1,0 +1,21 @@
+{
+  "fallbackLines": {
+    "intro": [
+      "Evening. This is Theo on Kiro Community Radio. No rush tonight. One small change at a time, and some quiet music to go with it.",
+      "You are on Night Build with Theo Quill. Dim the screen a little, keep the scope small, and let the next track do the rest."
+    ],
+    "back-announce": [
+      "Let that one fade. This is Theo on Kiro Community Radio. If you are stuck, step away for one song. The answer often waits.",
+      "Still here with you. This is Kiro Community Radio at night. Save your work, rest your eyes for a moment, and here is another."
+    ],
+    "station-ident": [
+      "Kiro Community Radio, the night build. Calm music for late work, and for knowing when to stop. This is Theo Quill, keeping it quiet.",
+      "This is Kiro Community Radio. Whatever you are building tonight, it can also wait until morning. Until then, here is some company."
+    ]
+  },
+  "requestRead": {
+    "withDedication": ["A note from {name}: {dedication}. Here is {title} by {artist}."],
+    "withoutDedication": ["{name} asked for this one. Here is {title} by {artist}."],
+    "closingLine": "Thanks for keeping the night shift company here on Kiro Community Radio. Take it easy, and be kind to your future self."
+  }
+}

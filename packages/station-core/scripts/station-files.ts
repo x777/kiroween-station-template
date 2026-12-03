@@ -11,8 +11,9 @@ import { pathToFileURL } from "node:url";
 import { blockGridOf } from "../src/lib/config/block-grid";
 import { createStation } from "../src/lib/config/create-station";
 import { StationConfigError } from "../src/lib/config/errors";
+import { parseStationLines } from "../src/lib/config/lines-file";
 import { personaJson } from "../src/lib/config/persona-merge";
-import type { StationConfig, StationContent, ValidStationConfig } from "../src/lib/config/schema";
+import type { StationConfig, StationContent, StationLinesFile, ValidStationConfig } from "../src/lib/config/schema";
 import { validateStationConfig } from "../src/lib/config/validate";
 import { normalizeBlocks } from "../src/lib/scheduler/block-grid";
 import { parseBlockConfig } from "../src/lib/scheduler/load-inputs";
@@ -138,6 +139,14 @@ export function readStationContent(root: string, config: ValidStationConfig): { 
     const file = json(t.linesFile, `segmentTypes[${i}].linesFile`);
     if (file !== undefined) lines[t.linesFile] = file;
   });
+  const tunes: Record<string, unknown> = {};
+  (["beds", "stingers"] as const).forEach((list) =>
+    (config.music.procedural?.[list] ?? []).forEach((preset, i) => {
+      if (preset.style !== "tune") return;
+      const tune = json(preset.tuneFile, `music.procedural.${list}[${i}].tuneFile`);
+      if (tune !== undefined) tunes[preset.tuneFile] = tune;
+    }),
+  );
   const voiceRulesPath = join(root, dir, VOICE_RULES_FILE);
   const content: StationContent = {
     personaLines,
@@ -149,6 +158,7 @@ export function readStationContent(root: string, config: ValidStationConfig): { 
     // A station that has not generated its DJ segments yet has an empty manifest.
     segments: json("dj-segments/manifest.json", "content.segments") ?? { segments: [] },
     lines,
+    tunes,
   };
   if (existsSync(voiceRulesPath)) content.voiceRules = readFileSync(voiceRulesPath, "utf8");
   const blockConfig = json(LEGACY_BLOCK_CONFIG_FILE, "content.blockConfig");
@@ -156,6 +166,19 @@ export function readStationContent(root: string, config: ValidStationConfig): { 
   const musicCatalog = json("music/tracks.json", "content.musicCatalog");
   if (musicCatalog !== undefined) content.musicCatalog = musicCatalog;
   return { content, problems };
+}
+
+/**
+ * The parsed lines files of the config's `lines` segment kinds, keyed by the path the config names. Call it after
+ * stationProblems came back empty: it skips a file that does not parse, which that check has named.
+ */
+export function stationLines(root: string, config: ValidStationConfig): Map<string, StationLinesFile> {
+  const files = new Map<string, StationLinesFile>();
+  for (const [linesFile, json] of Object.entries(readStationContent(root, config).content.lines)) {
+    const parsed = parseStationLines(json);
+    if (parsed.ok) files.set(linesFile, parsed.file);
+  }
+  return files;
 }
 
 /**

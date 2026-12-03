@@ -17,5 +17,6 @@
   { "from": "scripts/ollama-setup.test.ts", "to": "packages/station-core/scripts/ollama-setup.test.ts" },
   { "from": "scripts/ollama-probe.test.ts", "to": "packages/station-core/scripts/ollama-probe.test.ts" },
   { "from": "src/lib/radio/", "to": "packages/station-core/src/lib/radio/" },
-  { "from": "src/components/radio/", "to": "packages/station-core/src/components/radio/" }
+  { "from": "src/components/radio/", "to": "packages/station-core/src/components/radio/" },
+  { "from": "app/", "to": "apps/godwoken-air/app/" }
 ]

@@ -1,0 +1,29 @@
+{
+  "lines": [
+    {
+      "id": "specs-three-files",
+      "text": "A spec in Kiro turns an idea into requirements, a design and a task list, so you agree on the plan before any code is written.",
+      "sourceUrl": "https://kiro.dev/docs/specs/"
+    },
+    {
+      "id": "hooks-on-events",
+      "text": "Agent hooks in Kiro run an action for you when something happens in your workspace, such as saving a file.",
+      "sourceUrl": "https://kiro.dev/docs/hooks/"
+    },
+    {
+      "id": "steering-lasting-knowledge",
+      "text": "Steering files are markdown files that give Kiro lasting knowledge of your project, so you do not repeat your conventions in every chat.",
+      "sourceUrl": "https://kiro.dev/docs/steering/"
+    },
+    {
+      "id": "mcp-connects-tools",
+      "text": "With MCP, the Model Context Protocol, you can connect Kiro to outside tools and sources of information.",
+      "sourceUrl": "https://kiro.dev/docs/mcp/"
+    },
+    {
+      "id": "powers-packaged-expertise",
+      "text": "Powers in Kiro package tools and guidance for one kind of work, so the agent has them when that work comes up.",
+      "sourceUrl": "https://kiro.dev/docs/powers/"
+    }
+  ]
+}

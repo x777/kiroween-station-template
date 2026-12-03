@@ -96,7 +96,7 @@ function kindsFor(type: ItemType): LicenseKind[] {
   if (type === "music") return ["music"];
   if (type === "dj") return ["dj"];
   if (type === "ident") return ["ident"];
-  return ["sfx", "ident", "dj"]; // bed
+  return ["bed", "sfx", "ident", "dj"]; // bed
 }
 
 /**

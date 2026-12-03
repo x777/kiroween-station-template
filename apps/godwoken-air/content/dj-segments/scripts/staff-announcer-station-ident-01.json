@@ -1,0 +1,9 @@
+{
+  "segmentId": "staff-announcer-station-ident-01",
+  "personaId": "staff-announcer",
+  "blockId": "morning-hymnal",
+  "kind": "station-ident",
+  "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady. You found the station that talks back. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

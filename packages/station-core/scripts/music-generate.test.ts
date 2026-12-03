@@ -11,7 +11,7 @@ import { checkLicenses } from "../../../scripts/hooks/guards.mjs";
 import { legacyStationConfig } from "../src/test/legacy-station";
 import { main, parseMusicArgs } from "./music-generate";
 
-// The root station's content, from the workspace root rather than process.cwd() (station-template task 5.3).
+// The legacy station's frozen folder (station-template task 10.3).
 const REPO = ROOT;
 let root: string;
 
@@ -20,7 +20,7 @@ beforeEach(() => {
   cpSync(join(REPO, "content"), join(root, "content"), { recursive: true });
   cpSync(join(REPO, "public", "audio"), join(root, "public", "audio"), { recursive: true });
   mkdirSync(join(root, ".kiro", "steering"), { recursive: true });
-  cpSync(join(REPO, ".kiro", "steering", "dj-voice.md"), join(root, ".kiro", "steering", "dj-voice.md"));
+  cpSync(join(REPO, "content", "dj", "voice-rules.md"), join(root, ".kiro", "steering", "dj-voice.md"));
   rmSync(join(root, "content", "music"), { recursive: true, force: true });
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));

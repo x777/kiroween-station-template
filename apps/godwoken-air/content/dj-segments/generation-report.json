@@ -1,0 +1,285 @@
+{
+  "seed": "godwoken-air",
+  "providers": {
+    "llm": "mock",
+    "tts": "mock"
+  },
+  "segments": [
+    {
+      "segmentId": "staff-announcer-intro-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "staff-announcer-intro-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11600
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "hostess-intro-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "hostess-intro-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "hostess-back-announce-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "hostess-back-announce-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "hostess-station-ident-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12800
+    },
+    {
+      "segmentId": "hostess-station-ident-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12800
+    },
+    {
+      "segmentId": "staff-announcer-intro-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10400
+    },
+    {
+      "segmentId": "staff-announcer-intro-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 14000
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12000
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8000
+    },
+    {
+      "segmentId": "hostess-intro-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9600
+    },
+    {
+      "segmentId": "hostess-intro-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "hostess-back-announce-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "hostess-back-announce-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12000
+    },
+    {
+      "segmentId": "hostess-station-ident-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12800
+    },
+    {
+      "segmentId": "hostess-station-ident-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9200
+    },
+    {
+      "segmentId": "hostess-hand-off-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 14000
+    },
+    {
+      "segmentId": "vigil-keeper-intro-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "vigil-keeper-intro-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "vigil-keeper-station-ident-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8000
+    },
+    {
+      "segmentId": "vigil-keeper-station-ident-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8000
+    },
+    {
+      "segmentId": "vigil-keeper-hand-off-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8800
+    }
+  ],
+  "counts": {
+    "withAudio": 0,
+    "textOnly": 30,
+    "omitted": 0,
+    "failures": 0
+  }
+}

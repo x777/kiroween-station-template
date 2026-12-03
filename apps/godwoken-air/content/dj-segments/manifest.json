@@ -1,0 +1,424 @@
+{
+  "segments": [
+    {
+      "segmentId": "hostess-back-announce-01",
+      "personaId": "hostess",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Another song is already warming up on the dial. That last song is still drifting around the room. Right here with you. Listen.",
+      "durationMs": 10800,
+      "blockId": "afternoon-parlor",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-back-announce-02",
+      "personaId": "hostess",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Another song is already warming up on the dial. That last song is still drifting around the room. Right here with you. Listen.",
+      "durationMs": 10800,
+      "blockId": "afternoon-parlor",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-back-announce-03",
+      "personaId": "hostess",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Another song is already warming up on the dial. Thank you for staying with me through that one. Right here with you. Listen.",
+      "durationMs": 10800,
+      "blockId": "all-hallows-eve",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-back-announce-04",
+      "personaId": "hostess",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. That last song is still drifting around the room. Let it settle for a moment before the next one. Right here with you. More music soon.",
+      "durationMs": 12000,
+      "blockId": "all-hallows-eve",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-hand-off-01",
+      "personaId": "hostess",
+      "kind": "hand-off",
+      "assetFile": "",
+      "text": "This is Godwoken Air. The evening host has stepped away from the desk. Keep the lamp low and listen with me. The late show begins now, softly. The night program takes the dial from here.",
+      "durationMs": 14000,
+      "blockId": "all-hallows-eve",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-01",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. Stay close.",
+      "durationMs": 10000,
+      "blockId": "afternoon-parlor",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-02",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. Stay close.",
+      "durationMs": 10000,
+      "blockId": "afternoon-parlor",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-03",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Right here with you.",
+      "durationMs": 9600,
+      "blockId": "all-hallows-eve",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-04",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Stay with me, there is more music waiting. The lamp is on and the room is quiet. Listen.",
+      "durationMs": 13200,
+      "blockId": "all-hallows-eve",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-station-ident-01",
+      "personaId": "hostess",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. The signal is warm and steady. Thank you for tuning in. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
+      "durationMs": 12800,
+      "blockId": "afternoon-parlor",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-station-ident-02",
+      "personaId": "hostess",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. You found the station that talks back. Thank you for tuning in. Stay close to the dial. The signal is warm and steady. Right here with you. Listen.",
+      "durationMs": 12800,
+      "blockId": "afternoon-parlor",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-station-ident-03",
+      "personaId": "hostess",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. The signal is warm and steady. Thank you for tuning in. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
+      "durationMs": 12800,
+      "blockId": "all-hallows-eve",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "hostess-station-ident-04",
+      "personaId": "hostess",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. The signal is warm and steady. Stay close to the dial. Thank you for tuning in. More music soon.",
+      "durationMs": 9200,
+      "blockId": "all-hallows-eve",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-01",
+      "personaId": "staff-announcer",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Another song is already warming up on the dial. Let it settle for a moment before the next one. Right here with you. Listen.",
+      "durationMs": 11200,
+      "blockId": "morning-hymnal",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-02",
+      "personaId": "staff-announcer",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Let it settle for a moment before the next one. Another song is already warming up on the dial. Right here with you. Stay close.",
+      "durationMs": 11600,
+      "blockId": "morning-hymnal",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-03",
+      "personaId": "staff-announcer",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Another song is already warming up on the dial. Thank you for staying with me through that one. Let it settle for a moment before the next one. More music soon.",
+      "durationMs": 14000,
+      "blockId": "hearthside-evening",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-back-announce-04",
+      "personaId": "staff-announcer",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Another song is already warming up on the dial. Let it settle for a moment before the next one. Right here with you. Listen.",
+      "durationMs": 11200,
+      "blockId": "hearthside-evening",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-01",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Right here with you. Listen.",
+      "durationMs": 10000,
+      "blockId": "morning-hymnal",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-02",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Right here with you.",
+      "durationMs": 10000,
+      "blockId": "morning-hymnal",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-03",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Stay with me, there is more music waiting. More music soon.",
+      "durationMs": 10400,
+      "blockId": "hearthside-evening",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-04",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Right here with you.",
+      "durationMs": 10000,
+      "blockId": "hearthside-evening",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-01",
+      "personaId": "staff-announcer",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady. You found the station that talks back. Listen.",
+      "durationMs": 11200,
+      "blockId": "morning-hymnal",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-02",
+      "personaId": "staff-announcer",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady. You found the station that talks back. Listen.",
+      "durationMs": 11200,
+      "blockId": "morning-hymnal",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-03",
+      "personaId": "staff-announcer",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Thank you for tuning in. You found the station that talks back. The signal is warm and steady. Stay close to the dial. More music soon.",
+      "durationMs": 12000,
+      "blockId": "hearthside-evening",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-station-ident-04",
+      "personaId": "staff-announcer",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady.",
+      "durationMs": 8000,
+      "blockId": "hearthside-evening",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "vigil-keeper-hand-off-01",
+      "personaId": "vigil-keeper",
+      "kind": "hand-off",
+      "assetFile": "",
+      "text": "This is Godwoken Air. The evening host has stepped away from the desk. Keep the lamp low and listen with me. Listen.",
+      "durationMs": 8800,
+      "blockId": "the-vigil",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "vigil-keeper-intro-01",
+      "personaId": "vigil-keeper",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Welcome in, and settle close to the speaker. Right here with you.",
+      "durationMs": 10800,
+      "blockId": "the-vigil",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "vigil-keeper-intro-02",
+      "personaId": "vigil-keeper",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Welcome in, and settle close to the speaker. Right here with you.",
+      "durationMs": 10800,
+      "blockId": "the-vigil",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "vigil-keeper-station-ident-01",
+      "personaId": "vigil-keeper",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Stay close to the dial. You found the station that talks back. Right here with you.",
+      "durationMs": 8000,
+      "blockId": "the-vigil",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "vigil-keeper-station-ident-02",
+      "personaId": "vigil-keeper",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Godwoken Air. Stay close to the dial. You found the station that talks back. Right here with you.",
+      "durationMs": 8000,
+      "blockId": "the-vigil",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    }
+  ]
+}

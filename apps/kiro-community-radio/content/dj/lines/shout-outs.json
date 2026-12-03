@@ -1,0 +1,8 @@
+{
+  "lines": [
+    { "id": "failing-test-first", "text": "A shout-out to everyone who writes the failing test before the fix." },
+    { "id": "docs-fixers", "text": "A shout-out to everyone who fixes a typo in the docs instead of scrolling past it." },
+    { "id": "question-answerers", "text": "A shout-out to everyone who answers a beginner's question with patience." },
+    { "id": "small-pull-requests", "text": "A shout-out to everyone who keeps their pull requests small enough to read over one cup of tea." }
+  ]
+}

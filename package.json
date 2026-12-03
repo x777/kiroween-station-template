@@ -1,8 +1,8 @@
 {
-  "name": "godwoken-air",
+  "name": "station-template",
   "version": "0.1.0",
   "private": true,
-  "description": "A 24/7 web radio station with AI DJs, listener requests and a late-night show. Kiroween 2026, Resurrection.",
+  "description": "A template for small 24/7 web radio stations with AI DJs and listener requests: one shared core, one config per station.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -13,24 +13,15 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && npm run build --workspaces --if-present",
-    "start": "next start",
+    "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:baseline": "node scripts/test-baseline/verify.mjs",
     "guards": "node scripts/hooks/run-guards.mjs all",
     "check": "npm run typecheck && npm run lint && npm run guards && npm test && npm run test:baseline && npm run build",
-    "dj:generate": "tsx packages/station-core/scripts/dj-generate.ts --station .",
     "ollama:setup": "tsx packages/station-core/scripts/ollama-setup.ts",
-    "music:generate": "tsx packages/station-core/scripts/music-generate.ts --station ."
-  },
-  "dependencies": {
-    "@station/core": "*",
-    "next": "^16.4.6",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "station:literals": "tsx scripts/station-literals.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -14,12 +14,34 @@ export const MEDIA_EXTENSIONS = [
   ".webm",
 ];
 
-/** Licenses accepted per asset kind. Music is CC0 only. */
-export const ALLOWED_LICENSES = {
-  music: ["CC0-1.0"],
-  dj: ["CC0-1.0", "generated"],
-  ident: ["CC0-1.0", "generated"],
-  sfx: ["CC0-1.0", "generated"],
+/**
+ * The licence policy, a copy of packages/station-core/src/lib/licenses/policy.ts in plain JavaScript, because the hooks run
+ * this file with plain Node. scripts/hooks/licence-policy.test.ts fails when the two differ.
+ * @typedef {{ licence: string, display: string, licenceUrl: string, cc0Verified: false | { on: string, by: string, note: string } }} ModelLicence
+ * @typedef {{ byKind: Record<string, readonly string[]>, models: Record<string, ModelLicence> }} LicencePolicy
+ */
+
+const SPOKEN_OR_MADE = ["CC0-1.0", "generated"];
+
+/** The rules from before the station template: music is CC0 only. */
+/** @type {LicencePolicy} */
+export const LEGACY_LICENCE_POLICY = {
+  byKind: { music: ["CC0-1.0"], dj: SPOKEN_OR_MADE, ident: SPOKEN_OR_MADE, sfx: SPOKEN_OR_MADE, bed: SPOKEN_OR_MADE },
+  models: {},
+};
+
+/** Today's rules: music may also be verified public domain, or carry the licence of the model that made it. */
+/** @type {LicencePolicy} */
+export const LICENCE_POLICY = {
+  byKind: { ...LEGACY_LICENCE_POLICY.byKind, music: ["CC0-1.0", "PDM-1.0"] },
+  models: {
+    "comfyui:minimax-music3": {
+      licence: "LicenseRef-MiniMax-Music3-Community",
+      display: "MiniMax-Music3",
+      licenceUrl: "https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE",
+      cc0Verified: false,
+    },
+  },
 };
 
 /** Sample paths inside .kiro that must never be gitignored. */
@@ -36,31 +58,52 @@ export function toPosix(p) {
 }
 
 // ---------------------------------------------------------------------------
-// Where the guarded code lives. The station-template migration moves src/lib/** and src/components/** from
-// the root app into the core package (tasks 2 to 6) and the generation scripts into the core's scripts/
-// folder (task 5), so every path predicate below accepts both homes and a move needs no guard edit.
+// Where the guarded code lives. Every station is an app folder apps/<app>/ with its own src/, app/, content/ and
+// public/; the shared code is packages/station-core. The predicates below read a path with its apps/<app>/ prefix taken
+// off, so "apps/x/app/page.tsx" is guarded as "app/page.tsx" and a new app needs no guard edit.
 
-/** Folders that hold lib/ and components/: the root app's src/ and the core package's src/. */
+/** Folders that hold lib/ and components/: an app's src/ and the core package's src/. */
 export const SOURCE_ROOTS = ["src/", "packages/station-core/src/"];
 /** Folders that hold scripts: the repo scripts and the core package's generation scripts. */
 export const SCRIPT_ROOTS = ["scripts/", "packages/station-core/scripts/"];
 
-/** The licence manifest that the license guard checks the media files against. */
+/** A station folder's licence manifest and media folder, relative to that folder. */
 export const LICENSE_MANIFEST = "content/licenses.json";
+export const MEDIA_FOLDER = "public/audio";
+/** The frozen legacy station that the core's tests run on. */
+export const LEGACY_FIXTURE = "packages/station-core/src/test/fixtures/legacy-station/";
 
 /** @param {string} prefix */
 const folderOf = (prefix) => prefix.replace(/\/$/, "");
+/** The path inside its app ("app/page.tsx" for "apps/x/app/page.tsx"); any other path unchanged. */
+/** @param {string} p repo-relative posix path */
+export const belowApp = (p) => p.replace(/^apps\/[^/]+\//, "");
+
+/**
+ * The station folders whose media the license guard checks, each against its own manifest: every app, the legacy
+ * fixture, and the repo root ("") while it still has a manifest or media of its own.
+ * @param {readonly string[]} apps folder names under apps/
+ */
+export const stationFolders = (apps) => ["", ...apps.map((app) => `apps/${app}/`), LEGACY_FIXTURE];
 
 /**
  * The repo-relative folders that each guard mode of run-guards.mjs reads. scripts/hooks/guard-reach.test.ts
  * proves that every guard reads files from each folder it covers, wherever that folder lives.
+ * @param {readonly string[]} apps folder names under apps/
  */
-export const GUARD_SCAN_FOLDERS = Object.freeze({
-  license: ["public/audio"],
-  dj: [...SOURCE_ROOTS, "app/", ...SCRIPT_ROOTS].map(folderOf),
-  requests: [...SOURCE_ROOTS, "app/"].map(folderOf),
-  radio: SOURCE_ROOTS.map(folderOf),
-});
+export function guardScanFolders(apps) {
+  const inApps = (/** @type {string} */ folder) => apps.map((app) => `apps/${app}/${folder}`);
+  const source = [...SOURCE_ROOTS.map(folderOf), ...inApps("src")];
+  return {
+    license: stationFolders(apps).map((station) => `${station}${MEDIA_FOLDER}`),
+    dj: [...source, "app", ...inApps("app"), ...SCRIPT_ROOTS.map(folderOf)],
+    requests: [...source, "app", ...inApps("app")],
+    radio: source,
+  };
+}
+
+/** The scan folders without any app: the repo root and the core package. */
+export const GUARD_SCAN_FOLDERS = Object.freeze({ ...guardScanFolders([]), license: [MEDIA_FOLDER] });
 
 /** Source files that the dj, requests and radio guards read from their scan folders. */
 /** @param {string} p repo-relative posix path */
@@ -69,9 +112,10 @@ export const isScannedSource = (p) => /\.(ts|tsx|mts|js|mjs)$/.test(p) && !p.inc
 /**
  * The path below its source root ("lib/dj/a.ts" for "packages/station-core/src/lib/dj/a.ts"), or undefined
  * for a path outside every source root.
- * @param {string} p repo-relative posix path
+ * @param {string} path repo-relative posix path
  */
-export function sourcePath(p) {
+export function sourcePath(path) {
+  const p = belowApp(path);
   const root = SOURCE_ROOTS.find((r) => p.startsWith(r));
   return root === undefined ? undefined : p.slice(root.length);
 }
@@ -79,7 +123,7 @@ export function sourcePath(p) {
 /** @param {string} p @param {string} folder a folder below a source root, such as "lib/dj/" */
 const inSource = (p, folder) => sourcePath(p)?.startsWith(folder) ?? false;
 /** @param {string} p */
-const inScripts = (p) => SCRIPT_ROOTS.some((r) => p.startsWith(r));
+const inScripts = (p) => SCRIPT_ROOTS.some((r) => belowApp(p).startsWith(r));
 
 /** @param {string} p */
 export function isMediaFile(p) {
@@ -95,17 +139,46 @@ export function isMediaFile(p) {
  *   allowed: boolean,
  *   generator?: string,
  *   sourceUrl?: string,
+ *   verification?: string,
  *   title?: string,
  * }} ManifestEntry
  */
 
+const filled = (/** @type {unknown} */ x) => typeof x === "string" && x.trim() !== "";
+
+/**
+ * What is wrong with an allowed row's licence.
+ * @param {ManifestEntry} entry
+ * @param {LicencePolicy} policy
+ * @returns {string[]}
+ */
+function licenceProblems(entry, policy) {
+  const model = entry.generator !== undefined && Object.hasOwn(policy.models, entry.generator) ? policy.models[entry.generator] : undefined;
+  if (entry.kind === "music" && model && entry.license === model.licence) return [];
+  const allowed = policy.byKind[entry.kind] ?? [];
+  if (!allowed.includes(entry.license)) {
+    const own = model ? `, or ${model.licence} for ${model.display}` : "";
+    return [`license "${entry.license}" is not allowed for kind "${entry.kind}" (allowed: ${allowed.join(", ")}${own})`];
+  }
+  if (entry.license === "generated") return filled(entry.generator) ? [] : ["generated asset must name its `generator`"];
+  /** @type {string[]} */
+  const problems = [];
+  if (!filled(entry.sourceUrl)) problems.push(`${entry.license === "CC0-1.0" ? "CC0" : entry.license} asset must have a \`sourceUrl\``);
+  if (entry.license === "PDM-1.0" && !filled(entry.verification)) problems.push("PDM-1.0 asset must have a `verification` note: what was checked, by whom and when");
+  if (entry.license === "CC0-1.0" && model && !model.cc0Verified) {
+    problems.push(`made with ${model.display}, whose CC0 check is not recorded; use license "${model.licence}"`);
+  }
+  return problems;
+}
+
 /**
  * Check media files against the license manifest.
- * @param {string[]} mediaFiles repo-relative paths
+ * @param {string[]} mediaFiles paths relative to the manifest's station folder
  * @param {{ assets: ManifestEntry[] }} manifest
+ * @param {LicencePolicy} [policy] the rules from before the station template by default
  * @returns {string[]} problems (empty when everything is licensed)
  */
-export function checkLicenses(mediaFiles, manifest) {
+export function checkLicenses(mediaFiles, manifest, policy = LEGACY_LICENCE_POLICY) {
   /** @type {string[]} */
   const problems = [];
   const assets = Array.isArray(manifest?.assets) ? manifest.assets : null;
@@ -122,20 +195,8 @@ export function checkLicenses(mediaFiles, manifest) {
     if (byFile.has(key)) problems.push(`${key}: duplicate manifest entry`);
     byFile.set(key, entry);
 
-    const allowedForKind = ALLOWED_LICENSES[/** @type {keyof typeof ALLOWED_LICENSES} */ (entry.kind)];
-    if (!allowedForKind) {
-      problems.push(`${key}: unknown kind "${entry.kind}" (use music | dj | ident | sfx)`);
-    } else if (entry.allowed === true && !allowedForKind.includes(entry.license)) {
-      problems.push(
-        `${key}: license "${entry.license}" is not allowed for kind "${entry.kind}" (allowed: ${allowedForKind.join(", ")})`,
-      );
-    }
-    if (entry.allowed === true && entry.license === "generated" && !entry.generator) {
-      problems.push(`${key}: generated asset must name its \`generator\``);
-    }
-    if (entry.allowed === true && entry.license === "CC0-1.0" && !entry.sourceUrl) {
-      problems.push(`${key}: CC0 asset must have a \`sourceUrl\``);
-    }
+    if (!Object.hasOwn(policy.byKind, entry.kind)) problems.push(`${key}: unknown kind "${entry.kind}" (use ${Object.keys(policy.byKind).join(" | ")})`);
+    else if (entry.allowed === true) problems.push(...licenceProblems(entry, policy).map((p) => `${key}: ${p}`));
   }
 
   for (const raw of mediaFiles) {
@@ -266,9 +327,9 @@ export function checkDjPurity(files) {
 }
 
 /** @param {string} p */
-const isUiFile = (p) => p.startsWith("app/") || inSource(p, "components/");
+const isUiFile = (p) => belowApp(p).startsWith("app/") || inSource(p, "components/") || /^apps\/[^/]+\/src\//.test(p);
 
-/** app/ and components/ never import LLM or TTS providers. */
+/** app/, components/ and an app's own src/ never import LLM or TTS providers. */
 /** @param {SourceFile[]} files */
 export function checkUiProviderImports(files) {
   /** @type {string[]} */
@@ -369,7 +430,7 @@ const isRequestLib = (p) => inSource(p, "lib/requests/") && SOURCE_EXT.test(p);
  */
 const isRequestServer = (p) => inSource(p, "lib/requests/server/");
 /** @param {string} p */
-const isRequestApi = (p) => p.startsWith("app/api/requests/") && SOURCE_EXT.test(p);
+const isRequestApi = (p) => belowApp(p).startsWith("app/api/requests/") && SOURCE_EXT.test(p);
 
 /**
  * lib/requests imports no React, Next.js, crypto, fs or provider module, reads no process.env and uses no browser
@@ -416,12 +477,12 @@ const RADIO_GLOBALS =
   /\b(window|document|navigator|localStorage|sessionStorage|speechSynthesis|crypto)\s*\.|\bfetch\s*\(|\bnew\s+(Audio|AudioContext|SpeechSynthesisUtterance)\s*\(/;
 
 /** @param {string} p */
-const isRadioModel = (p) => inSource(p, "lib/radio/") && SOURCE_EXT.test(p);
+const isRadioModel = (p) => (inSource(p, "lib/radio/") || inSource(p, "lib/procedural/")) && SOURCE_EXT.test(p);
 /** @param {string} p */
 const readsRadioPurity = (p) => isRadioModel(p) && !isTestPath(p);
 
 /**
- * The Radio_Model (lib/radio) imports no React, Next.js, fs, child_process or provider module and
+ * The Radio_Model (lib/radio, and the recipes of lib/procedural) imports no React, Next.js, fs, child_process or provider module and
  * uses no browser globals (window, document, localStorage, fetch, crypto, Audio, ...). Tests run in Node and are skipped.
  * @param {SourceFile[]} files
  */
@@ -482,3 +543,107 @@ export const GUARD_READS = Object.freeze({
     checkRadioPurity: readsRadioPurity,
   },
 });
+
+// ---------------------------------------------------------------------------
+// station-template guards: the core stays neutral, and the apps stay apart (Req 1.4, 2.1, 2.2, 13.1, 13.3, 13.5).
+
+/** @typedef {{ strings: string[], numbers: number[] }} StationLiterals */
+
+/** Folders whose files belong to every station, so they may hold no station's words. */
+export const CORE_FOLDERS = ["packages/station-core/src", "packages/station-core/scripts"];
+
+/** Core source the neutrality guard reads: code and styles, without tests and test helpers. */
+/** @param {string} p repo-relative posix path */
+export const isNeutralSource = (p) => /\.(ts|tsx|mts|js|mjs|css)$/.test(p) && CORE_FOLDERS.some((d) => p.startsWith(`${d}/`)) && !isTestPath(p);
+
+/** @param {string} s */
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+
+/**
+ * Finds a station's word or number. Spaces, hyphens and underscores stand for each other or for nothing, in any case;
+ * a word under 6 characters matches in its exact case, and a number as a whole token.
+ * @param {string | number} literal
+ */
+export function literalPattern(literal) {
+  if (typeof literal === "number") return new RegExp(`(?<![\\w.])${literal}(?![\\w.]|\\.\\d)`);
+  const body = literal
+    .split(/[\s_-]+/)
+    .map(escapeRegExp)
+    .join("[\\s_-]*");
+  return new RegExp(`(?<![A-Za-z0-9])${body}(?![A-Za-z0-9])`, literal.length < 6 ? "" : "i");
+}
+
+/**
+ * The Core_Neutrality_Guard: no core source file, comments included, holds a station's name, call sign, persona or
+ * frequency. Each problem names the file, the line, the literal and its app.
+ * @param {SourceFile[]} files
+ * @param {{ app: string, literals: StationLiterals | undefined }[]} stations
+ */
+export function checkNeutrality(files, stations) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const { app, literals } of stations) {
+    if (!literals) {
+      problems.push(`apps/${app}/station.literals.json is missing; run npm run station:literals`);
+      continue;
+    }
+    for (const literal of [...literals.strings, ...literals.numbers]) {
+      const pattern = literalPattern(literal);
+      for (const f of files) {
+        if (!isNeutralSource(f.path)) continue;
+        f.text.split(/\r?\n/).forEach((line, i) => {
+          if (pattern.test(line)) problems.push(`${f.path}:${i + 1}: holds ${JSON.stringify(literal)}, which belongs to apps/${app}`);
+        });
+      }
+    }
+  }
+  return problems;
+}
+
+/** Resolve a relative import against its file, as a repo-relative posix path. */
+/** @param {string} file @param {string} spec */
+function resolveImport(file, spec) {
+  const parts = file.split("/").slice(0, -1);
+  for (const part of spec.split("/")) {
+    if (part === "..") parts.pop();
+    else if (part !== ".") parts.push(part);
+  }
+  return parts.join("/");
+}
+
+/** Each app stands alone: a relative import never leaves its folder. @station/core and npm packages pass. */
+/** @param {SourceFile[]} files */
+export function checkAppIsolation(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    const app = /^apps\/[^/]+\//.exec(f.path)?.[0];
+    if (!app) continue;
+    for (const spec of importsOf(f.text)) {
+      if (spec.startsWith(".") && !`${resolveImport(f.path, spec)}/`.startsWith(app)) problems.push(`${f.path}: imports "${spec}", which leaves ${app}; use @station/core`);
+    }
+  }
+  return problems;
+}
+
+/** What only scripts and tests may use: an app that runs for listeners starts no process and calls no provider. */
+const BUILD_TIME_IMPORT = /(^|\/)(ollama-select|ollama-probe|ollama-setup|music-generate|dj-generate|music-setup|comfy-process)$|^@station\/core\/test(\/|$)|^(node:)?child_process$/;
+
+/** Non-test files of the apps and the core's components import no build-time module and no test helper. */
+/** @param {SourceFile[]} files */
+export function checkRuntimeImports(files) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const f of files) {
+    const runtime = f.path.startsWith("apps/") || inSource(f.path, "components/");
+    if (!runtime || isTestPath(f.path) || /\/(vitest|next)\.config\.m?ts$/.test(f.path) || /\/test-harness\.ts$/.test(f.path)) continue;
+    for (const spec of importsOf(f.text)) if (BUILD_TIME_IMPORT.test(spec)) problems.push(`${f.path}: imports "${spec}" (scripts and tests only)`);
+  }
+  return problems;
+}
+
+/** The local ComfyUI install folder holds gigabytes of model files, so it is never committed (Req 11.5). */
+/** @param {string} gitignore */
+export function checkGitignoreHidesTools(gitignore) {
+  return isIgnored(gitignore, ".tools/comfyui/main.py") ? [] : [".gitignore must ignore .tools/ (local ComfyUI installs and model files)."];
+}

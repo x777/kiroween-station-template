@@ -1,0 +1,9 @@
+{
+  "segmentId": "night-host-intro-02",
+  "personaId": "night-host",
+  "blockId": "night-build",
+  "kind": "intro",
+  "text": "This is Kiro Community Radio. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

@@ -157,6 +157,25 @@ export function parsePersona(
     }
   }
 
+  // Templates that wrap an owner-verified line, per kind that reads lines (station-template Req 6.4). Optional.
+  const lineTemplates: Record<string, string[]> = {};
+  if (o.lineTemplates !== undefined) {
+    if (!isObj(o.lineTemplates)) err("lineTemplates", "wrong-type", "must be an object of string arrays, keyed by segment kind");
+    else {
+      for (const [kind, list] of Object.entries(o.lineTemplates)) {
+        const field = `lineTemplates.${kind}`;
+        if (!Array.isArray(list) || list.length === 0 || !list.every(isNonEmptyString)) {
+          err(field, "wrong-type", "must be a non-empty array of non-empty strings");
+          continue;
+        }
+        list.forEach((t: string, i) => {
+          if (t.split("{line}").length !== 2) err(`${field}[${i}]`, "invalid-template", "must contain {line} exactly once");
+        });
+        lineTemplates[kind] = [...(list as string[])];
+      }
+    }
+  }
+
   // Voices.
   if (o.voices === undefined) err("voices", "missing-field", "is required");
   else if (!isObj(o.voices)) err("voices", "wrong-type", "must be an object");
@@ -194,6 +213,7 @@ export function parsePersona(
         closingLine: rr.closingLine as string,
       },
       voices,
+      ...(o.lineTemplates !== undefined ? { lineTemplates } : {}),
     },
   };
 }

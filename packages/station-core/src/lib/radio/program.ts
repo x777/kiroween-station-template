@@ -1,5 +1,6 @@
 // On-air program for the browser (Req 4.5, 4.6, 6.2, 12.2, 15.2): base Schedule from the committed
 // inputs, the Air_Log applied by the overlay, and the Playback_Resolver. Pure and total.
+import { isProceduralKey } from "../procedural/build-recipe";
 import { applyAirLog, type OverlayContext } from "../requests/overlay";
 import type { AirLog } from "../requests/types";
 import { resolvePlayback } from "../scheduler/resolve-playback";
@@ -69,14 +70,19 @@ export function programAt(t: EpochMs, airLog: AirLog, unavailable: ReadonlySet<s
 const ASSET_PATH_RE = /^public\/audio\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
 const ASSET_URL_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/[^/]+)?(\/audio\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*)$/i;
 
-/** Browser URL for a manifest path under public/audio/ ("public/audio/x.mp3" → "/audio/x.mp3"); undefined otherwise. */
+/**
+ * What the radio's AudioPort plays for a manifest asset: the browser URL of a path under public/audio/
+ * ("public/audio/x.mp3" → "/audio/x.mp3"), a `procedural:` key as it is, undefined otherwise.
+ */
 export function assetUrl(path: string | undefined): string | undefined {
+  if (isProceduralKey(path)) return path;
   if (typeof path !== "string" || !ASSET_PATH_RE.test(path)) return undefined;
   return path.slice("public".length);
 }
 
 /** Inverse of assetUrl; accepts a same-origin absolute URL too (what HTMLMediaElement.src reports). */
 export function assetPathOf(url: string | undefined): string | undefined {
+  if (isProceduralKey(url)) return url;
   if (typeof url !== "string") return undefined;
   const m = ASSET_URL_RE.exec(url);
   if (!m) return undefined;

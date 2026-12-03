@@ -1,0 +1,17 @@
+{
+  "description": "Placeholder tones for packages/station-core/scripts/generate-placeholder-audio.mjs --station <this station's folder>: soft sine-tone chords (8 kHz, 8-bit, mono), original to this project and dedicated CC0, used until real CC0 lofi tracks are added. Every file needs a row with \"placeholder\": true in content/licenses.json.",
+  "placeholders": [
+    { "file": "public/audio/music/placeholder-morning-standup-01.wav", "seconds": 36, "notes": [261.63, 329.63, 392, 493.88], "pulseHz": 0.65, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-morning-standup-02.wav", "seconds": 42, "notes": [293.66, 349.23, 440, 523.25], "pulseHz": 0.65, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-deep-focus-01.wav", "seconds": 36, "notes": [174.61, 220, 261.63, 329.63], "pulseHz": 0.25, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-deep-focus-02.wav", "seconds": 42, "notes": [164.81, 196, 246.94, 293.66], "pulseHz": 0.25, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-lunch-and-learn-01.wav", "seconds": 36, "notes": [220, 261.63, 329.63, 392], "pulseHz": 0.55, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-lunch-and-learn-02.wav", "seconds": 42, "notes": [246.94, 293.66, 369.99, 440], "pulseHz": 0.55, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-afternoon-flow-01.wav", "seconds": 36, "notes": [196, 246.94, 293.66, 369.99], "pulseHz": 0.7, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-afternoon-flow-02.wav", "seconds": 42, "notes": [220, 277.18, 329.63, 415.3], "pulseHz": 0.7, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-community-hour-01.wav", "seconds": 36, "notes": [293.66, 369.99, 440, 554.37], "pulseHz": 0.9, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-community-hour-02.wav", "seconds": 42, "notes": [261.63, 329.63, 392, 440], "pulseHz": 0.9, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-night-build-01.wav", "seconds": 36, "notes": [146.83, 174.61, 220, 261.63], "pulseHz": 0.2, "level": 0.2 },
+    { "file": "public/audio/music/placeholder-night-build-02.wav", "seconds": 42, "notes": [130.81, 164.81, 196, 246.94], "pulseHz": 0.2, "level": 0.2 }
+  ]
+}

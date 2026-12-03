@@ -6,6 +6,7 @@
 import type { SkinConfig, StationConfig } from "../config/schema";
 import { parsePersona } from "../dj/persona";
 import { indexManifest } from "../licenses/index-manifest";
+import type { ProceduralRecipe } from "../procedural/types";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "../scheduler/load-inputs";
 import { defaultDialUnit, dialSpecOf, type DialSpec } from "./dial";
 import type { ProgramContext } from "./program";
@@ -40,6 +41,8 @@ export interface RadioContent extends RadioLook {
   personaNames: Readonly<Record<string, string>>;
   /** The station's dial (station-template task 9.7). */
   dial: DialSpec;
+  /** Asset key → recipe of each bed and stinger the browser renders (music.procedural); absent: the station has none. */
+  recipes?: Readonly<Record<string, ProceduralRecipe>>;
 }
 
 /** The radio's look of a station: every station word and look value the UI shows, from the config alone. */

@@ -1,0 +1,246 @@
+/*
+ * Kiro Community Radio's skin: a clean terminal window, light by day and dark for Night Build. The --radio-* values under
+ * each [data-theme] are skin.themes of station.config.ts exactly, and the font stacks are skin.fonts (app/skin.test.ts
+ * checks both). The structure is the core's radio.css, which app/layout.tsx imports first; its panels and buttons are cut
+ * for a dark wooden set, so this file gives them flat surfaces that stay readable on a light ground. No crackle, glow or
+ * grain, no images, system fonts only.
+ */
+
+[data-theme="daylight"] {
+  --radio-bg: #f5f7f6;
+  --radio-surface: #ffffff;
+  --radio-text: #14201b;
+  --radio-muted: #4b5b54;
+  --radio-accent: #0a7a5f;
+  --radio-outline: #0a7a5f;
+  --radio-lamp-on: #c8382a;
+  --radio-lamp-off: #c3ccc8;
+}
+
+[data-theme="nightshift"] {
+  --radio-bg: #0e1214;
+  --radio-surface: #161c20;
+  --radio-text: #e4ebe7;
+  --radio-muted: #9fb0a8;
+  --radio-accent: #7ad69b;
+  --radio-outline: #7ad69b;
+  --radio-lamp-on: #ff6f5e;
+  --radio-lamp-off: #34403b;
+}
+
+:root {
+  --font-display: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-type: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+body {
+  background: #f5f7f6;
+  color: #4b5b54;
+  color-scheme: light;
+}
+
+body:has(.radio[data-theme="nightshift"]) {
+  background: #0e1214;
+  color: #9fb0a8;
+  color-scheme: dark;
+}
+
+.radio {
+  --line: color-mix(in srgb, var(--radio-muted) 35%, transparent);
+  --well: color-mix(in srgb, var(--radio-muted) 8%, var(--radio-surface));
+  background: var(--radio-bg);
+}
+
+/* ---------- The window ---------- */
+
+.cabinet {
+  padding-top: calc(2.25rem + clamp(1rem, 3vw, 2rem));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px -20px color-mix(in srgb, var(--radio-text) 45%, transparent);
+}
+
+/* The title bar, with the station's handle. */
+.cabinet__crown {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  transform: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--well);
+  box-shadow: none;
+  font-family: var(--font-type);
+  font-size: 0.85rem;
+  color: var(--radio-muted);
+}
+
+.cabinet__crown::before {
+  content: "~/kcr";
+}
+
+.cabinet__name {
+  font-size: clamp(1.45rem, 4.2vw, 2.4rem);
+  font-style: normal;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+/* The station's name keeps its own case: in capitals its first word would read as another station's call letters. */
+.cabinet__tagline,
+.cabinet__show,
+.dial__station {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cabinet__grille,
+.cabinet__feet {
+  display: none;
+}
+
+/* ---------- Flat surfaces ---------- */
+
+.lamp,
+.power,
+.panel,
+.notice,
+.dial__track,
+.slip,
+.slip input,
+.slip select,
+.slip textarea {
+  background: var(--well);
+  box-shadow: none;
+}
+
+.lamp,
+.panel,
+.dial__track {
+  border: 1px solid var(--line);
+}
+
+.power__knob {
+  background: var(--radio-lamp-off);
+  box-shadow: none;
+}
+
+.power[aria-pressed="true"] .power__knob {
+  background: var(--radio-accent);
+  transform: none;
+}
+
+.btn {
+  border-radius: 6px;
+  background: var(--radio-surface);
+  letter-spacing: 0;
+}
+
+.btn--primary {
+  background: var(--radio-accent);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--radio-accent) 88%, var(--radio-text));
+}
+
+.tune-in {
+  background: var(--radio-accent);
+  box-shadow: none;
+}
+
+.tune-in:hover {
+  background: color-mix(in srgb, var(--radio-accent) 88%, var(--radio-text));
+}
+
+.radio[data-radio-state="off"] .tune-in {
+  animation: none;
+}
+
+.tune-in__label,
+.slip__title,
+.panel__secondary,
+.dial__mark-label {
+  font-style: normal;
+}
+
+.tune-in__label::before {
+  content: "> ";
+}
+
+.slip {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--radio-surface);
+  transform: none;
+}
+
+.slip::before {
+  display: none;
+}
+
+.slip label {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.slip__stamp {
+  transform: none;
+}
+
+/* Tilde, the guide: a text cursor, not a figure. */
+.wisp__figure {
+  display: grid;
+  place-content: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--well);
+  font-family: var(--font-type);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--radio-accent);
+}
+
+.wisp__figure::before {
+  content: "~";
+}
+
+.wisp__bubble {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* The fault screen sits outside the themed radio. */
+.radio-fault {
+  --radio-accent: #0a7a5f;
+  --radio-outline: #0a7a5f;
+  --radio-muted: #4b5b54;
+  --radio-surface: #ffffff;
+  --radio-text: #14201b;
+  --radio-bg: #f5f7f6;
+}
+
+/* ---------- Effects (skin.effects) ---------- */
+
+/* cursorBlink: a block cursor after the station name. It blinks for 5 seconds, then stays lit (WCAG 2.2.2). */
+.cabinet--cursor-blink .cabinet__name::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.95em;
+  margin-left: 0.2em;
+  vertical-align: -0.12em;
+  background: var(--radio-accent);
+  animation: cursor-blink 1s steps(1, end) 5;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}

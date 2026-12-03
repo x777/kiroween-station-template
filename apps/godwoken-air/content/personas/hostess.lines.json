@@ -1,0 +1,34 @@
+{
+  "fallbackLines": {
+    "intro": [
+      "Do come in and sit down. This is Ruth Ellery on Godwoken Air, and the piano is open. Here is something gentle to keep you company.",
+      "It is good to have you with us. I am Ruth Ellery, this is Godwoken Air, and the next tune has been a favorite in many a front parlor."
+    ],
+    "back-announce": [
+      "Was that not lovely? This is Ruth Ellery on Godwoken Air, and I hope you are resting your feet. We have another one ready for you.",
+      "I could listen to that one all day. You are with Ruth Ellery on Godwoken Air. Stay just where you are, for there is more to come."
+    ],
+    "station-ident": [
+      "You are listening to W9XGA, Godwoken Air. Whether your house is full or quiet, there is always a chair for you here. This is Ruth Ellery.",
+      "This is Godwoken Air, with hymns and parlor music for you and yours. I am Ruth Ellery, and the door is always open. Let us have some music."
+    ],
+    "hand-off": [
+      "Good evening, friends. The lamps are lit, the kettle is on, and this is All Hallows' Eve on Godwoken Air. I am Ruth Ellery. Let us keep it together.",
+      "Thank you, Clement. Good evening, everyone. This is Ruth Ellery with All Hallows' Eve on Godwoken Air: hymns, letters and good company until the vigil."
+    ]
+  },
+  "requestRead": {
+    "withDedication": [
+      "A letter has come to the station from {name}, who writes: {dedication}. With thanks, here is {title} by {artist}.",
+      "I have a letter from {name} on my lap, and it says: {dedication}. How kind. This is {title} by {artist}."
+    ],
+    "withoutDedication": [
+      "A letter has come to the station from {name}, asking for a tune we are fond of. With thanks, here is {title} by {artist}.",
+      "{name} has written to ask for some music, and it is a fine choice. This is {title} by {artist}."
+    ],
+    "closingLine": "Thank you for taking the time to write to us at Godwoken Air. Your letters are the best part of my day."
+  },
+  "lineTemplates": {
+    "history-note": ["Here is something worth remembering about these two days. {line} Let us have a hymn."]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "segmentId": "staff-announcer-back-announce-01",
+  "personaId": "staff-announcer",
+  "blockId": "morning-hymnal",
+  "kind": "back-announce",
+  "text": "This is Godwoken Air. Another song is already warming up on the dial. Let it settle for a moment before the next one. Right here with you. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

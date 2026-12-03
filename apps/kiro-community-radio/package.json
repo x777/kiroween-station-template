@@ -1,0 +1,23 @@
+{
+  "name": "kiro-community-radio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kiro Community Radio, an unofficial community station built from the station template.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "generate": "tsx ../../packages/station-core/scripts/dj-generate.ts --station .",
+    "generate:music": "tsx ../../packages/station-core/scripts/music-generate.ts --station .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@station/core": "*",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

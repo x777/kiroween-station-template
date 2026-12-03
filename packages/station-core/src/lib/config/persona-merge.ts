@@ -12,13 +12,15 @@ const get = (o: unknown, key: string): unknown => (isObj(o) && Object.prototype.
 
 /**
  * The persona JSON parsePersona validates, merged from the config (id, displayName, character as tone, promptStyle,
- * voice) and the persona's lines file (fallbackLines, requestRead), for the block the persona hosts. The keys come in
+ * voice) and the persona's lines file (fallbackLines, requestRead and the optional lineTemplates of kinds that read
+ * owner-verified lines), for the block the persona hosts. The keys come in
  * the order of the persona files from before the split.
  */
 export function personaJson(persona: PersonaConfig, lines: unknown, blockId: string): Record<string, unknown> {
   const voices: Record<string, string> = {};
   if (persona.voice.piper !== undefined) voices.piper = persona.voice.piper;
   if (persona.voice.cloudflare !== undefined) voices.cloudflare = persona.voice.cloudflare;
+  const lineTemplates = get(lines, "lineTemplates");
   return {
     personaId: persona.id,
     blockId,
@@ -29,5 +31,6 @@ export function personaJson(persona: PersonaConfig, lines: unknown, blockId: str
     fallbackLines: get(lines, "fallbackLines"),
     requestRead: get(lines, "requestRead"),
     voices,
+    ...(lineTemplates !== undefined ? { lineTemplates } : {}),
   };
 }

@@ -1,0 +1,30 @@
+{
+  "fallbackLines": {
+    "intro": [
+      "Good day to you. This is Godwoken Air, with Clement Hale at the microphone. We have music for you now, so draw your chair up to the set.",
+      "You are most welcome here. This is Godwoken Air, and I am Clement Hale. Let us have another tune, played plainly and from the heart."
+    ],
+    "back-announce": [
+      "Thank you for listening with us. This is Clement Hale, and you are in good company at Godwoken Air. We continue now with another selection.",
+      "We hope that one found you well at home. This is Godwoken Air, and there is more music on the stand. Please stay with us."
+    ],
+    "station-ident": [
+      "This is W9XGA, Godwoken Air, eleven hundred and ten kilocycles on your dial. We are glad to have you with us, wherever you may be listening.",
+      "You are tuned to Godwoken Air, the station of hymns and parlor music. Thank you for inviting us into your home. The music continues in a moment."
+    ]
+  },
+  "requestRead": {
+    "withDedication": [
+      "We have a letter here from {name}, who writes: {dedication}. With our compliments, this is {title} by {artist}.",
+      "The morning mail brings a kind note from {name}. It reads: {dedication}. Here, then, is {title} by {artist}."
+    ],
+    "withoutDedication": [
+      "We have a letter here from {name}, who asks for a favorite. With our compliments, this is {title} by {artist}.",
+      "The mail brings a request from {name}. We are happy to oblige with {title} by {artist}."
+    ],
+    "closingLine": "Thank you for writing to Godwoken Air. We read every letter with care, and we are always glad to hear from you."
+  },
+  "lineTemplates": {
+    "history-note": ["A short note on the customs of the season. {line} And now, back to our music."]
+  }
+}

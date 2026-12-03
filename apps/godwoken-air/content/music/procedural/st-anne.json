@@ -1,0 +1,29 @@
+{
+  "id": "st-anne",
+  "title": "St. Anne (opening)",
+  "firstPublished": 1708,
+  "source": "A Supplement to the New Version of the Psalms, 6th edition, 1708; tune attributed to William Croft. The opening two phrases, then the first again. Even rhythm; harmony by the station.",
+  "referenceUrl": "https://hymnary.org/tune/st_anne_croft",
+  "melody": [
+    [67, 1], [64, 1], [69, 1], [67, 1], [72, 1], [72, 1], [71, 1], [72, 2],
+    [67, 1], [72, 1], [67, 1], [69, 1], [66, 1], [67, 3], [67, 1], [64, 1],
+    [69, 1], [67, 1], [72, 1], [72, 1], [71, 1], [72, 3]
+  ],
+  "harmony": [
+    {"atBeat": 0, "midi": [48, 52, 55]},
+    {"atBeat": 2, "midi": [41, 53, 57]},
+    {"atBeat": 3, "midi": [48, 52, 55]},
+    {"atBeat": 5, "midi": [41, 53, 57]},
+    {"atBeat": 6, "midi": [43, 50, 59]},
+    {"atBeat": 7, "midi": [48, 52, 55]},
+    {"atBeat": 9, "midi": [48, 52, 55]},
+    {"atBeat": 12, "midi": [50, 54, 57]},
+    {"atBeat": 14, "midi": [43, 50, 59]},
+    {"atBeat": 17, "midi": [48, 52, 55]},
+    {"atBeat": 19, "midi": [41, 53, 57]},
+    {"atBeat": 20, "midi": [48, 52, 55]},
+    {"atBeat": 22, "midi": [41, 53, 57]},
+    {"atBeat": 23, "midi": [43, 50, 59]},
+    {"atBeat": 24, "midi": [48, 52, 55]}
+  ]
+}

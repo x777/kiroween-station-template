@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GUARD_READS, GUARD_SCAN_FOLDERS, LICENSE_MANIFEST, isIgnored, isMediaFile, isScannedSource } from "./guards.mjs";
+import { GUARD_READS, LICENSE_MANIFEST, MEDIA_FOLDER, guardScanFolders, isIgnored, isMediaFile, isScannedSource } from "./guards.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const GITIGNORE = readFileSync(join(ROOT, ".gitignore"), "utf8");
@@ -34,6 +34,9 @@ function walkRepo(): { dirs: string[]; files: string[] } {
 }
 
 const REPO = walkRepo();
+/** The station apps, as run-guards.mjs finds them. */
+const APPS = existsSync(join(ROOT, "apps")) ? readdirSync(join(ROOT, "apps")).filter((name) => existsSync(join(ROOT, "apps", name, "package.json"))) : [];
+const GUARD_SCAN_FOLDERS = guardScanFolders(APPS);
 
 /**
  * Where a folder lives: "lib/radio" is src/lib/radio until task 6 and packages/station-core/src/lib/radio after it. Only folders
@@ -60,7 +63,7 @@ const COVERS: Reach[] = [
   { guard: "requests", check: "checkRequestPurity", folders: ["lib/requests"] },
   { guard: "requests", check: "checkRequestApiImports", folders: ["api/requests"] },
   { guard: "requests", check: "checkRequestEnv", folders: ["lib/requests", "api/requests"] },
-  { guard: "radio", check: "checkRadioPurity", folders: ["lib/radio"] },
+  { guard: "radio", check: "checkRadioPurity", folders: ["lib/radio", "lib/procedural"] },
 ];
 
 /** The path filter of one check; a check named in COVERS but missing from guards.mjs fails the test. */
@@ -90,14 +93,15 @@ describe("guard reach: every guard reads files wherever the folders it covers li
     });
   }
 
-  it("the license guard reads media from every public/audio folder and finds its manifest", () => {
+  it("the license guard reads media from every public/audio folder and finds the manifest beside it", () => {
     const homes = homesOf("public/audio", isMediaFile);
     expect(homes).not.toEqual([]);
     for (const home of homes) {
       const media = readFrom(home, GUARD_SCAN_FOLDERS.license, () => true, isMediaFile);
       expect(media.length, `the license guard reads no media file in ${home}`).toBeGreaterThan(0);
+      const manifest = `${home.slice(0, -MEDIA_FOLDER.length)}${LICENSE_MANIFEST}`;
+      expect(existsSync(join(ROOT, manifest)), `${manifest} is missing`).toBe(true);
     }
-    expect(existsSync(join(ROOT, LICENSE_MANIFEST)), `${LICENSE_MANIFEST} is missing`).toBe(true);
   });
 
   it("would fail a guard whose scan folders or path filter miss a home", () => {

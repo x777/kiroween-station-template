@@ -1,0 +1,16 @@
+{
+  "entries": [
+    { "file": "public/audio/music/placeholder-morning-standup-01.wav", "blockId": "morning-standup", "durationMs": 36000 },
+    { "file": "public/audio/music/placeholder-morning-standup-02.wav", "blockId": "morning-standup", "durationMs": 42000 },
+    { "file": "public/audio/music/placeholder-deep-focus-01.wav", "blockId": "deep-focus", "durationMs": 36000 },
+    { "file": "public/audio/music/placeholder-deep-focus-02.wav", "blockId": "deep-focus", "durationMs": 42000 },
+    { "file": "public/audio/music/placeholder-lunch-and-learn-01.wav", "blockId": "lunch-and-learn", "durationMs": 36000 },
+    { "file": "public/audio/music/placeholder-lunch-and-learn-02.wav", "blockId": "lunch-and-learn", "durationMs": 42000 },
+    { "file": "public/audio/music/placeholder-afternoon-flow-01.wav", "blockId": "afternoon-flow", "durationMs": 36000 },
+    { "file": "public/audio/music/placeholder-afternoon-flow-02.wav", "blockId": "afternoon-flow", "durationMs": 42000 },
+    { "file": "public/audio/music/placeholder-community-hour-01.wav", "blockId": "community-hour", "durationMs": 36000 },
+    { "file": "public/audio/music/placeholder-community-hour-02.wav", "blockId": "community-hour", "durationMs": 42000 },
+    { "file": "public/audio/music/placeholder-night-build-01.wav", "blockId": "night-build", "durationMs": 36000 },
+    { "file": "public/audio/music/placeholder-night-build-02.wav", "blockId": "night-build", "durationMs": 42000 }
+  ]
+}

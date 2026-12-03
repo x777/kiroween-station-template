@@ -2,11 +2,11 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
 
-// The station-template migration moves src/lib/** and src/components/** from the root app into the core package
-// (tasks 2 to 6), so every block below lists both homes and its rules follow a module when it moves.
+// Shared code lives in the core package and each station in apps/<app>/. An app's own src/ follows the same rules as the
+// core's, so code keeps them wherever it sits.
 const CORE = "packages/station-core/";
-/** @param {string[]} globs repo-relative globs under the root app's src/ */
-const rootAndCore = (...globs) => globs.flatMap((glob) => [glob, `${CORE}${glob}`]);
+/** @param {string[]} globs globs under a src/ folder's package */
+const appsAndCore = (...globs) => globs.flatMap((glob) => [`apps/*/${glob}`, `${CORE}${glob}`]);
 const SOURCE = "{ts,tsx,mts,js,mjs}";
 
 const PURE_PATHS = [
@@ -38,10 +38,11 @@ const REQUEST_PATTERNS = [
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "coverage/**", "next-env.d.ts", "kiro-logs/**"]),
+  globalIgnores(["**/.next/**", "**/out/**", "coverage/**", "**/next-env.d.ts", "kiro-logs/**"]),
+  { settings: { next: { rootDir: ["apps/*/"] } } },
   {
     // Broadcast logic stays pure: no React, Next.js or browser globals (Req 10.1, 10.2).
-    files: rootAndCore(`src/lib/**/*.${SOURCE}`),
+    files: appsAndCore(`src/lib/**/*.${SOURCE}`),
     rules: {
       "no-restricted-imports": ["error", { paths: PURE_PATHS, patterns: PURE_PATTERNS }],
       "no-restricted-globals": [
@@ -54,7 +55,7 @@ export default defineConfig([
   },
   {
     // DJ logic and provider interfaces also stay free of file and process access (ai-dj-tts Req 10.6, 12.5).
-    files: rootAndCore(`src/lib/dj/**/*.${SOURCE}`, `src/lib/music/**/*.${SOURCE}`, "src/lib/providers/**/types.ts"),
+    files: appsAndCore(`src/lib/dj/**/*.${SOURCE}`, `src/lib/music/**/*.${SOURCE}`, "src/lib/providers/**/types.ts"),
     rules: {
       "no-restricted-imports": [
         "error",
@@ -75,7 +76,7 @@ export default defineConfig([
     // Request logic stays pure: no crypto, files, providers, React or Next.js (listener-requests Req 10.6, 10.7).
     // Hashing and ids come through an injected CryptoPort, and env values are passed in. The server context
     // (lib/requests/server, next block) is the one exception for crypto and env.
-    files: rootAndCore(`src/lib/requests/**/*.${SOURCE}`),
+    files: appsAndCore(`src/lib/requests/**/*.${SOURCE}`),
     rules: {
       "no-restricted-imports": ["error", { paths: [...PURE_PATHS, ...REQUEST_CRYPTO_PATHS, ...REQUEST_FS_PATHS], patterns: REQUEST_PATTERNS }],
       "no-restricted-properties": [
@@ -87,7 +88,7 @@ export default defineConfig([
   {
     // lib/requests/server is the Request_API's server context: it alone may hash with node:crypto and read
     // process.env (station-template task 4.3, Req 8.4). Files, providers, React and Next.js stay banned there.
-    files: rootAndCore(`src/lib/requests/server/**/*.${SOURCE}`),
+    files: appsAndCore(`src/lib/requests/server/**/*.${SOURCE}`),
     rules: {
       "no-restricted-imports": ["error", { paths: [...PURE_PATHS, ...REQUEST_FS_PATHS], patterns: REQUEST_PATTERNS }],
       "no-restricted-properties": "off",
@@ -95,7 +96,7 @@ export default defineConfig([
   },
   {
     // UI never constructs or calls LLM/TTS providers (ai-dj-tts Req 12.4).
-    files: [`app/**/*.${SOURCE}`, ...rootAndCore(`src/components/**/*.${SOURCE}`)],
+    files: [`apps/*/app/**/*.${SOURCE}`, ...appsAndCore(`src/components/**/*.${SOURCE}`)],
     rules: {
       "no-restricted-imports": [
         "error",

@@ -616,12 +616,11 @@ button:disabled {
   border-left-style: dashed;
 }
 
-.notice__icon path {
-  fill: var(--radio-muted);
-}
-
-.notice__eye {
-  fill: var(--radio-bg);
+.notice__icon {
+  fill: none;
+  stroke: var(--radio-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .notice__text {
@@ -782,32 +781,13 @@ button:disabled {
   pointer-events: auto;
 }
 
-.wisp__figure svg {
-  display: block;
-  animation: wisp-float 5s ease-in-out infinite;
-}
-
-.wisp__body {
-  fill: color-mix(in srgb, var(--radio-text) 88%, transparent);
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--radio-accent) 45%, transparent));
-}
-
-.wisp__eye {
-  fill: var(--radio-bg);
-}
-
-.wisp__mouth {
-  stroke: var(--radio-bg);
-}
-
-@keyframes wisp-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-2deg);
-  }
-  50% {
-    transform: translateY(-6px) rotate(2deg);
-  }
+/* The guide's figure: a small lit lamp, unless the station's skin.css draws its own. */
+.wisp__figure {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--radio-muted);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--radio-accent) 35%, transparent 70%);
 }
 
 .wisp__talk {
@@ -873,15 +853,25 @@ button:disabled {
   gap: 0.5rem;
 }
 
-/* ---------- Music credit ---------- */
+/* ---------- Music credit and the station's small print ---------- */
 
 .radio__credit {
   grid-column: 1 / -1;
+}
+
+.radio__credit,
+.station-print {
   margin: 0;
   font-family: var(--font-type);
   font-size: 0.82rem;
   color: var(--radio-muted);
   text-align: center;
+}
+
+/* The disclaimer and footer, below the radio on the page itself; a station's skin.css gives the page its colours. */
+.station-print {
+  padding: 0 1rem 1.5rem;
+  color: inherit;
 }
 
 /* ---------- Small screens ---------- */

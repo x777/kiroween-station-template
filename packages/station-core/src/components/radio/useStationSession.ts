@@ -3,11 +3,19 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createFetchServerTime } from "../../lib/clock/fetch-server-time";
 import { createStationClock } from "../../lib/clock/station-clock";
-import type { DialSpec, Tenths } from "../../lib/radio/dial";
-import type { ProgramContext } from "../../lib/radio/program";
-import type { BlockThemes } from "../../lib/radio/theme";
+import type { RadioContent } from "../../lib/radio/content";
+import type { Tenths } from "../../lib/radio/dial";
 import type { AirLog } from "../../lib/requests/types";
-import { browserFetchJson, createAudioPort, createStaticPort, speechSynth } from "./browser-ports";
+import {
+  browserFetchJson,
+  createAudioContextSource,
+  createAudioPort,
+  createCracklePort,
+  createProceduralPort,
+  createRoutingAudioPort,
+  createStaticPort,
+  speechSynth,
+} from "./browser-ports";
 import { createSpeechFallbackPlayer } from "./speech-fallback-player";
 import { createStationSession, type SessionView, type StationSession } from "./station-session";
 
@@ -32,11 +40,8 @@ async function fetchAirLog(): Promise<AirLog> {
   return r.body as AirLog;
 }
 
-/**
- * `program`, `dialSpec` and `themes` are the station's content (station-template tasks 6.2, 9.7 and 9.11); keep them
- * stable, a new one starts a new session.
- */
-export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, debugEnabled: boolean, program: ProgramContext, dialSpec: DialSpec, themes: BlockThemes) {
+/** `content` is the station's content; keep it stable, a new one starts a new session. */
+export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, debugEnabled: boolean, content: RadioContent) {
   const [view, setView] = useState<SessionView | undefined>(undefined);
   const ref = useRef<StationSession | null>(null);
 
@@ -48,6 +53,10 @@ export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, 
       fetchServerTime: createFetchServerTime((url, init) => fetch(url, init)),
     });
     const synth = speechSynth();
+    const context = createAudioContextSource();
+    const recipes = content.recipes ?? {};
+    const procedural = createProceduralPort(context.get, (key) => (Object.hasOwn(recipes, key) ? recipes[key] : undefined));
+    const crackle = content.skin.effects.crackle ? createCracklePort(context.get) : undefined;
     const speech = createSpeechFallbackPlayer({
       synth,
       onUnavailable: (key) => ref.current?.markUnavailable(key),
@@ -55,20 +64,30 @@ export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, 
     });
     const session = createStationSession({
       clock,
-      audio: createAudioPort(el),
-      noise: createStaticPort(),
+      audio: createRoutingAudioPort(createAudioPort(el), procedural),
+      noise: createStaticPort(context.get),
       speech,
       speaking: () => synth?.speaking ?? false,
       fetchAirLog,
-      program,
-      dialSpec,
-      themes,
+      program: content.program,
+      dialSpec: content.dial,
+      themes: content.themes,
       monotonicNow: () => performance.now(),
       setTimer: timer,
       debugEnabled,
     });
     ref.current = session;
-    const unsubscribe = session.subscribe(setView);
+    let crackling = false;
+    const unsubscribe = session.subscribe((v) => {
+      setView(v);
+      // The set crackles while it is switched on.
+      const on = v.radioState !== "off";
+      if (crackle && on !== crackling) {
+        crackling = on;
+        if (on) crackle.start();
+        else crackle.stop();
+      }
+    });
     session.start();
     const onVisibility = () => {
       if (document.visibilityState === "visible") session.onVisible();
@@ -78,9 +97,10 @@ export function useStationSession(audioRef: RefObject<HTMLAudioElement | null>, 
       document.removeEventListener("visibilitychange", onVisibility);
       unsubscribe();
       session.dispose();
+      context.close();
       ref.current = null;
     };
-  }, [audioRef, debugEnabled, program, dialSpec, themes]);
+  }, [audioRef, debugEnabled, content]);
 
   // Stable handlers; they read the session only when called (inside event handlers, never during render).
   const actions = useMemo<StationActions>(

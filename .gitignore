@@ -20,6 +20,9 @@ test-results/
 # generated-music render cache (npm run music:generate resumes from it)
 .cache/
 
+# local ComfyUI installs and model files
+.tools/
+
 # local Kiro CLI session logs
 kiro-logs/
 

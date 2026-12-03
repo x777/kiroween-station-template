@@ -1,28 +1,23 @@
-// Loads the committed DJ content for example tests (test-only helper; uses node:fs).
-// The content still belongs to the root app (content/**, with the station's voice rules in content/dj/voice-rules.md)
-// until station-template task 10 re-points this helper at the legacy fixture. The persona config (display name, tone,
-// style rules, maxWords, voices) lives in the legacy fixture config, and each persona file holds only its lines, so the
-// personas come from the createStation merge of the two (station-template task 9.4).
+// Loads the legacy station's DJ content for example tests (test-only helper; uses node:fs). The content is the frozen
+// copy in fixtures/legacy-station/ (content/**, with the station's voice rules in content/dj/voice-rules.md), never a
+// live app's, so re-theming a station changes no test (station-template task 10.2; Req 17.5). The persona config
+// (display name, tone, style rules, maxWords, voices) lives in the fixture's station.config.ts, and each persona file
+// holds only its lines, so the personas come from the createStation merge of the two (station-template task 9.4).
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { findWorkspaceRoot } from "../../scripts/station-arg";
+import { join } from "node:path";
 import { personaJson } from "../lib/config/persona-merge";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist } from "../lib/scheduler/load-inputs";
 import { indexManifest } from "../lib/licenses/index-manifest";
 import { buildContentRules, parseBannedTerms } from "../lib/dj/content-rules";
 import { parsePersona } from "../lib/dj/persona";
 import type { Persona } from "../lib/dj/types";
-import { LEGACY_STATION_CONFIG } from "./legacy-station";
-
-// The walk up to the workspace root is shared with the generation scripts, which load their env files from there.
-export { findWorkspaceRoot, type ReadText } from "../../scripts/station-arg";
+import { LEGACY_FIXTURE_DIR, LEGACY_STATION_CONFIG } from "./legacy-station";
 
 /**
- * The repository root, found from this file rather than from process.cwd(), so the helper reads the same files
- * when Vitest starts in the repo root (`npm test`) and when it starts in a member's folder (`npm test -w`).
+ * The legacy station's folder: its content/ and public/audio/ as a station folder has them. Found from the fixture's own
+ * file rather than from process.cwd(), so it is the same folder wherever Vitest starts.
  */
-export const ROOT = findWorkspaceRoot(dirname(fileURLToPath(import.meta.url)));
+export const ROOT = LEGACY_FIXTURE_DIR;
 export const readJson = (rel: string): unknown => JSON.parse(readFileSync(join(ROOT, rel), "utf8"));
 
 const LEGACY = LEGACY_STATION_CONFIG;

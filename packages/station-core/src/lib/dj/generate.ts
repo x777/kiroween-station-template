@@ -1,11 +1,11 @@
 // Segment_Generator core (Req 2.7, 2.8, 4.7, 6.4 to 6.7, 7, 8.1 to 8.3, 9.1 to 9.4, 9.6, 9.10).
 // No file I/O and no timestamps: the script stages, writes and deletes files.
 import type { LicenseManifest, LicenseRow } from "../licenses/types";
-import type { LlmProvider, LlmProviderName } from "../providers/llm/types";
+import type { LlmProvider } from "../providers/llm/types";
 import type { TtsProvider, TtsResult } from "../providers/tts/types";
 import { sniffAudioFormat, measureAudioDurationMs } from "./audio-duration";
 import { buildCopyPrompt } from "./copy-prompt";
-import { extractMentions, validateCopy } from "./copy-validator";
+import { extractMentions, validateCopy, validateScript } from "./copy-validator";
 import {
   DJ_SEGMENT_MAX_MS,
   DJ_SEGMENT_MIN_MS,
@@ -16,13 +16,16 @@ import {
   TTS_TIMEOUT_MS,
 } from "./constants";
 import { mergeLicenses, mergeManifest } from "./merge";
+import { fallbackLinesFor } from "./segment-plan";
 import type {
   ContentRules,
+  CopySource,
   DjSegmentManifest,
   DjSegmentRow,
   GenerationReport,
   Persona,
   PlannedKind,
+  PlannedLine,
   ReportEntry,
   SegmentPlanItem,
   SegmentScript,
@@ -42,8 +45,9 @@ export interface GenerationPorts {
   log(line: string): void;
 }
 
-export interface GenerationInput {
-  plan: readonly SegmentPlanItem[];
+export interface GenerationInput<K extends string = PlannedKind> {
+  /** The Segment_Plan: the base kinds, or any kind the station declares. */
+  plan: readonly SegmentPlanItem<K>[];
   personas: readonly Persona[];
   rules: ContentRules;
   voices: VoiceRegistry;
@@ -63,12 +67,25 @@ export interface GenerationOutput {
   report: GenerationReport;
 }
 
-const KIND_LABEL: Record<PlannedKind, string> = {
+/** Licence-row titles of the base kinds. A station's own kinds take labelOf's generic label (station-template Req 6.3). */
+const KIND_LABEL: Readonly<Record<string, string>> = {
   intro: "Intro",
   "back-announce": "Back-announce",
   "station-ident": "Station ident",
   "hand-off": "Hand-off",
-};
+} satisfies Record<PlannedKind, string>;
+
+/** "Intro", "Hand-off"; a station's own kind reads as its name, such as "History note". */
+export function labelOf(kind: string): string {
+  if (Object.hasOwn(KIND_LABEL, kind)) return KIND_LABEL[kind]!;
+  const words = kind.replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** The copy of a `lines` segment: the owner-verified line as written, inside the persona's template when it has one. */
+export function lineCopy(line: PlannedLine): string {
+  return line.template === undefined ? line.text : line.template.split("{line}").join(line.text);
+}
 
 /** Measured, recognised audio for a segment; only this is ever staged. */
 interface SpokenAudio {
@@ -102,7 +119,7 @@ async function withTimeout<T>(fn: (signal: AbortSignal) => Promise<T>, ms: numbe
   }
 }
 
-export async function runGeneration(input: GenerationInput, ports: GenerationPorts): Promise<GenerationOutput> {
+export async function runGeneration(input: GenerationInput<string>, ports: GenerationPorts): Promise<GenerationOutput> {
   const { llm, tts } = ports;
   const produced: DjSegmentRow[] = [];
   const stagedAudio: GenerationOutput["stagedAudio"] = [];
@@ -131,12 +148,12 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
     entries.push(entry);
     if (!persona) continue;
 
-    const lines = persona.fallbackLines[item.kind] ?? [];
+    const lines = fallbackLinesFor(persona, item.kind);
     const fallbackLine = lines.length ? lines[item.fallbackIndex % lines.length]! : "";
     let maxWords = persona.maxWords;
     let text = "";
     let mentions: string[] = [];
-    let llmName: LlmProviderName | "fallback" = "fallback";
+    let llmName: CopySource = "fallback";
 
     // The voice depends only on the persona and the TTS provider, so it is looked up once per segment.
     let voiceId = "";
@@ -188,7 +205,23 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
     };
 
     let spoken: Spoken = { durationMs: 0 };
-    for (let attempt = 0; ; attempt++) {
+    // A `lines` kind reads its owner-verified line: no LlmProvider call, no rewrite, no retry. A line that fails the
+    // Copy_Validator or the persona's maxWords is rejected unspoken, and the segment is omitted (station-template
+    // Req 6.4, 6.5, 7.4).
+    if (item.line) {
+      llmName = "lines";
+      entry.llm = llmName;
+      const v = validateScript(lineCopy(item.line), [], { allowedMentions: [], maxWords }, input.rules);
+      if (v.ok) {
+        text = v.script.text;
+        entry.validation = "accepted";
+        spoken = await speak(text);
+      } else {
+        entry.validation = "rejected";
+        for (const viol of v.violations) entry.codes.push({ code: viol.code, ...(viol.detail !== undefined ? { detail: viol.detail } : {}) });
+      }
+    }
+    for (let attempt = 0; !item.line; attempt++) {
       // Copy.
       const prompt = buildCopyPrompt(item, persona, input.rules, maxWords);
       await rateLimit();
@@ -233,7 +266,7 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
 
     // LLM copy too short to fill a segment is replaced by the Fallback_Line instead of being dropped
     // (Req 7.6). Small local models often write fewer words than the prompt asks for.
-    if (spoken.durationMs < DJ_SEGMENT_MIN_MS && llmName !== "fallback" && fallbackLine !== "") {
+    if (spoken.durationMs < DJ_SEGMENT_MIN_MS && !item.line && llmName !== "fallback" && fallbackLine !== "") {
       entry.codes.push({ code: "too-short", detail: String(spoken.durationMs) });
       text = fallbackLine;
       mentions = extractMentions(fallbackLine, item.allowedMentions);
@@ -249,7 +282,8 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
     let assetFile = "";
     if (!inBounds) {
       entry.outcome = "omitted";
-      entry.codes.push({ code: "out-of-bounds", detail: String(durationMs) });
+      // A rejected line was never spoken, so its violations say why it is omitted.
+      if (entry.validation !== "rejected") entry.codes.push({ code: "out-of-bounds", detail: String(durationMs) });
     } else {
       entry.outcome = "written";
       if (audio) {
@@ -258,7 +292,7 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
         addLicenses.push({
           file: assetFile,
           kind: "dj",
-          title: `${KIND_LABEL[item.kind]} (${item.personaId})`,
+          title: `${labelOf(item.kind)} (${item.personaId})`,
           artist: input.rules.stationName ?? persona.displayName,
           license: "generated",
           generator: `${tts.name}:${audio.voiceId}`,
@@ -288,6 +322,7 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
         mentions,
         provider: llmName,
         ...(item.trackFile ? { trackFile: item.trackFile } : {}),
+        ...(item.line ? { line: { id: item.line.id, linesFile: item.line.linesFile } } : {}),
       });
     }
     // Old audio of this planned segment that the new row no longer uses (Req 7.4, 9.4).
@@ -303,7 +338,7 @@ export async function runGeneration(input: GenerationInput, ports: GenerationPor
     withAudio: entries.filter((e) => e.outcome === "written" && e.tts === "audio").length,
     textOnly: entries.filter((e) => e.outcome === "written" && e.tts !== "audio").length,
     omitted: entries.filter((e) => e.outcome === "omitted").length,
-    failures: entries.filter((e) => e.tts === "failed" || e.validation === "fallback").length,
+    failures: entries.filter((e) => e.tts === "failed" || e.validation !== "accepted").length,
   };
   ports.log(`DJ segments: ${counts.withAudio} with audio, ${counts.textOnly} text-only, ${counts.omitted} omitted, ${counts.failures} failures.`);
   return {

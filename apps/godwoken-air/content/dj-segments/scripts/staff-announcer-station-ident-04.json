@@ -1,0 +1,9 @@
+{
+  "segmentId": "staff-announcer-station-ident-04",
+  "personaId": "staff-announcer",
+  "blockId": "hearthside-evening",
+  "kind": "station-ident",
+  "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady.",
+  "mentions": [],
+  "provider": "mock"
+}

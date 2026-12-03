@@ -1,0 +1,9 @@
+{
+  "segmentId": "vigil-keeper-station-ident-01",
+  "personaId": "vigil-keeper",
+  "blockId": "the-vigil",
+  "kind": "station-ident",
+  "text": "This is Godwoken Air. Stay close to the dial. You found the station that talks back. Right here with you.",
+  "mentions": [],
+  "provider": "mock"
+}

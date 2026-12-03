@@ -1,0 +1,43 @@
+{
+  "id": "old-hundredth",
+  "title": "Old Hundredth",
+  "firstPublished": 1551,
+  "source": "Genevan Psalter, Geneva, 1551; melody attributed to Louis Bourgeois. Even rhythm; harmony by the station.",
+  "referenceUrl": "https://hymnary.org/tune/old_hundredth_bourgeois",
+  "melody": [
+    [67, 1], [67, 1], [66, 1], [64, 1], [62, 1], [67, 1], [69, 1], [71, 2],
+    [71, 1], [71, 1], [71, 1], [69, 1], [67, 1], [72, 1], [71, 1], [69, 2],
+    [67, 1], [69, 1], [71, 1], [69, 1], [67, 1], [64, 1], [66, 1], [67, 2],
+    [74, 1], [71, 1], [67, 1], [69, 1], [72, 1], [71, 1], [69, 1], [67, 2]
+  ],
+  "harmony": [
+    {"atBeat": 0, "midi": [43, 50, 59]},
+    {"atBeat": 2, "midi": [50, 54, 57]},
+    {"atBeat": 3, "midi": [40, 52, 55]},
+    {"atBeat": 4, "midi": [47, 50, 54]},
+    {"atBeat": 5, "midi": [40, 52, 55]},
+    {"atBeat": 6, "midi": [50, 54, 57]},
+    {"atBeat": 7, "midi": [43, 50, 59]},
+    {"atBeat": 9, "midi": [43, 50, 59]},
+    {"atBeat": 12, "midi": [50, 54, 57]},
+    {"atBeat": 13, "midi": [40, 52, 55]},
+    {"atBeat": 14, "midi": [48, 52, 55]},
+    {"atBeat": 15, "midi": [43, 50, 59]},
+    {"atBeat": 16, "midi": [50, 54, 57]},
+    {"atBeat": 18, "midi": [43, 50, 59]},
+    {"atBeat": 19, "midi": [50, 54, 57]},
+    {"atBeat": 20, "midi": [43, 50, 59]},
+    {"atBeat": 21, "midi": [50, 54, 57]},
+    {"atBeat": 22, "midi": [40, 52, 55]},
+    {"atBeat": 23, "midi": [48, 52, 55]},
+    {"atBeat": 24, "midi": [50, 54, 57]},
+    {"atBeat": 25, "midi": [43, 50, 59]},
+    {"atBeat": 27, "midi": [43, 50, 59]},
+    {"atBeat": 29, "midi": [40, 52, 55]},
+    {"atBeat": 30, "midi": [50, 54, 57]},
+    {"atBeat": 31, "midi": [48, 52, 55]},
+    {"atBeat": 32, "midi": [43, 50, 59]},
+    {"atBeat": 33, "midi": [50, 54, 57]},
+    {"atBeat": 34, "midi": [43, 50, 59]}
+  ]
+}

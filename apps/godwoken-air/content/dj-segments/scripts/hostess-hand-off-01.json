@@ -1,0 +1,9 @@
+{
+  "segmentId": "hostess-hand-off-01",
+  "personaId": "hostess",
+  "blockId": "all-hallows-eve",
+  "kind": "hand-off",
+  "text": "This is Godwoken Air. The evening host has stepped away from the desk. Keep the lamp low and listen with me. The late show begins now, softly. The night program takes the dial from here.",
+  "mentions": [],
+  "provider": "mock"
+}

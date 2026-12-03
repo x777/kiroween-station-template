@@ -40,6 +40,10 @@ export const PHRASE_BANK: Readonly<Record<SegmentKind | "filler", readonly strin
   filler: ["Stay close.", "Listen.", "Still here.", "More music soon.", "Right here with you."],
 };
 
+/** The phrases for a kind. A station's own kind takes the station-ident phrases, which fit any moment. */
+const phrasesFor = (kind: string): readonly string[] =>
+  Object.hasOwn(PHRASE_BANK, kind) ? PHRASE_BANK[kind as SegmentKind] : PHRASE_BANK["station-ident"];
+
 /** The mock's opening sentence: the station the prompt names (station-template Req 2.1), or a neutral one. */
 const stationSentence = (prompt: CopyPrompt) => (prompt.stationName ? `This is ${prompt.stationName}.` : "This is the station.");
 /** Mock copy is between MIN_WORDS_FOR_SEGMENT and this many words above it. */
@@ -78,7 +82,7 @@ export function mockCopy(prompt: CopyPrompt): string {
     const s = `Coming up, "${m}".`;
     if (fits(s)) parts.push(s);
   }
-  const bank = PHRASE_BANK[prompt.kind] ?? PHRASE_BANK.intro;
+  const bank = phrasesFor(prompt.kind);
   const order = bank.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = rng.pickIndex(i + 1);

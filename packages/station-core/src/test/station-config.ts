@@ -1,20 +1,18 @@
-// The root station as createStation takes it, for the config tests (test-only helper; reads files through
-// dj-content's readJson). The config is the legacy fixture config, which the root app's station.config.ts equals
-// (src/station.test.ts); the content is the root app's content/ folder until station-template task 10 re-points the
-// helpers at the fixture's frozen copy.
+// The legacy station as createStation takes it, for the config tests (test-only helper; reads files through dj-content's
+// readJson): the fixture config and the fixture's frozen content/ folder. "Root" in the names is the station's old home.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { StationConfig, StationContent } from "../lib/config/schema";
 import { ROOT, VOICE_RULES_PATH, readJson } from "./dj-content";
 import { LEGACY_STATION_CONFIG, legacyStationConfig } from "./legacy-station";
 
-/** A valid StationConfig for the root station. A new object on every call, so a test may change it freely. */
+/** A valid StationConfig, the legacy station's. A new object on every call, so a test may change it freely. */
 export function rootStationConfig(): StationConfig {
   return legacyStationConfig();
 }
 
 /**
- * The root station's content as an app hands it to createStation, without the legacy block-config.json, so
+ * The legacy station's content as an app hands it to createStation, without the legacy block-config.json, so
  * createStation runs the config's grid. Each persona's lines file comes from the file its config names.
  */
 export function rootStationContent(): StationContent {

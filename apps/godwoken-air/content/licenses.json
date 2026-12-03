@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "file": "public/audio/music/placeholder-morning-hymnal-01.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Morning Hymnal 1",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 or station-made church-organ recording of the public-domain tune OLD HUNDREDTH."
+    },
+    {
+      "file": "public/audio/music/placeholder-morning-hymnal-02.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Morning Hymnal 2",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 or station-made harmonium recording of the public-domain tune ST. ANNE."
+    },
+    {
+      "file": "public/audio/music/placeholder-afternoon-parlor-01.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Afternoon Parlor 1",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 parlor-piano instrumental in a 1930s style."
+    },
+    {
+      "file": "public/audio/music/placeholder-afternoon-parlor-02.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Afternoon Parlor 2",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 string-trio instrumental in a 1930s style."
+    },
+    {
+      "file": "public/audio/music/placeholder-hearthside-evening-01.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Hearthside Evening 1",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 swing-era dance-band instrumental."
+    },
+    {
+      "file": "public/audio/music/placeholder-hearthside-evening-02.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, Hearthside Evening 2",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 swing-era instrumental with clarinet."
+    },
+    {
+      "file": "public/audio/music/placeholder-all-hallows-eve-01.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, All Hallows' Eve 1",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 or station-made recording of the public-domain tune LASST UNS ERFREUEN."
+    },
+    {
+      "file": "public/audio/music/placeholder-all-hallows-eve-02.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, All Hallows' Eve 2",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 or station-made recording of a public-domain hymn for All Saints."
+    },
+    {
+      "file": "public/audio/music/placeholder-the-vigil-01.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, The Vigil 1",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 or station-made quiet organ recording of a public-domain hymn tune."
+    },
+    {
+      "file": "public/audio/music/placeholder-the-vigil-02.wav",
+      "kind": "music",
+      "title": "Placeholder Tone, The Vigil 2",
+      "artist": "Godwoken Air (placeholder)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "placeholder": true,
+      "notes": "Sine-tone stand-in made by packages/station-core/scripts/generate-placeholder-audio.mjs, dedicated CC0 by this project. To source: a CC0 string-trio hymn meditation."
+    },
+    {
+      "file": "procedural:old-hundredth-organ",
+      "kind": "bed",
+      "title": "Old Hundredth (organ)",
+      "artist": "Godwoken Air House Band",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "generator": "procedural:web-audio",
+      "notes": "Rendered in the browser from note data. Melody OLD HUNDREDTH, Genevan Psalter, 1551, public domain (https://hymnary.org/tune/old_hundredth_bourgeois); harmony by the station, dedicated CC0."
+    },
+    {
+      "file": "procedural:lasst-uns-erfreuen-piano",
+      "kind": "bed",
+      "title": "Lasst uns erfreuen (parlor piano)",
+      "artist": "Godwoken Air House Band",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "generator": "procedural:web-audio",
+      "notes": "Rendered in the browser from note data. Melody LASST UNS ERFREUEN, Cologne, 1623, public domain (https://hymnary.org/tune/lasst_uns_erfreuen); harmony by the station, dedicated CC0."
+    },
+    {
+      "file": "procedural:st-anne-organ",
+      "kind": "bed",
+      "title": "St. Anne, opening (organ)",
+      "artist": "Godwoken Air House Band",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "generator": "procedural:web-audio",
+      "notes": "Rendered in the browser from note data. Melody ST. ANNE, A Supplement to the New Version, 1708, public domain (https://hymnary.org/tune/st_anne_croft); harmony by the station, dedicated CC0."
+    },
+    {
+      "file": "procedural:chime-stinger",
+      "kind": "ident",
+      "title": "Station chime",
+      "artist": "Godwoken Air House Band",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "dateAdded": "2026-12-03",
+      "allowed": true,
+      "generator": "procedural:web-audio",
+      "notes": "Rendered in the browser from note data. Three notes written by the station, dedicated CC0."
+    }
+  ]
+}

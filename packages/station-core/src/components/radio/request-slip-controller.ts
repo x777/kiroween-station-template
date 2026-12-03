@@ -33,7 +33,7 @@ export interface StorageKeys {
   guideSeen: string;
 }
 
-/** A station name as a key prefix: lower case, every run of other characters one hyphen ("Godwoken Air" → "godwoken-air"). */
+/** A station name as a key prefix: lower case, every run of other characters one hyphen ("Station One" → "station-one"). */
 export function stationSlug(stationName: string): string {
   return stationName
     .normalize("NFKD")

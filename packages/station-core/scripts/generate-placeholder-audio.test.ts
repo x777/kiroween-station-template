@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ROOT } from "../src/test/dj-content";
 import { PLACEHOLDERS_FILE, main, parsePlaceholders, render } from "./generate-placeholder-audio.mjs";
 
-/** The root station, which owns today's placeholder tones until task 10 moves it into apps/godwoken-air. */
+/** The legacy station, whose frozen copy keeps the pre-template placeholder tones. */
 const STATION = ROOT;
 const TONE = { file: "public/audio/music/tone-01.wav", seconds: 1, notes: [440], pulseHz: 0.5, level: 0.2 };
 

@@ -18,7 +18,7 @@ import {
 /**
  * WAI-ARIA APG slider with pointer drag (Req 2.2, 2.7, 2.8, 3.1 to 3.8), on the station's own dial: its band, range,
  * steps and frequency come from the DialSpec, so the scale and the help text follow an AM or an FM dial, printed in the
- * station's unit, such as "1110 kc" (station-template task 9.7). The visible words are skin.copy.labels of the station
+ * station's unit, such as "1200 kc" (station-template task 9.7). The visible words are skin.copy.labels of the station
  * config: backHome, dialStatic and dialHelp, each with a plain default built from the station name and the dial
  * (station-template task 9.12).
  */

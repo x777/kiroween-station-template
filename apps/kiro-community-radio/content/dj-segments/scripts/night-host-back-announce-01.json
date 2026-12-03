@@ -1,0 +1,9 @@
+{
+  "segmentId": "night-host-back-announce-01",
+  "personaId": "night-host",
+  "blockId": "night-build",
+  "kind": "back-announce",
+  "text": "This is Kiro Community Radio. Thank you for staying with me through that one. Let it settle for a moment before the next one. Right here with you. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

@@ -1,0 +1,28 @@
+{
+  "fallbackLines": {
+    "intro": [
+      "Hey there, this is Remy on Kiro Community Radio. Pick one small task, close the extra tabs, and let the next track carry you into it.",
+      "You are on Kiro Community Radio with Remy Lark. Stretch your hands, refill your water, and settle in. The next track is made for getting things done."
+    ],
+    "back-announce": [
+      "Nice and steady. This is Remy on Kiro Community Radio. If that one got you through a tricky function, the next one can help with the tests.",
+      "Good one to think with. You are listening to Kiro Community Radio with Remy Lark. Save your work, take a breath, and here comes another."
+    ],
+    "station-ident": [
+      "This is Kiro Community Radio, lofi and focus for people who build things, around the clock. One station, one clock, everyone on the same track.",
+      "You are tuned to Kiro Community Radio, made by the community, for the community. Keep the music low and the commits small. Back to it."
+    ]
+  },
+  "requestRead": {
+    "withDedication": [
+      "Request from {name}, who says: {dedication}. Love it. Here is {title} by {artist}.",
+      "The request line just lit up. {name} writes: {dedication}. This is {title} by {artist}."
+    ],
+    "withoutDedication": ["Request from {name}, and it is a good pick. Here is {title} by {artist}.", "{name} asked for this one on the request line. This is {title} by {artist}."],
+    "closingLine": "Thanks for keeping the queue interesting. Send yours any time, right here on Kiro Community Radio, and back to the music."
+  },
+  "lineTemplates": {
+    "tip": ["Quick tip from the community desk. {line} Back to the music."],
+    "shout-out": ["Time for a shout-out. {line} You make this community a good place to build in. Back to the music."]
+  }
+}

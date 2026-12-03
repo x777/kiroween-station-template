@@ -1,4 +1,4 @@
-// npm run music:generate --evening=8 --late-night=6 --seconds=90 --seed=godwoken
+// npm run generate:music -w apps/<station> --<block id>=4 --seconds=90 --seed=x
 //                        [--briefs-only] [--new-briefs] [--replace-placeholders]
 // (`--name=value` works in every shell; PowerShell drops the `--` separator of `npm run x -- ...`.)
 // tsx packages/station-core/scripts/music-generate.ts --station <dir> [flags]   (the root script passes --station .)
@@ -31,9 +31,11 @@ import { buildContentRules, parseBannedTerms } from "../src/lib/dj/content-rules
 import { parsePersona } from "../src/lib/dj/persona";
 import type { Persona } from "../src/lib/dj/types";
 import { planTracks } from "../src/lib/music/brief";
+import { LICENCE_POLICY } from "../src/lib/licenses/policy";
 import { EMPTY_CATALOG, parseMusicCatalog, serializeMusicCatalog } from "../src/lib/music/catalog";
 import { DEFAULT_TRACK_SECONDS, MAX_TRACKS_PER_BLOCK, TRACK_SECONDS_MAX, TRACK_SECONDS_MIN, trackCountFor } from "../src/lib/music/constants";
 import { prepareBriefs, renderTracks } from "../src/lib/music/generate";
+import { selectMusicTier } from "../src/lib/music/tier";
 import type { TrackBrief } from "../src/lib/music/types";
 import { createLlmProvider } from "../src/lib/providers/llm/factory";
 import { resolveOllamaEnv, type OllamaPorts } from "../src/lib/providers/llm/ollama-select";
@@ -174,6 +176,12 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
   if (!station.ok) return stop(station.problems);
   const { config } = station;
   if (!config) return stop([`${STATION_CONFIG_FILE}: music:generate needs the station config for music.briefs and music.houseBand, and ${root} has none.`]);
+  // The tier decides whether there is anything to render (Req 10.8). An injected provider always renders.
+  const tier = selectMusicTier(config.music, env);
+  if (!options.music) {
+    for (const reason of tier.reasons) log(reason);
+    if (tier.generation === "none") return 0;
+  }
   const args = parseMusicArgs(argv, options.argv ? {} : env, musicBlocksOf(config));
   const content = contentDirOf(config);
   const personaDir = `${content}/personas`;
@@ -213,7 +221,7 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
   const rules = buildContentRules(voiceRules, banned.value, config.identity.name);
 
   const llm = options.llm ?? createLlmProvider(await resolveOllamaEnv(env, log, options.ollamaPorts ?? nodeOllamaPorts), log);
-  const music = options.music ?? createMusicProvider(env, log);
+  const music = options.music ?? createMusicProvider({ ...env, MUSIC_PROVIDER: tier.generation }, log);
   const slots = planTracks(args.counts, args.seed);
   if (slots.length === 0) {
     log("music:generate: no tracks planned (every block's count is 0). Nothing was written.");
@@ -257,6 +265,7 @@ export async function main(options: MusicMainOptions = {}): Promise<number> {
       briefs,
       briefCodes: codes,
       durationSec: args.seconds,
+      licencePolicy: LICENCE_POLICY,
       licenses,
       playlist,
       catalog,

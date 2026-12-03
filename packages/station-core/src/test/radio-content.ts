@@ -1,6 +1,5 @@
-// Loads the root station's committed radio content for example tests (test-only helper; reads files through
-// dj-content's readJson). It still reads the root app's content/ until station-template task 10 re-points it at the
-// legacy fixture. It builds the programme from the legacy block-config.json as the two-block radio did, so it stays an
+// Loads the legacy station's frozen radio content for example tests (test-only helper; reads files through
+// dj-content's readJson). It builds the programme from the legacy block-config.json as the two-block radio did, so it stays an
 // independent reference for the programme createStation builds; the seed, the persona fields, the dial and the radio's
 // look (name, tagline, themes, show names, copy, effects, credit) come from the legacy fixture config
 // (station-template tasks 9.4 to 9.12).
@@ -10,7 +9,7 @@ import { LEGACY_STATION_CONFIG } from "./legacy-station";
 
 let cached: RadioContent | undefined;
 
-/** The radio content of the root station's files, parsed once. */
+/** The radio content of the legacy station's files, parsed once. */
 export function loadRadioContent(): RadioContent {
   cached ??= radioContentFrom({
     config: LEGACY_STATION_CONFIG,

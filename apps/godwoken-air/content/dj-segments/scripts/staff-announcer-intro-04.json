@@ -1,0 +1,9 @@
+{
+  "segmentId": "staff-announcer-intro-04",
+  "personaId": "staff-announcer",
+  "blockId": "hearthside-evening",
+  "kind": "intro",
+  "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Right here with you.",
+  "mentions": [],
+  "provider": "mock"
+}

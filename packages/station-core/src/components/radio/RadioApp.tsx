@@ -48,7 +48,7 @@ function Radio({ content, initial, onRemount }: { content: RadioContent; initial
   const { textCtx, storageKeys, jumpLabel: jumpText, musicCredit } = useMemo(() => contentView(content), [content]);
   const { copy, effects } = content.skin;
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const { view, actions } = useStationSession(audioRef, DEBUG_CLOCK, content.program, content.dial, content.themes);
+  const { view, actions } = useStationSession(audioRef, DEBUG_CLOCK, content);
   const slip = useRequestSlip(actions.stationNow, storageKeys);
   const storage = useMemo(() => createStorage(), []);
   const [guide, setGuide] = useState<GuideState>(INITIAL_GUIDE);

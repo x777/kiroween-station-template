@@ -1,0 +1,452 @@
+{
+  "segments": [
+    {
+      "segmentId": "day-host-back-announce-01",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. That last song is still drifting around the room. Right here with you. More music soon.",
+      "durationMs": 8400,
+      "blockId": "morning-standup",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-back-announce-02",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Let it settle for a moment before the next one. Thank you for staying with me through that one. Right here with you.",
+      "durationMs": 11200,
+      "blockId": "morning-standup",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-back-announce-03",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Let it settle for a moment before the next one. Thank you for staying with me through that one. Right here with you.",
+      "durationMs": 11200,
+      "blockId": "lunch-and-learn",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-back-announce-04",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Thank you for staying with me through that one. That last song is still drifting around the room. Right here with you. More music soon. Listen.",
+      "durationMs": 12400,
+      "blockId": "lunch-and-learn",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-back-announce-05",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Thank you for staying with me through that one. That last song is still drifting around the room. Right here with you. More music soon. Listen.",
+      "durationMs": 12400,
+      "blockId": "afternoon-flow",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-back-announce-06",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Let it settle for a moment before the next one. Thank you for staying with me through that one. Right here with you.",
+      "durationMs": 11200,
+      "blockId": "afternoon-flow",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-back-announce-07",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. That last song is still drifting around the room. Right here with you. More music soon.",
+      "durationMs": 8400,
+      "blockId": "community-hour",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-back-announce-08",
+      "personaId": "day-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. That last song is still drifting around the room. Right here with you. More music soon.",
+      "durationMs": 8400,
+      "blockId": "community-hour",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-01",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Welcome in, and settle close to the speaker. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. More music soon.",
+      "durationMs": 14000,
+      "blockId": "morning-standup",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-02",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Let the next stretch of music carry you for a while. Right here with you. More music soon.",
+      "durationMs": 9200,
+      "blockId": "morning-standup",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-03",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. The lamp is on and the room is quiet. Let the next stretch of music carry you for a while. Stay close.",
+      "durationMs": 10800,
+      "blockId": "lunch-and-learn",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-04",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Let the next stretch of music carry you for a while. Right here with you. More music soon.",
+      "durationMs": 9200,
+      "blockId": "lunch-and-learn",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-05",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Let the next stretch of music carry you for a while. Right here with you. More music soon.",
+      "durationMs": 9200,
+      "blockId": "afternoon-flow",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-06",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. The lamp is on and the room is quiet. Let the next stretch of music carry you for a while. Stay close.",
+      "durationMs": 10800,
+      "blockId": "afternoon-flow",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-07",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Let the next stretch of music carry you for a while. Right here with you. More music soon.",
+      "durationMs": 9200,
+      "blockId": "community-hour",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-intro-08",
+      "personaId": "day-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. The lamp is on and the room is quiet. Let the next stretch of music carry you for a while. Stay close.",
+      "durationMs": 10800,
+      "blockId": "community-hour",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-01",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. Thank you for tuning in. The signal is warm and steady. Right here with you. Listen.",
+      "durationMs": 13200,
+      "blockId": "morning-standup",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-02",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Thank you for tuning in. The signal is warm and steady. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
+      "durationMs": 13200,
+      "blockId": "morning-standup",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-03",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. Thank you for tuning in. The signal is warm and steady. Right here with you.",
+      "durationMs": 10000,
+      "blockId": "deep-focus",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-04",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. Thank you for tuning in. The signal is warm and steady. Right here with you. Listen.",
+      "durationMs": 13200,
+      "blockId": "deep-focus",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-05",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. Thank you for tuning in. The signal is warm and steady. Right here with you. Listen.",
+      "durationMs": 13200,
+      "blockId": "lunch-and-learn",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-06",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. Thank you for tuning in. The signal is warm and steady. Right here with you.",
+      "durationMs": 10000,
+      "blockId": "lunch-and-learn",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-07",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. Thank you for tuning in. The signal is warm and steady. Right here with you. Listen.",
+      "durationMs": 13200,
+      "blockId": "afternoon-flow",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-08",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Thank you for tuning in. The signal is warm and steady. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
+      "durationMs": 13200,
+      "blockId": "afternoon-flow",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-09",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. Thank you for tuning in. The signal is warm and steady. Right here with you.",
+      "durationMs": 10000,
+      "blockId": "community-hour",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "day-host-station-ident-10",
+      "personaId": "day-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Thank you for tuning in. The signal is warm and steady. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
+      "durationMs": 13200,
+      "blockId": "community-hour",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "night-host-back-announce-01",
+      "personaId": "night-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Thank you for staying with me through that one. Let it settle for a moment before the next one. Right here with you. Listen.",
+      "durationMs": 11600,
+      "blockId": "night-build",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "night-host-back-announce-02",
+      "personaId": "night-host",
+      "kind": "back-announce",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Thank you for staying with me through that one. Let it settle for a moment before the next one. Right here with you. Listen.",
+      "durationMs": 11600,
+      "blockId": "night-build",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "night-host-intro-01",
+      "personaId": "night-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Listen.",
+      "durationMs": 12400,
+      "blockId": "night-build",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "night-host-intro-02",
+      "personaId": "night-host",
+      "kind": "intro",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Listen.",
+      "durationMs": 12400,
+      "blockId": "night-build",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "night-host-station-ident-01",
+      "personaId": "night-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. The signal is warm and steady. Thank you for tuning in. Stay close.",
+      "durationMs": 12000,
+      "blockId": "night-build",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    },
+    {
+      "segmentId": "night-host-station-ident-02",
+      "personaId": "night-host",
+      "kind": "station-ident",
+      "assetFile": "",
+      "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. The signal is warm and steady. Thank you for tuning in. Stay close.",
+      "durationMs": 12000,
+      "blockId": "night-build",
+      "mentions": [],
+      "generator": {
+        "llm": "mock",
+        "tts": "none"
+      }
+    }
+  ]
+}

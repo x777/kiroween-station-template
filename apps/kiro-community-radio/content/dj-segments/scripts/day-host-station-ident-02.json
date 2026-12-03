@@ -1,0 +1,9 @@
+{
+  "segmentId": "day-host-station-ident-02",
+  "personaId": "day-host",
+  "blockId": "morning-standup",
+  "kind": "station-ident",
+  "text": "This is Kiro Community Radio. Thank you for tuning in. The signal is warm and steady. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
+  "mentions": [],
+  "provider": "mock"
+}

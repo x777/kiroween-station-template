@@ -51,7 +51,7 @@ describe("createStation on the root station", () => {
     const radio = loadRadioContent();
     const blockConfig = gridOf(station);
     const legacyBlocks = radio.program.base.blockConfig;
-    expect({ ...station.program.base, blockConfig: legacyBlocks }).toEqual(radio.program.base);
+    expect({ ...station.program.base, blockConfig: legacyBlocks, licencePolicy: undefined }).toEqual(radio.program.base);
     // Task 8.7: the adapter output through normalizeBlocks, with the windows of the legacy block-config.json ...
     expect(legacyBlocks).toEqual(parseBlockConfig(readJson("content/schedule/block-config.json")));
     expect(blockConfig).toMatchObject(normalizeBlocks(legacyBlocks));

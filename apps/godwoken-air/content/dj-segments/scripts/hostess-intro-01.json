@@ -1,0 +1,9 @@
+{
+  "segmentId": "hostess-intro-01",
+  "personaId": "hostess",
+  "blockId": "afternoon-parlor",
+  "kind": "intro",
+  "text": "This is Godwoken Air. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. Stay close.",
+  "mentions": [],
+  "provider": "mock"
+}

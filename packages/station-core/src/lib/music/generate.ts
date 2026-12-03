@@ -3,6 +3,7 @@
 // as every track's artist (station-template task 9.9).
 import { measureAudioDurationMs, sniffAudioFormat } from "../dj/audio-duration";
 import type { ContentRules, Persona } from "../dj/types";
+import type { LicencePolicy } from "../licenses/policy";
 import type { LicenseManifest } from "../licenses/types";
 import type { LlmProvider } from "../providers/llm/types";
 import type { MusicProvider, MusicResult } from "../providers/music/types";
@@ -78,6 +79,8 @@ export interface RenderInput {
   houseBand: string;
   /** identity.name, named in the notes of the new licence rows. */
   stationName?: string;
+  /** Labels the new licence rows; absent: the rules from before the station template. */
+  licencePolicy?: LicencePolicy;
 }
 
 export interface RenderPorts {
@@ -168,6 +171,7 @@ export async function renderTracks(input: RenderInput, ports: RenderPorts, signa
     today: input.today,
     replacePlaceholders: input.replacePlaceholders,
     ...(input.stationName !== undefined ? { stationName: input.stationName } : {}),
+    ...(input.licencePolicy !== undefined ? { licencePolicy: input.licencePolicy } : {}),
   });
   const counts = {
     written: entries.filter((e) => e.render === "written").length,

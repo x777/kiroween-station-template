@@ -1,0 +1,303 @@
+{
+  "seed": "kiro-community-radio",
+  "providers": {
+    "llm": "mock",
+    "tts": "mock"
+  },
+  "segments": [
+    {
+      "segmentId": "day-host-intro-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 14000
+    },
+    {
+      "segmentId": "day-host-intro-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9200
+    },
+    {
+      "segmentId": "day-host-back-announce-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8400
+    },
+    {
+      "segmentId": "day-host-back-announce-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "day-host-station-ident-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "day-host-station-ident-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "day-host-station-ident-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "day-host-station-ident-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "day-host-intro-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "day-host-intro-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9200
+    },
+    {
+      "segmentId": "day-host-back-announce-03",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "day-host-back-announce-04",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12400
+    },
+    {
+      "segmentId": "day-host-station-ident-05",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "day-host-station-ident-06",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "day-host-intro-05",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9200
+    },
+    {
+      "segmentId": "day-host-intro-06",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "day-host-back-announce-05",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12400
+    },
+    {
+      "segmentId": "day-host-back-announce-06",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11200
+    },
+    {
+      "segmentId": "day-host-station-ident-07",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "day-host-station-ident-08",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "day-host-intro-07",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9200
+    },
+    {
+      "segmentId": "day-host-intro-08",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10800
+    },
+    {
+      "segmentId": "day-host-back-announce-07",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8400
+    },
+    {
+      "segmentId": "day-host-back-announce-08",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8400
+    },
+    {
+      "segmentId": "day-host-station-ident-09",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 10000
+    },
+    {
+      "segmentId": "day-host-station-ident-10",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 13200
+    },
+    {
+      "segmentId": "night-host-intro-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12400
+    },
+    {
+      "segmentId": "night-host-intro-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12400
+    },
+    {
+      "segmentId": "night-host-back-announce-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11600
+    },
+    {
+      "segmentId": "night-host-back-announce-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11600
+    },
+    {
+      "segmentId": "night-host-station-ident-01",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12000
+    },
+    {
+      "segmentId": "night-host-station-ident-02",
+      "llm": "mock",
+      "validation": "accepted",
+      "tts": "text-only",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12000
+    }
+  ],
+  "counts": {
+    "withAudio": 0,
+    "textOnly": 32,
+    "omitted": 0,
+    "failures": 0
+  }
+}

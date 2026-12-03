@@ -109,13 +109,13 @@ export function isLockedOn(t: Tenths, spec: DialSpec): boolean {
   return Math.abs(clampTenths(t, spec) - spec.station) <= spec.lockOnHalfWidth;
 }
 
-/** The number on the dial: "96.6" on FM (integer maths, so no float artefacts), "1110" on AM. */
+/** The number on the dial: "96.6" on FM (integer maths, so no float artefacts), "1200" on AM. */
 export function frequencyValue(t: Tenths, spec: DialSpec): string {
   const v = clampTenths(t, spec);
   return spec.band === "FM" ? `${Math.floor(v / 10)}.${v % 10}` : String(v);
 }
 
-/** "96.6 MHz" on FM, "1110 kHz" (or the station's own unit, such as "1110 kc") on AM (Req 2.2). */
+/** "96.6 MHz" on FM, "1200 kHz" (or the station's own unit, such as "1200 kc") on AM (Req 2.2). */
 export function formatFrequency(t: Tenths, spec: DialSpec, unit: string = defaultDialUnit(spec.band)): string {
   return `${frequencyValue(t, spec)} ${unit}`;
 }
