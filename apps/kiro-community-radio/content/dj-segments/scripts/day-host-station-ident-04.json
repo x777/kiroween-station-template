@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "deep-focus",
   "kind": "station-ident",
-  "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. Thank you for tuning in. The signal is warm and steady. Right here with you. Listen.",
+  "text": "You are tuned to Kiro Community Radio, made by the community, for the community. Keep the music low and the commits small. Back to it.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

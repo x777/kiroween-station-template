@@ -1,0 +1,13 @@
+{
+  "segmentId": "vigil-keeper-intro-gen-the-vigil-01",
+  "personaId": "vigil-keeper",
+  "blockId": "the-vigil",
+  "kind": "intro",
+  "text": "A gentle peace rests now. Think only of quiet hope. Let the stillness hold you close. \"Slow Ember Solace\" by \"Godwoken Air House Band\" waits. Listen now.",
+  "mentions": [
+    "Slow Ember Solace",
+    "Godwoken Air House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-the-vigil-01.mp3"
+}

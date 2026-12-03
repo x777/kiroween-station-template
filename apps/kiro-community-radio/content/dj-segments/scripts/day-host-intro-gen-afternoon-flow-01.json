@@ -1,0 +1,13 @@
+{
+  "segmentId": "day-host-intro-gen-afternoon-flow-01",
+  "personaId": "day-host",
+  "blockId": "afternoon-flow",
+  "kind": "intro",
+  "text": "A quick breath at the desk. Small steps build good code. Keep the momentum gentle today. Listening to \"Lunar Stream Passage\" by Kiro Community Radio House Band on Kiro.",
+  "mentions": [
+    "Lunar Stream Passage",
+    "Kiro Community Radio House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-afternoon-flow-01.mp3"
+}

@@ -1,0 +1,86 @@
+{
+  "seed": "godwoken",
+  "providers": {
+    "llm": "ollama",
+    "music": "comfyui:minimax-music3"
+  },
+  "tracks": [
+    {
+      "trackId": "gen-morning-standup-01",
+      "blockId": "morning-standup",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 71471
+    },
+    {
+      "trackId": "gen-morning-standup-02",
+      "blockId": "morning-standup",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 71184
+    },
+    {
+      "trackId": "gen-deep-focus-01",
+      "blockId": "deep-focus",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 74841
+    },
+    {
+      "trackId": "gen-deep-focus-02",
+      "blockId": "deep-focus",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 75024
+    },
+    {
+      "trackId": "gen-lunch-and-learn-01",
+      "blockId": "lunch-and-learn",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 75024
+    },
+    {
+      "trackId": "gen-afternoon-flow-01",
+      "blockId": "afternoon-flow",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 47909
+    },
+    {
+      "trackId": "gen-community-hour-01",
+      "blockId": "community-hour",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 75024
+    },
+    {
+      "trackId": "gen-night-build-01",
+      "blockId": "night-build",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 58149
+    },
+    {
+      "trackId": "gen-night-build-02",
+      "blockId": "night-build",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 74998
+    }
+  ],
+  "counts": {
+    "written": 9,
+    "failed": 0,
+    "templateBriefs": 0
+  }
+}

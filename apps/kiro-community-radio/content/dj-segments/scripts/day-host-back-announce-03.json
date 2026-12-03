@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "lunch-and-learn",
   "kind": "back-announce",
-  "text": "This is Kiro Community Radio. Let it settle for a moment before the next one. Thank you for staying with me through that one. Right here with you.",
+  "text": "Good one to think with. You are listening to Kiro Community Radio with Remy Lark. Save your work, take a breath, and here comes another.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

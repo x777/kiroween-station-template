@@ -1,0 +1,10 @@
+{
+  "segmentId": "hostess-intro-gen-afternoon-parlor-01",
+  "personaId": "hostess",
+  "blockId": "afternoon-parlor",
+  "kind": "intro",
+  "text": "Do come in and sit down. This is Ruth Ellery on Godwoken Air, and the piano is open. Here is something gentle to keep you company.",
+  "mentions": [],
+  "provider": "fallback",
+  "trackFile": "public/audio/music/gen-afternoon-parlor-01.mp3"
+}

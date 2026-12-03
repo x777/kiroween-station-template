@@ -1,0 +1,13 @@
+{
+  "segmentId": "night-host-intro-gen-night-build-01",
+  "personaId": "night-host",
+  "blockId": "night-build",
+  "kind": "intro",
+  "text": "A calm space for your desk. \"Still Lamp Glow\" by Kiro Community Radio House Band is here. Just breathe with this gentle sound.",
+  "mentions": [
+    "Still Lamp Glow",
+    "Kiro Community Radio House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-night-build-01.mp3"
+}

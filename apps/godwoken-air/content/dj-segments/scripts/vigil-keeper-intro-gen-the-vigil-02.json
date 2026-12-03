@@ -1,0 +1,13 @@
+{
+  "segmentId": "vigil-keeper-intro-gen-the-vigil-02",
+  "personaId": "vigil-keeper",
+  "blockId": "the-vigil",
+  "kind": "intro",
+  "text": "A gentle peace rests now. May you find quiet comfort. We share this vigil with you. Listen now to \"Quiet Vigil Candle\" by \"Godwoken Air House Band\".",
+  "mentions": [
+    "Quiet Vigil Candle",
+    "Godwoken Air House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-the-vigil-02.mp3"
+}

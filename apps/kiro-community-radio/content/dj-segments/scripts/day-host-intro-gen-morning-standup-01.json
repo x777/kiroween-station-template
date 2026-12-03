@@ -1,0 +1,13 @@
+{
+  "segmentId": "day-host-intro-gen-morning-standup-01",
+  "personaId": "day-host",
+  "blockId": "morning-standup",
+  "kind": "intro",
+  "text": "Hey there at your desk. Take a small step today, just one. Remember to breathe between those focused moments. Let the gentle rhythm of \"Bright Seed Uplift\" by \"Kiro Community Radio House Band\" keep the good flow going.",
+  "mentions": [
+    "Bright Seed Uplift",
+    "Kiro Community Radio House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-morning-standup-01.mp3"
+}

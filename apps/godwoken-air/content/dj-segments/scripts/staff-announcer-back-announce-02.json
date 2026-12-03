@@ -3,7 +3,7 @@
   "personaId": "staff-announcer",
   "blockId": "morning-hymnal",
   "kind": "back-announce",
-  "text": "This is Godwoken Air. Let it settle for a moment before the next one. Another song is already warming up on the dial. Right here with you. Stay close.",
+  "text": "We hope that one found you well at home. This is Godwoken Air, and there is more music on the stand. Please stay with us.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

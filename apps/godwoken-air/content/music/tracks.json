@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "trackId": "gen-afternoon-parlor-01",
+      "blockId": "afternoon-parlor",
+      "title": "Sunlit Room Serenade",
+      "mood": "Warm gentle sweet",
+      "tempoBpm": 84,
+      "instruments": [
+        "violin",
+        "piano",
+        "string trio"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-afternoon-parlor-01.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 44800,
+      "seed": 2816668053,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: 1930s parlor piano and string-trio pieces. 84 BPM. Mood: Warm gentle sweet.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: violin, piano, string trio. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-afternoon-parlor-02",
+      "blockId": "afternoon-parlor",
+      "title": "Amber Cup Light",
+      "mood": "gentle warm sweet",
+      "tempoBpm": 102,
+      "instruments": [
+        "violin",
+        "piano",
+        "string trio"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-afternoon-parlor-02.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 24633,
+      "seed": 2766335196,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: 1930s parlor piano and string-trio pieces. 102 BPM. Mood: gentle warm sweet.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: violin, piano, string trio. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-all-hallows-eve-01",
+      "blockId": "all-hallows-eve",
+      "title": "Faithful Doorway Ascent",
+      "mood": "solemn peaceful reverent",
+      "tempoBpm": 76,
+      "instruments": [
+        "organ",
+        "strings",
+        "violin"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-all-hallows-eve-01.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 75024,
+      "seed": 4047503913,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Hymn tunes for All Saints on organ and strings. 76 BPM. Mood: solemn peaceful reverent.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: organ, strings, violin. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-all-hallows-eve-02",
+      "blockId": "all-hallows-eve",
+      "title": "Sanctuary Slow Devotion",
+      "mood": "solemn peaceful",
+      "tempoBpm": 77,
+      "instruments": [
+        "pipe organ",
+        "strings"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-all-hallows-eve-02.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 75024,
+      "seed": 3997171056,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Hymn tunes for All Saints on organ and strings. 77 BPM. Mood: solemn peaceful.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: pipe organ, strings. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-hearthside-evening-01",
+      "blockId": "hearthside-evening",
+      "title": "Copper Porch Drift",
+      "mood": "soft mellow warm",
+      "tempoBpm": 104,
+      "instruments": [
+        "tenor saxophone",
+        "upright bass",
+        "brushes on drums"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-hearthside-evening-01.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 54073,
+      "seed": 1147901406,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Soft swing-era dance-band instrumentals. 104 BPM. Mood: soft mellow warm.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: tenor saxophone, upright bass, brushes on drums. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-hearthside-evening-02",
+      "blockId": "hearthside-evening",
+      "title": "Fireside Soft Swing",
+      "mood": "warm gentle relaxed",
+      "tempoBpm": 118,
+      "instruments": [
+        "tenor saxophone",
+        "upright bass",
+        "brushes on snare"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-hearthside-evening-02.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 44591,
+      "seed": 1131123787,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Soft swing-era dance-band instrumentals. 118 BPM. Mood: warm gentle relaxed.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: tenor saxophone, upright bass, brushes on snare. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-morning-hymnal-01",
+      "blockId": "morning-hymnal",
+      "title": "Sacred Chapel Quiet Grace",
+      "mood": "reverent solemn peaceful",
+      "tempoBpm": 75,
+      "instruments": [
+        "pipe organ",
+        "harmonium",
+        "strings"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-morning-hymnal-01.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 41953,
+      "seed": 1730151034,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Public-domain hymn tunes on church organ and harmonium, slow and reverent. 75 BPM. Mood: reverent solemn peaceful.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: pipe organ, harmonium, strings. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-morning-hymnal-02",
+      "blockId": "morning-hymnal",
+      "title": "Steeple Dawn Reflection",
+      "mood": "reverent slow peaceful",
+      "tempoBpm": 56,
+      "instruments": [
+        "pipe organ",
+        "harmonium"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-morning-hymnal-02.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 67709,
+      "seed": 1713373415,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Public-domain hymn tunes on church organ and harmonium, slow and reverent. 56 BPM. Mood: reverent slow peaceful.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: pipe organ, harmonium. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-the-vigil-01",
+      "blockId": "the-vigil",
+      "title": "Slow Ember Solace",
+      "mood": "gentle peaceful quiet",
+      "tempoBpm": 66,
+      "instruments": [
+        "organ",
+        "violin",
+        "string trio"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-the-vigil-01.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 47569,
+      "seed": 2041395899,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Quiet organ and string-trio hymn meditations. 66 BPM. Mood: gentle peaceful quiet.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: organ, violin, string trio. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-the-vigil-02",
+      "blockId": "the-vigil",
+      "title": "Quiet Vigil Candle",
+      "mood": "gentle hopeful peace",
+      "tempoBpm": 51,
+      "instruments": [
+        "organ",
+        "cello",
+        "string trio"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-the-vigil-02.mp3",
+      "artist": "Godwoken Air House Band",
+      "durationMs": 47830,
+      "seed": 2058173518,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Quiet organ and string-trio hymn meditations. 51 BPM. Mood: gentle hopeful peace.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: organ, cello, string trio. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "segmentId": "night-host-intro-gen-night-build-02",
+  "personaId": "night-host",
+  "blockId": "night-build",
+  "kind": "intro",
+  "text": "A quiet moment for your desk. Just breathe softly. \"Still Soft Cadence\" by Kiro Community Radio House Band is here now. Let the calm gentle rhythm guide your focus.",
+  "mentions": [
+    "Still Soft Cadence",
+    "Kiro Community Radio House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-night-build-02.mp3"
+}

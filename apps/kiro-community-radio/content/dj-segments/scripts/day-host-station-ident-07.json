@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "afternoon-flow",
   "kind": "station-ident",
-  "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. Thank you for tuning in. The signal is warm and steady. Right here with you. Listen.",
+  "text": "This is Kiro Community Radio, lofi and focus for people who build things, around the clock. One station, one clock, everyone on the same track.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

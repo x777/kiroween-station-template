@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "lunch-and-learn",
   "kind": "intro",
-  "text": "This is Kiro Community Radio. Let the next stretch of music carry you for a while. Right here with you. More music soon.",
+  "text": "You are on Kiro Community Radio with Remy Lark. Stretch your hands, refill your water, and settle in. The next track is made for getting things done.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

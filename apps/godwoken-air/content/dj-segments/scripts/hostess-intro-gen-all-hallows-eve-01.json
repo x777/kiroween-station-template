@@ -1,0 +1,10 @@
+{
+  "segmentId": "hostess-intro-gen-all-hallows-eve-01",
+  "personaId": "hostess",
+  "blockId": "all-hallows-eve",
+  "kind": "intro",
+  "text": "It is good to have you with us. I am Ruth Ellery, this is Godwoken Air, and the next tune has been a favorite in many a front parlor.",
+  "mentions": [],
+  "provider": "fallback",
+  "trackFile": "public/audio/music/gen-all-hallows-eve-01.mp3"
+}

@@ -1,0 +1,13 @@
+{
+  "segmentId": "staff-announcer-intro-gen-morning-hymnal-01",
+  "personaId": "staff-announcer",
+  "blockId": "morning-hymnal",
+  "kind": "intro",
+  "text": "A gentle quietude settles upon this evening for you at home. May your spirit find repose in this sacred time. We turn now to the serene tones of \"Sacred Chapel Quiet Grace\" by Godwoken Air House Band. Let the music attend you now.",
+  "mentions": [
+    "Sacred Chapel Quiet Grace",
+    "Godwoken Air House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-morning-hymnal-01.mp3"
+}

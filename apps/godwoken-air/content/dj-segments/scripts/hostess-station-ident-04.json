@@ -3,7 +3,7 @@
   "personaId": "hostess",
   "blockId": "all-hallows-eve",
   "kind": "station-ident",
-  "text": "This is Godwoken Air. The signal is warm and steady. Stay close to the dial. Thank you for tuning in. More music soon.",
+  "text": "You are listening to W9XGA, Godwoken Air. Whether your house is full or quiet, there is always a chair for you here. This is Ruth Ellery.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

@@ -3,7 +3,7 @@
   "personaId": "night-host",
   "blockId": "night-build",
   "kind": "station-ident",
-  "text": "This is Kiro Community Radio. Stay close to the dial. You found the station that talks back. The signal is warm and steady. Thank you for tuning in. Stay close.",
+  "text": "Kiro Community Radio, the night build. Calm music for late work, and for knowing when to stop. This is Theo Quill, keeping it quiet.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

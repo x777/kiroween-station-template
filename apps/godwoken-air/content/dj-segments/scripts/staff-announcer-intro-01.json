@@ -3,7 +3,7 @@
   "personaId": "staff-announcer",
   "blockId": "morning-hymnal",
   "kind": "intro",
-  "text": "This is Godwoken Air. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Right here with you. Listen.",
+  "text": "Good day to you. This is Godwoken Air, with Clement Hale at the microphone. We have music for you now, so draw your chair up to the set.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

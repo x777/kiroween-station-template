@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "trackId": "gen-afternoon-flow-01",
+      "blockId": "afternoon-flow",
+      "title": "Lunar Stream Passage",
+      "mood": "steady calm gentle",
+      "tempoBpm": 88,
+      "instruments": [
+        "bass",
+        "lofi drums",
+        "synth pad"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-afternoon-flow-01.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 47909,
+      "seed": 3609556889,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Steady chillhop. 88 BPM. Mood: steady calm gentle.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: bass, lofi drums, synth pad. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-community-hour-01",
+      "blockId": "community-hour",
+      "title": "Open Space Groove Sound",
+      "mood": "upbeat relaxed warm",
+      "tempoBpm": 107,
+      "instruments": [
+        "house drums",
+        "sub bass",
+        "shaker"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-community-hour-01.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 75024,
+      "seed": 2749215126,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Upbeat lofi house groove. 107 BPM. Mood: upbeat relaxed warm.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: house drums, sub bass, shaker. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-deep-focus-01",
+      "blockId": "deep-focus",
+      "title": "Velvet Slow Drift",
+      "mood": "calm quiet",
+      "tempoBpm": 65,
+      "instruments": [
+        "muted drums",
+        "soft synth pad",
+        "low piano"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-deep-focus-01.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 74841,
+      "seed": 2863766665,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Minimal ambient lofi without a lead melody. 65 BPM. Mood: calm quiet.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: muted drums, soft synth pad, low piano. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-deep-focus-02",
+      "blockId": "deep-focus",
+      "title": "Quiet Ether Wash",
+      "mood": "calm subtle expanse",
+      "tempoBpm": 72,
+      "instruments": [
+        "muted drums",
+        "low synth pad",
+        "reverb guitar"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-deep-focus-02.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 75024,
+      "seed": 2813433808,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Minimal ambient lofi without a lead melody. 72 BPM. Mood: calm subtle expanse.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: muted drums, low synth pad, reverb guitar. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-lunch-and-learn-01",
+      "blockId": "lunch-and-learn",
+      "title": "Bench Mellow Rhythm",
+      "mood": "calm relaxed easy",
+      "tempoBpm": 82,
+      "instruments": [
+        "upright bass",
+        "soft piano",
+        "brushes"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-lunch-and-learn-01.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 75024,
+      "seed": 3647320345,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Easy jazzy lofi. 82 BPM. Mood: calm relaxed easy.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: upright bass, soft piano, brushes. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-morning-standup-01",
+      "blockId": "morning-standup",
+      "title": "Bright Seed Uplift",
+      "mood": "upbeat warm gentle",
+      "tempoBpm": 80,
+      "instruments": [
+        "soft drums",
+        "warm keys",
+        "synth pad"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-morning-standup-01.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 71471,
+      "seed": 2305435760,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Bright lofi with warm keys. 80 BPM. Mood: upbeat warm gentle.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: soft drums, warm keys, synth pad. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-morning-standup-02",
+      "blockId": "morning-standup",
+      "title": "Sunlit Code Journey",
+      "mood": "upbeat warm cheerful",
+      "tempoBpm": 80,
+      "instruments": [
+        "electric piano",
+        "soft drums",
+        "warm keys"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-morning-standup-02.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 71184,
+      "seed": 2355768617,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Bright lofi with warm keys. 80 BPM. Mood: upbeat warm cheerful.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: electric piano, soft drums, warm keys. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-night-build-01",
+      "blockId": "night-build",
+      "title": "Still Lamp Glow",
+      "mood": "calm gentle soft",
+      "tempoBpm": 66,
+      "instruments": [
+        "brushed drums",
+        "soft keys",
+        "pad"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-night-build-01.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 58149,
+      "seed": 2119341041,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Slow, clean lofi hip-hop with soft keys and brushed drums, no vinyl noise. 66 BPM. Mood: calm gentle soft.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: brushed drums, soft keys, pad. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    },
+    {
+      "trackId": "gen-night-build-02",
+      "blockId": "night-build",
+      "title": "Still Soft Cadence",
+      "mood": "calm gentle reflective",
+      "tempoBpm": 64,
+      "instruments": [
+        "electric piano",
+        "brushed drums",
+        "soft keys"
+      ],
+      "source": "ollama",
+      "file": "public/audio/music/gen-night-build-02.mp3",
+      "artist": "Kiro Community Radio House Band",
+      "durationMs": 74998,
+      "seed": 2069008184,
+      "generator": "comfyui:minimax-music3",
+      "caption": "Global Metadata: Slow, clean lofi hip-hop with soft keys and brushed drums, no vinyl noise. 64 BPM. Mood: calm gentle reflective.\nVocal Details: none. Instrumental only: no vocals, no singing, no spoken words.\nArrangement: electric piano, brushed drums, soft keys. Gentle dynamics, a clean radio-friendly mix, a soft intro and a calm ending."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "segmentId": "hostess-intro-gen-afternoon-parlor-02",
+  "personaId": "hostess",
+  "blockId": "afternoon-parlor",
+  "kind": "intro",
+  "text": "A gentle evening finds us. Think of home and the comfort of a warm hearth. The season calls for quiet reflection among good neighbors. We share this peace with you. Now listen to \"Amber Cup Light\" by \"Godwoken Air House Band\".",
+  "mentions": [
+    "Amber Cup Light",
+    "Godwoken Air House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-afternoon-parlor-02.mp3"
+}

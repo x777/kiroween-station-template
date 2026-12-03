@@ -1,0 +1,13 @@
+{
+  "segmentId": "staff-announcer-intro-gen-hearthside-evening-01",
+  "personaId": "staff-announcer",
+  "blockId": "hearthside-evening",
+  "kind": "intro",
+  "text": "A gentle peace settles upon the quiet hours tonight, dear listener. We are on Godwoken Air. Let your spirit rest in this gentle season. Now we turn to the lovely sound of \"Copper Porch Drift\" by the Godwoken Air House Band.",
+  "mentions": [
+    "Copper Porch Drift",
+    "Godwoken Air House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-hearthside-evening-01.mp3"
+}

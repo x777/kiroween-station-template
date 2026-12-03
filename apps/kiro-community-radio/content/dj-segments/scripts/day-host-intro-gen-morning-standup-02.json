@@ -1,0 +1,13 @@
+{
+  "segmentId": "day-host-intro-gen-morning-standup-02",
+  "personaId": "day-host",
+  "blockId": "morning-standup",
+  "kind": "intro",
+  "text": "Hello there at your desk. Take a quick moment to just breathe. A small step is a good step. Let the focus settle in with \"Sunlit Code Journey\" by Kiro Community Radio House Band.",
+  "mentions": [
+    "Sunlit Code Journey",
+    "Kiro Community Radio House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-morning-standup-02.mp3"
+}

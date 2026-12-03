@@ -1,14 +1,54 @@
 {
   "entries": [
-    { "file": "public/audio/music/placeholder-morning-hymnal-01.wav", "blockId": "morning-hymnal", "durationMs": 36000 },
-    { "file": "public/audio/music/placeholder-morning-hymnal-02.wav", "blockId": "morning-hymnal", "durationMs": 42000 },
-    { "file": "public/audio/music/placeholder-afternoon-parlor-01.wav", "blockId": "afternoon-parlor", "durationMs": 36000 },
-    { "file": "public/audio/music/placeholder-afternoon-parlor-02.wav", "blockId": "afternoon-parlor", "durationMs": 42000 },
-    { "file": "public/audio/music/placeholder-hearthside-evening-01.wav", "blockId": "hearthside-evening", "durationMs": 36000 },
-    { "file": "public/audio/music/placeholder-hearthside-evening-02.wav", "blockId": "hearthside-evening", "durationMs": 42000 },
-    { "file": "public/audio/music/placeholder-all-hallows-eve-01.wav", "blockId": "all-hallows-eve", "durationMs": 36000 },
-    { "file": "public/audio/music/placeholder-all-hallows-eve-02.wav", "blockId": "all-hallows-eve", "durationMs": 42000 },
-    { "file": "public/audio/music/placeholder-the-vigil-01.wav", "blockId": "the-vigil", "durationMs": 36000 },
-    { "file": "public/audio/music/placeholder-the-vigil-02.wav", "blockId": "the-vigil", "durationMs": 42000 }
+    {
+      "file": "public/audio/music/gen-morning-hymnal-01.mp3",
+      "blockId": "morning-hymnal",
+      "durationMs": 41953
+    },
+    {
+      "file": "public/audio/music/gen-morning-hymnal-02.mp3",
+      "blockId": "morning-hymnal",
+      "durationMs": 67709
+    },
+    {
+      "file": "public/audio/music/gen-afternoon-parlor-01.mp3",
+      "blockId": "afternoon-parlor",
+      "durationMs": 44800
+    },
+    {
+      "file": "public/audio/music/gen-afternoon-parlor-02.mp3",
+      "blockId": "afternoon-parlor",
+      "durationMs": 24633
+    },
+    {
+      "file": "public/audio/music/gen-hearthside-evening-01.mp3",
+      "blockId": "hearthside-evening",
+      "durationMs": 54073
+    },
+    {
+      "file": "public/audio/music/gen-hearthside-evening-02.mp3",
+      "blockId": "hearthside-evening",
+      "durationMs": 44591
+    },
+    {
+      "file": "public/audio/music/gen-all-hallows-eve-01.mp3",
+      "blockId": "all-hallows-eve",
+      "durationMs": 75024
+    },
+    {
+      "file": "public/audio/music/gen-all-hallows-eve-02.mp3",
+      "blockId": "all-hallows-eve",
+      "durationMs": 75024
+    },
+    {
+      "file": "public/audio/music/gen-the-vigil-01.mp3",
+      "blockId": "the-vigil",
+      "durationMs": 47569
+    },
+    {
+      "file": "public/audio/music/gen-the-vigil-02.mp3",
+      "blockId": "the-vigil",
+      "durationMs": 47830
+    }
   ]
 }

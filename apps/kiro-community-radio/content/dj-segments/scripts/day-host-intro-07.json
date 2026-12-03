@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "community-hour",
   "kind": "intro",
-  "text": "This is Kiro Community Radio. Let the next stretch of music carry you for a while. Right here with you. More music soon.",
+  "text": "Hey there, this is Remy on Kiro Community Radio. Pick one small task, close the extra tabs, and let the next track carry you into it.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

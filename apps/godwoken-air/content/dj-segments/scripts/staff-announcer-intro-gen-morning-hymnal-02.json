@@ -1,0 +1,13 @@
+{
+  "segmentId": "staff-announcer-intro-gen-morning-hymnal-02",
+  "personaId": "staff-announcer",
+  "blockId": "morning-hymnal",
+  "kind": "intro",
+  "text": "We share this quiet hour together at Godwoken Air. May a gentle peace rest upon your home this evening. We turn now to the music of the season. Listen with care to \"Steeple Dawn Reflection\" by the Godwoken Air House Band.",
+  "mentions": [
+    "Steeple Dawn Reflection",
+    "Godwoken Air House Band"
+  ],
+  "provider": "ollama",
+  "trackFile": "public/audio/music/gen-morning-hymnal-02.mp3"
+}

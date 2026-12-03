@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "afternoon-flow",
   "kind": "back-announce",
-  "text": "This is Kiro Community Radio. Thank you for staying with me through that one. That last song is still drifting around the room. Right here with you. More music soon. Listen.",
+  "text": "Nice and steady. This is Remy on Kiro Community Radio. If that one got you through a tricky function, the next one can help with the tests.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

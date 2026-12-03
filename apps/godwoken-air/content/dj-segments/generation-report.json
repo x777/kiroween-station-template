@@ -1,285 +1,573 @@
 {
   "seed": "godwoken-air",
   "providers": {
-    "llm": "mock",
-    "tts": "mock"
+    "llm": "ollama",
+    "tts": "kokoro"
   },
   "segments": [
     {
       "segmentId": "staff-announcer-intro-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "All Things Bright and Beautiful."
+        }
+      ],
+      "durationMs": 9326
     },
     {
       "segmentId": "staff-announcer-intro-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Cecilia,"
+        }
+      ],
+      "durationMs": 9326
     },
     {
       "segmentId": "staff-announcer-back-announce-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Cecilia"
+        }
+      ],
+      "durationMs": 8098
     },
     {
       "segmentId": "staff-announcer-back-announce-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11600
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "All Things Bright and Beautiful."
+        }
+      ],
+      "durationMs": 8098
     },
     {
       "segmentId": "staff-announcer-station-ident-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 11520
     },
     {
       "segmentId": "staff-announcer-station-ident-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 10762
     },
     {
       "segmentId": "hostess-intro-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 8333
     },
     {
       "segmentId": "hostess-intro-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 8333
     },
     {
       "segmentId": "hostess-back-announce-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "omitted",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        },
+        {
+          "code": "out-of-bounds",
+          "detail": "7706"
+        }
+      ],
+      "durationMs": 7706
     },
     {
       "segmentId": "hostess-back-announce-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "omitted",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        },
+        {
+          "code": "out-of-bounds",
+          "detail": "7784"
+        }
+      ],
+      "durationMs": 7784
     },
     {
       "segmentId": "hostess-station-ident-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12800
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 9639
     },
     {
       "segmentId": "hostess-station-ident-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12800
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 9639
     },
     {
       "segmentId": "staff-announcer-intro-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me."
+        }
+      ],
+      "durationMs": 9326
     },
     {
       "segmentId": "staff-announcer-intro-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Cecilia."
+        }
+      ],
+      "durationMs": 8908
     },
     {
       "segmentId": "staff-announcer-back-announce-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 14000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Cecilia."
+        }
+      ],
+      "durationMs": 9482
     },
     {
       "segmentId": "staff-announcer-back-announce-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 9482
     },
     {
       "segmentId": "staff-announcer-station-ident-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me."
+        }
+      ],
+      "durationMs": 10762
     },
     {
       "segmentId": "staff-announcer-station-ident-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 8000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 10762
     },
     {
       "segmentId": "hostess-intro-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 9600
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 8856
     },
     {
       "segmentId": "hostess-intro-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 8856
     },
     {
       "segmentId": "hostess-back-announce-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "omitted",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Amazing Grace"
+        },
+        {
+          "code": "out-of-bounds",
+          "detail": "7784"
+        }
+      ],
+      "durationMs": 7784
     },
     {
       "segmentId": "hostess-back-announce-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 12000
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "omitted",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Cecilia."
+        },
+        {
+          "code": "out-of-bounds",
+          "detail": "7706"
+        }
+      ],
+      "durationMs": 7706
     },
     {
       "segmentId": "hostess-station-ident-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12800
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Anne"
+        }
+      ],
+      "durationMs": 9874
     },
     {
       "segmentId": "hostess-station-ident-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 9200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Amazing Grace"
+        }
+      ],
+      "durationMs": 9874
     },
     {
       "segmentId": "hostess-hand-off-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 14000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 9744
     },
     {
       "segmentId": "vigil-keeper-intro-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "omitted",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Anne"
+        },
+        {
+          "code": "out-of-bounds",
+          "detail": "6609"
+        }
+      ],
+      "durationMs": 6609
     },
     {
       "segmentId": "vigil-keeper-intro-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "omitted",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        },
+        {
+          "code": "out-of-bounds",
+          "detail": "6609"
+        }
+      ],
+      "durationMs": 6609
     },
     {
       "segmentId": "vigil-keeper-station-ident-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 8000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        }
+      ],
+      "durationMs": 9038
     },
     {
       "segmentId": "vigil-keeper-station-ident-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
-      "outcome": "written",
-      "codes": [],
-      "durationMs": 8000
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "omitted",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Abide with Me"
+        },
+        {
+          "code": "out-of-bounds",
+          "detail": "7445"
+        }
+      ],
+      "durationMs": 7445
     },
     {
       "segmentId": "vigil-keeper-hand-off-01",
-      "llm": "mock",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "St. Anne"
+        }
+      ],
+      "durationMs": 8438
+    },
+    {
+      "segmentId": "hostess-intro-gen-afternoon-parlor-01",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Godwoken Air House Band."
+        }
+      ],
+      "durationMs": 8856
+    },
+    {
+      "segmentId": "hostess-intro-gen-afternoon-parlor-02",
+      "llm": "ollama",
       "validation": "accepted",
-      "tts": "text-only",
+      "tts": "audio",
       "outcome": "written",
       "codes": [],
-      "durationMs": 8800
+      "durationMs": 14472
+    },
+    {
+      "segmentId": "hostess-intro-gen-all-hallows-eve-01",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Godwoken Air House Band."
+        }
+      ],
+      "durationMs": 8333
+    },
+    {
+      "segmentId": "hostess-intro-gen-all-hallows-eve-02",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Godwoken Air House Band."
+        }
+      ],
+      "durationMs": 8333
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-hearthside-evening-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 16509
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-hearthside-evening-02",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Godwoken Air House Band."
+        }
+      ],
+      "durationMs": 8908
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-morning-hymnal-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 17476
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-morning-hymnal-02",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 16144
+    },
+    {
+      "segmentId": "vigil-keeper-intro-gen-the-vigil-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9535
+    },
+    {
+      "segmentId": "vigil-keeper-intro-gen-the-vigil-02",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 9378
     }
   ],
   "counts": {
-    "withAudio": 0,
-    "textOnly": 30,
-    "omitted": 0,
-    "failures": 0
+    "withAudio": 33,
+    "textOnly": 0,
+    "omitted": 7,
+    "failures": 34
   }
 }

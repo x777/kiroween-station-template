@@ -1,423 +1,493 @@
 {
   "segments": [
     {
-      "segmentId": "hostess-back-announce-01",
-      "personaId": "hostess",
-      "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Another song is already warming up on the dial. That last song is still drifting around the room. Right here with you. Listen.",
-      "durationMs": 10800,
-      "blockId": "afternoon-parlor",
-      "mentions": [],
-      "generator": {
-        "llm": "mock",
-        "tts": "none"
-      }
-    },
-    {
-      "segmentId": "hostess-back-announce-02",
-      "personaId": "hostess",
-      "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Another song is already warming up on the dial. That last song is still drifting around the room. Right here with you. Listen.",
-      "durationMs": 10800,
-      "blockId": "afternoon-parlor",
-      "mentions": [],
-      "generator": {
-        "llm": "mock",
-        "tts": "none"
-      }
-    },
-    {
-      "segmentId": "hostess-back-announce-03",
-      "personaId": "hostess",
-      "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Another song is already warming up on the dial. Thank you for staying with me through that one. Right here with you. Listen.",
-      "durationMs": 10800,
-      "blockId": "all-hallows-eve",
-      "mentions": [],
-      "generator": {
-        "llm": "mock",
-        "tts": "none"
-      }
-    },
-    {
-      "segmentId": "hostess-back-announce-04",
-      "personaId": "hostess",
-      "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. That last song is still drifting around the room. Let it settle for a moment before the next one. Right here with you. More music soon.",
-      "durationMs": 12000,
-      "blockId": "all-hallows-eve",
-      "mentions": [],
-      "generator": {
-        "llm": "mock",
-        "tts": "none"
-      }
-    },
-    {
       "segmentId": "hostess-hand-off-01",
       "personaId": "hostess",
       "kind": "hand-off",
-      "assetFile": "",
-      "text": "This is Godwoken Air. The evening host has stepped away from the desk. Keep the lamp low and listen with me. The late show begins now, softly. The night program takes the dial from here.",
-      "durationMs": 14000,
+      "assetFile": "public/audio/dj/hostess-hand-off-01.mp3",
+      "text": "Good evening, friends. The lamps are lit, the kettle is on, and this is All Hallows' Eve on Godwoken Air. I am Ruth Ellery. Let us keep it together.",
+      "durationMs": 9744,
       "blockId": "all-hallows-eve",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-intro-01",
       "personaId": "hostess",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. Stay close.",
-      "durationMs": 10000,
+      "assetFile": "public/audio/dj/hostess-intro-01.mp3",
+      "text": "It is good to have you with us. I am Ruth Ellery, this is Godwoken Air, and the next tune has been a favorite in many a front parlor.",
+      "durationMs": 8333,
       "blockId": "afternoon-parlor",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-intro-02",
       "personaId": "hostess",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. Stay close.",
-      "durationMs": 10000,
+      "assetFile": "public/audio/dj/hostess-intro-02.mp3",
+      "text": "It is good to have you with us. I am Ruth Ellery, this is Godwoken Air, and the next tune has been a favorite in many a front parlor.",
+      "durationMs": 8333,
       "blockId": "afternoon-parlor",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-intro-03",
       "personaId": "hostess",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Right here with you.",
-      "durationMs": 9600,
+      "assetFile": "public/audio/dj/hostess-intro-03.mp3",
+      "text": "Do come in and sit down. This is Ruth Ellery on Godwoken Air, and the piano is open. Here is something gentle to keep you company.",
+      "durationMs": 8856,
       "blockId": "all-hallows-eve",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-intro-04",
       "personaId": "hostess",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Stay with me, there is more music waiting. The lamp is on and the room is quiet. Listen.",
-      "durationMs": 13200,
+      "assetFile": "public/audio/dj/hostess-intro-04.mp3",
+      "text": "Do come in and sit down. This is Ruth Ellery on Godwoken Air, and the piano is open. Here is something gentle to keep you company.",
+      "durationMs": 8856,
       "blockId": "all-hallows-eve",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-gen-afternoon-parlor-01",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/hostess-intro-gen-afternoon-parlor-01.mp3",
+      "text": "Do come in and sit down. This is Ruth Ellery on Godwoken Air, and the piano is open. Here is something gentle to keep you company.",
+      "durationMs": 8856,
+      "blockId": "afternoon-parlor",
+      "trackFile": "public/audio/music/gen-afternoon-parlor-01.mp3",
+      "mentions": [],
+      "generator": {
+        "llm": "fallback",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-gen-afternoon-parlor-02",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/hostess-intro-gen-afternoon-parlor-02.mp3",
+      "text": "A gentle evening finds us. Think of home and the comfort of a warm hearth. The season calls for quiet reflection among good neighbors. We share this peace with you. Now listen to \"Amber Cup Light\" by \"Godwoken Air House Band\".",
+      "durationMs": 14472,
+      "blockId": "afternoon-parlor",
+      "trackFile": "public/audio/music/gen-afternoon-parlor-02.mp3",
+      "mentions": [
+        "Amber Cup Light",
+        "Godwoken Air House Band"
+      ],
+      "generator": {
+        "llm": "ollama",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-gen-all-hallows-eve-01",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/hostess-intro-gen-all-hallows-eve-01.mp3",
+      "text": "It is good to have you with us. I am Ruth Ellery, this is Godwoken Air, and the next tune has been a favorite in many a front parlor.",
+      "durationMs": 8333,
+      "blockId": "all-hallows-eve",
+      "trackFile": "public/audio/music/gen-all-hallows-eve-01.mp3",
+      "mentions": [],
+      "generator": {
+        "llm": "fallback",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "hostess-intro-gen-all-hallows-eve-02",
+      "personaId": "hostess",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/hostess-intro-gen-all-hallows-eve-02.mp3",
+      "text": "It is good to have you with us. I am Ruth Ellery, this is Godwoken Air, and the next tune has been a favorite in many a front parlor.",
+      "durationMs": 8333,
+      "blockId": "all-hallows-eve",
+      "trackFile": "public/audio/music/gen-all-hallows-eve-02.mp3",
+      "mentions": [],
+      "generator": {
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-station-ident-01",
       "personaId": "hostess",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. The signal is warm and steady. Thank you for tuning in. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
-      "durationMs": 12800,
+      "assetFile": "public/audio/dj/hostess-station-ident-01.mp3",
+      "text": "This is Godwoken Air, with hymns and parlor music for you and yours. I am Ruth Ellery, and the door is always open. Let us have some music.",
+      "durationMs": 9639,
       "blockId": "afternoon-parlor",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-station-ident-02",
       "personaId": "hostess",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. You found the station that talks back. Thank you for tuning in. Stay close to the dial. The signal is warm and steady. Right here with you. Listen.",
-      "durationMs": 12800,
+      "assetFile": "public/audio/dj/hostess-station-ident-02.mp3",
+      "text": "This is Godwoken Air, with hymns and parlor music for you and yours. I am Ruth Ellery, and the door is always open. Let us have some music.",
+      "durationMs": 9639,
       "blockId": "afternoon-parlor",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-station-ident-03",
       "personaId": "hostess",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. The signal is warm and steady. Thank you for tuning in. You found the station that talks back. Stay close to the dial. Right here with you. Listen.",
-      "durationMs": 12800,
+      "assetFile": "public/audio/dj/hostess-station-ident-03.mp3",
+      "text": "You are listening to W9XGA, Godwoken Air. Whether your house is full or quiet, there is always a chair for you here. This is Ruth Ellery.",
+      "durationMs": 9874,
       "blockId": "all-hallows-eve",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "hostess-station-ident-04",
       "personaId": "hostess",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. The signal is warm and steady. Stay close to the dial. Thank you for tuning in. More music soon.",
-      "durationMs": 9200,
+      "assetFile": "public/audio/dj/hostess-station-ident-04.mp3",
+      "text": "You are listening to W9XGA, Godwoken Air. Whether your house is full or quiet, there is always a chair for you here. This is Ruth Ellery.",
+      "durationMs": 9874,
       "blockId": "all-hallows-eve",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-back-announce-01",
       "personaId": "staff-announcer",
       "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Another song is already warming up on the dial. Let it settle for a moment before the next one. Right here with you. Listen.",
-      "durationMs": 11200,
+      "assetFile": "public/audio/dj/staff-announcer-back-announce-01.mp3",
+      "text": "We hope that one found you well at home. This is Godwoken Air, and there is more music on the stand. Please stay with us.",
+      "durationMs": 8098,
       "blockId": "morning-hymnal",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-back-announce-02",
       "personaId": "staff-announcer",
       "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Let it settle for a moment before the next one. Another song is already warming up on the dial. Right here with you. Stay close.",
-      "durationMs": 11600,
+      "assetFile": "public/audio/dj/staff-announcer-back-announce-02.mp3",
+      "text": "We hope that one found you well at home. This is Godwoken Air, and there is more music on the stand. Please stay with us.",
+      "durationMs": 8098,
       "blockId": "morning-hymnal",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-back-announce-03",
       "personaId": "staff-announcer",
       "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Another song is already warming up on the dial. Thank you for staying with me through that one. Let it settle for a moment before the next one. More music soon.",
-      "durationMs": 14000,
+      "assetFile": "public/audio/dj/staff-announcer-back-announce-03.mp3",
+      "text": "Thank you for listening with us. This is Clement Hale, and you are in good company at Godwoken Air. We continue now with another selection.",
+      "durationMs": 9482,
       "blockId": "hearthside-evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-back-announce-04",
       "personaId": "staff-announcer",
       "kind": "back-announce",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Another song is already warming up on the dial. Let it settle for a moment before the next one. Right here with you. Listen.",
-      "durationMs": 11200,
+      "assetFile": "public/audio/dj/staff-announcer-back-announce-04.mp3",
+      "text": "Thank you for listening with us. This is Clement Hale, and you are in good company at Godwoken Air. We continue now with another selection.",
+      "durationMs": 9482,
       "blockId": "hearthside-evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-intro-01",
       "personaId": "staff-announcer",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Right here with you. Listen.",
-      "durationMs": 10000,
+      "assetFile": "public/audio/dj/staff-announcer-intro-01.mp3",
+      "text": "Good day to you. This is Godwoken Air, with Clement Hale at the microphone. We have music for you now, so draw your chair up to the set.",
+      "durationMs": 9326,
       "blockId": "morning-hymnal",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-intro-02",
       "personaId": "staff-announcer",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Right here with you.",
-      "durationMs": 10000,
+      "assetFile": "public/audio/dj/staff-announcer-intro-02.mp3",
+      "text": "Good day to you. This is Godwoken Air, with Clement Hale at the microphone. We have music for you now, so draw your chair up to the set.",
+      "durationMs": 9326,
       "blockId": "morning-hymnal",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-intro-03",
       "personaId": "staff-announcer",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Stay with me, there is more music waiting. More music soon.",
-      "durationMs": 10400,
+      "assetFile": "public/audio/dj/staff-announcer-intro-03.mp3",
+      "text": "Good day to you. This is Godwoken Air, with Clement Hale at the microphone. We have music for you now, so draw your chair up to the set.",
+      "durationMs": 9326,
       "blockId": "hearthside-evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-intro-04",
       "personaId": "staff-announcer",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Welcome in, and settle close to the speaker. The lamp is on and the room is quiet. Right here with you.",
-      "durationMs": 10000,
+      "assetFile": "public/audio/dj/staff-announcer-intro-04.mp3",
+      "text": "You are most welcome here. This is Godwoken Air, and I am Clement Hale. Let us have another tune, played plainly and from the heart.",
+      "durationMs": 8908,
       "blockId": "hearthside-evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-hearthside-evening-01",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/staff-announcer-intro-gen-hearthside-evening-01.mp3",
+      "text": "A gentle peace settles upon the quiet hours tonight, dear listener. We are on Godwoken Air. Let your spirit rest in this gentle season. Now we turn to the lovely sound of \"Copper Porch Drift\" by the Godwoken Air House Band.",
+      "durationMs": 16509,
+      "blockId": "hearthside-evening",
+      "trackFile": "public/audio/music/gen-hearthside-evening-01.mp3",
+      "mentions": [
+        "Copper Porch Drift",
+        "Godwoken Air House Band"
+      ],
+      "generator": {
+        "llm": "ollama",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-hearthside-evening-02",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/staff-announcer-intro-gen-hearthside-evening-02.mp3",
+      "text": "You are most welcome here. This is Godwoken Air, and I am Clement Hale. Let us have another tune, played plainly and from the heart.",
+      "durationMs": 8908,
+      "blockId": "hearthside-evening",
+      "trackFile": "public/audio/music/gen-hearthside-evening-02.mp3",
+      "mentions": [],
+      "generator": {
+        "llm": "fallback",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-morning-hymnal-01",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/staff-announcer-intro-gen-morning-hymnal-01.mp3",
+      "text": "A gentle quietude settles upon this evening for you at home. May your spirit find repose in this sacred time. We turn now to the serene tones of \"Sacred Chapel Quiet Grace\" by Godwoken Air House Band. Let the music attend you now.",
+      "durationMs": 17476,
+      "blockId": "morning-hymnal",
+      "trackFile": "public/audio/music/gen-morning-hymnal-01.mp3",
+      "mentions": [
+        "Sacred Chapel Quiet Grace",
+        "Godwoken Air House Band"
+      ],
+      "generator": {
+        "llm": "ollama",
+        "tts": "kokoro"
+      }
+    },
+    {
+      "segmentId": "staff-announcer-intro-gen-morning-hymnal-02",
+      "personaId": "staff-announcer",
+      "kind": "intro",
+      "assetFile": "public/audio/dj/staff-announcer-intro-gen-morning-hymnal-02.mp3",
+      "text": "We share this quiet hour together at Godwoken Air. May a gentle peace rest upon your home this evening. We turn now to the music of the season. Listen with care to \"Steeple Dawn Reflection\" by the Godwoken Air House Band.",
+      "durationMs": 16144,
+      "blockId": "morning-hymnal",
+      "trackFile": "public/audio/music/gen-morning-hymnal-02.mp3",
+      "mentions": [
+        "Steeple Dawn Reflection",
+        "Godwoken Air House Band"
+      ],
+      "generator": {
+        "llm": "ollama",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-station-ident-01",
       "personaId": "staff-announcer",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady. You found the station that talks back. Listen.",
-      "durationMs": 11200,
+      "assetFile": "public/audio/dj/staff-announcer-station-ident-01.mp3",
+      "text": "This is W9XGA, Godwoken Air, eleven hundred and ten kilocycles on your dial. We are glad to have you with us, wherever you may be listening.",
+      "durationMs": 11520,
       "blockId": "morning-hymnal",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-station-ident-02",
       "personaId": "staff-announcer",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady. You found the station that talks back. Listen.",
-      "durationMs": 11200,
+      "assetFile": "public/audio/dj/staff-announcer-station-ident-02.mp3",
+      "text": "You are tuned to Godwoken Air, the station of hymns and parlor music. Thank you for inviting us into your home. The music continues in a moment.",
+      "durationMs": 10762,
       "blockId": "morning-hymnal",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-station-ident-03",
       "personaId": "staff-announcer",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for tuning in. You found the station that talks back. The signal is warm and steady. Stay close to the dial. More music soon.",
-      "durationMs": 12000,
+      "assetFile": "public/audio/dj/staff-announcer-station-ident-03.mp3",
+      "text": "You are tuned to Godwoken Air, the station of hymns and parlor music. Thank you for inviting us into your home. The music continues in a moment.",
+      "durationMs": 10762,
       "blockId": "hearthside-evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "staff-announcer-station-ident-04",
       "personaId": "staff-announcer",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Thank you for tuning in. Stay close to the dial. The signal is warm and steady.",
-      "durationMs": 8000,
+      "assetFile": "public/audio/dj/staff-announcer-station-ident-04.mp3",
+      "text": "You are tuned to Godwoken Air, the station of hymns and parlor music. Thank you for inviting us into your home. The music continues in a moment.",
+      "durationMs": 10762,
       "blockId": "hearthside-evening",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "vigil-keeper-hand-off-01",
       "personaId": "vigil-keeper",
       "kind": "hand-off",
-      "assetFile": "",
-      "text": "This is Godwoken Air. The evening host has stepped away from the desk. Keep the lamp low and listen with me. Listen.",
-      "durationMs": 8800,
+      "assetFile": "public/audio/dj/vigil-keeper-hand-off-01.mp3",
+      "text": "The evening program has gone home to rest. This is The Vigil on Godwoken Air, and I am Amos Whitlock. Come and sit with us in the quiet.",
+      "durationMs": 8438,
       "blockId": "the-vigil",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     },
     {
-      "segmentId": "vigil-keeper-intro-01",
+      "segmentId": "vigil-keeper-intro-gen-the-vigil-01",
       "personaId": "vigil-keeper",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Welcome in, and settle close to the speaker. Right here with you.",
-      "durationMs": 10800,
+      "assetFile": "public/audio/dj/vigil-keeper-intro-gen-the-vigil-01.mp3",
+      "text": "A gentle peace rests now. Think only of quiet hope. Let the stillness hold you close. \"Slow Ember Solace\" by \"Godwoken Air House Band\" waits. Listen now.",
+      "durationMs": 9535,
       "blockId": "the-vigil",
-      "mentions": [],
+      "trackFile": "public/audio/music/gen-the-vigil-01.mp3",
+      "mentions": [
+        "Slow Ember Solace",
+        "Godwoken Air House Band"
+      ],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "ollama",
+        "tts": "kokoro"
       }
     },
     {
-      "segmentId": "vigil-keeper-intro-02",
+      "segmentId": "vigil-keeper-intro-gen-the-vigil-02",
       "personaId": "vigil-keeper",
       "kind": "intro",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Welcome in, and settle close to the speaker. Right here with you.",
-      "durationMs": 10800,
+      "assetFile": "public/audio/dj/vigil-keeper-intro-gen-the-vigil-02.mp3",
+      "text": "A gentle peace rests now. May you find quiet comfort. We share this vigil with you. Listen now to \"Quiet Vigil Candle\" by \"Godwoken Air House Band\".",
+      "durationMs": 9378,
       "blockId": "the-vigil",
-      "mentions": [],
+      "trackFile": "public/audio/music/gen-the-vigil-02.mp3",
+      "mentions": [
+        "Quiet Vigil Candle",
+        "Godwoken Air House Band"
+      ],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "ollama",
+        "tts": "kokoro"
       }
     },
     {
       "segmentId": "vigil-keeper-station-ident-01",
       "personaId": "vigil-keeper",
       "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Stay close to the dial. You found the station that talks back. Right here with you.",
-      "durationMs": 8000,
+      "assetFile": "public/audio/dj/vigil-keeper-station-ident-01.mp3",
+      "text": "This is Godwoken Air, W9XGA, through the quiet hours. Amos Whitlock is at the desk, with a candle lit for you until morning.",
+      "durationMs": 9038,
       "blockId": "the-vigil",
       "mentions": [],
       "generator": {
-        "llm": "mock",
-        "tts": "none"
-      }
-    },
-    {
-      "segmentId": "vigil-keeper-station-ident-02",
-      "personaId": "vigil-keeper",
-      "kind": "station-ident",
-      "assetFile": "",
-      "text": "This is Godwoken Air. Stay close to the dial. You found the station that talks back. Right here with you.",
-      "durationMs": 8000,
-      "blockId": "the-vigil",
-      "mentions": [],
-      "generator": {
-        "llm": "mock",
-        "tts": "none"
+        "llm": "fallback",
+        "tts": "kokoro"
       }
     }
   ]

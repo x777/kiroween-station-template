@@ -3,7 +3,7 @@
   "personaId": "staff-announcer",
   "blockId": "hearthside-evening",
   "kind": "back-announce",
-  "text": "This is Godwoken Air. Another song is already warming up on the dial. Thank you for staying with me through that one. Let it settle for a moment before the next one. More music soon.",
+  "text": "Thank you for listening with us. This is Clement Hale, and you are in good company at Godwoken Air. We continue now with another selection.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

@@ -3,7 +3,7 @@
   "personaId": "staff-announcer",
   "blockId": "hearthside-evening",
   "kind": "intro",
-  "text": "This is Godwoken Air. Let the next stretch of music carry you for a while. Stay with me, there is more music waiting. More music soon.",
+  "text": "Good day to you. This is Godwoken Air, with Clement Hale at the microphone. We have music for you now, so draw your chair up to the set.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

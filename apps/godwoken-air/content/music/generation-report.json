@@ -1,0 +1,94 @@
+{
+  "seed": "godwoken",
+  "providers": {
+    "llm": "ollama",
+    "music": "comfyui:minimax-music3"
+  },
+  "tracks": [
+    {
+      "trackId": "gen-morning-hymnal-01",
+      "blockId": "morning-hymnal",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 41953
+    },
+    {
+      "trackId": "gen-morning-hymnal-02",
+      "blockId": "morning-hymnal",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 67709
+    },
+    {
+      "trackId": "gen-afternoon-parlor-01",
+      "blockId": "afternoon-parlor",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 44800
+    },
+    {
+      "trackId": "gen-afternoon-parlor-02",
+      "blockId": "afternoon-parlor",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 24633
+    },
+    {
+      "trackId": "gen-hearthside-evening-01",
+      "blockId": "hearthside-evening",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 54073
+    },
+    {
+      "trackId": "gen-hearthside-evening-02",
+      "blockId": "hearthside-evening",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 44591
+    },
+    {
+      "trackId": "gen-all-hallows-eve-01",
+      "blockId": "all-hallows-eve",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 75024
+    },
+    {
+      "trackId": "gen-all-hallows-eve-02",
+      "blockId": "all-hallows-eve",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 75024
+    },
+    {
+      "trackId": "gen-the-vigil-01",
+      "blockId": "the-vigil",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 47569
+    },
+    {
+      "trackId": "gen-the-vigil-02",
+      "blockId": "the-vigil",
+      "brief": "ollama",
+      "briefCodes": [],
+      "render": "written",
+      "durationMs": 47830
+    }
+  ],
+  "counts": {
+    "written": 10,
+    "failed": 0,
+    "templateBriefs": 0
+  }
+}

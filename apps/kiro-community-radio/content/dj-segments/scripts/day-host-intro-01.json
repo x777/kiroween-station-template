@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "morning-standup",
   "kind": "intro",
-  "text": "This is Kiro Community Radio. Welcome in, and settle close to the speaker. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. More music soon.",
+  "text": "Hey there, this is Remy on Kiro Community Radio. Pick one small task, close the extra tabs, and let the next track carry you into it.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

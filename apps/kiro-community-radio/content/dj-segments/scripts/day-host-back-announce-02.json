@@ -3,7 +3,7 @@
   "personaId": "day-host",
   "blockId": "morning-standup",
   "kind": "back-announce",
-  "text": "This is Kiro Community Radio. Let it settle for a moment before the next one. Thank you for staying with me through that one. Right here with you.",
+  "text": "Nice and steady. This is Remy on Kiro Community Radio. If that one got you through a tricky function, the next one can help with the tests.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

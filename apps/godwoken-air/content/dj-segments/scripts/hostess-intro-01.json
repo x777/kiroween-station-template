@@ -3,7 +3,7 @@
   "personaId": "hostess",
   "blockId": "afternoon-parlor",
   "kind": "intro",
-  "text": "This is Godwoken Air. Stay with me, there is more music waiting. Let the next stretch of music carry you for a while. Stay close.",
+  "text": "It is good to have you with us. I am Ruth Ellery, this is Godwoken Air, and the next tune has been a favorite in many a front parlor.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

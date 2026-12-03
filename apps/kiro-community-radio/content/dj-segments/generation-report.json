@@ -1,303 +1,526 @@
 {
   "seed": "kiro-community-radio",
   "providers": {
-    "llm": "mock",
-    "tts": "mock"
+    "llm": "ollama",
+    "tts": "kokoro"
   },
   "segments": [
     {
       "segmentId": "day-host-intro-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 14000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Ambient Drift"
+        }
+      ],
+      "durationMs": 8856
     },
     {
       "segmentId": "day-host-intro-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 9200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Music Title"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-back-announce-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 8400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 9117
     },
     {
       "segmentId": "day-host-back-announce-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 9117
     },
     {
       "segmentId": "day-host-station-ident-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi"
+        }
+      ],
+      "durationMs": 8516
     },
     {
       "segmentId": "day-host-station-ident-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi chill"
+        }
+      ],
+      "durationMs": 8516
     },
     {
       "segmentId": "day-host-station-ident-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi focus"
+        }
+      ],
+      "durationMs": 8516
     },
     {
       "segmentId": "day-host-station-ident-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi beats"
+        }
+      ],
+      "durationMs": 8516
     },
     {
       "segmentId": "day-host-intro-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi focus"
+        }
+      ],
+      "durationMs": 8856
     },
     {
       "segmentId": "day-host-intro-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 9200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi focus track"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-back-announce-03",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Music Title"
+        }
+      ],
+      "durationMs": 8438
     },
     {
       "segmentId": "day-host-back-announce-04",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 9117
     },
     {
       "segmentId": "day-host-station-ident-05",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi focus"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-station-ident-06",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Lofi Beats"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-intro-05",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 9200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Lofi Focus"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-intro-06",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi focus"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-back-announce-05",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 9117
     },
     {
       "segmentId": "day-host-back-announce-06",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 8438
     },
     {
       "segmentId": "day-host-station-ident-07",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "lofi focus"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-station-ident-08",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "track name"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-intro-07",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 9200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 8856
     },
     {
       "segmentId": "day-host-intro-08",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10800
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Music Title"
+        }
+      ],
+      "durationMs": 9796
     },
     {
       "segmentId": "day-host-back-announce-07",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 8400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 9117
     },
     {
       "segmentId": "day-host-back-announce-08",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 8400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": " "
+        }
+      ],
+      "durationMs": 8438
     },
     {
       "segmentId": "day-host-station-ident-09",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 10000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Ambient Flow"
+        }
+      ],
+      "durationMs": 8516
     },
     {
       "segmentId": "day-host-station-ident-10",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 13200
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Soft Focus"
+        }
+      ],
+      "durationMs": 8516
     },
     {
       "segmentId": "night-host-intro-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Music"
+        }
+      ],
+      "durationMs": 8908
     },
     {
       "segmentId": "night-host-intro-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12400
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Soft Focus"
+        }
+      ],
+      "durationMs": 8908
     },
     {
       "segmentId": "night-host-back-announce-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11600
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "song title"
+        }
+      ],
+      "durationMs": 8333
     },
     {
       "segmentId": "night-host-back-announce-02",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 11600
+      "codes": [
+        {
+          "code": "too-short",
+          "detail": "7184"
+        }
+      ],
+      "durationMs": 8333
     },
     {
       "segmentId": "night-host-station-ident-01",
-      "llm": "mock",
-      "validation": "accepted",
-      "tts": "text-only",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
       "outcome": "written",
-      "codes": [],
-      "durationMs": 12000
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Ambient Flow"
+        }
+      ],
+      "durationMs": 8725
     },
     {
       "segmentId": "night-host-station-ident-02",
-      "llm": "mock",
+      "llm": "fallback",
+      "validation": "fallback",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [
+        {
+          "code": "unknown-mention",
+          "detail": "Ambient Flow"
+        }
+      ],
+      "durationMs": 8725
+    },
+    {
+      "segmentId": "day-host-intro-gen-afternoon-flow-01",
+      "llm": "ollama",
       "validation": "accepted",
-      "tts": "text-only",
+      "tts": "audio",
       "outcome": "written",
       "codes": [],
-      "durationMs": 12000
+      "durationMs": 11860
+    },
+    {
+      "segmentId": "day-host-intro-gen-community-hour-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 14576
+    },
+    {
+      "segmentId": "day-host-intro-gen-lunch-and-learn-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 12748
+    },
+    {
+      "segmentId": "day-host-intro-gen-morning-standup-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 14054
+    },
+    {
+      "segmentId": "day-host-intro-gen-morning-standup-02",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11833
+    },
+    {
+      "segmentId": "night-host-intro-gen-night-build-01",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 8986
+    },
+    {
+      "segmentId": "night-host-intro-gen-night-build-02",
+      "llm": "ollama",
+      "validation": "accepted",
+      "tts": "audio",
+      "outcome": "written",
+      "codes": [],
+      "durationMs": 11468
     }
   ],
   "counts": {
-    "withAudio": 0,
-    "textOnly": 32,
+    "withAudio": 39,
+    "textOnly": 0,
     "omitted": 0,
-    "failures": 0
+    "failures": 32
   }
 }

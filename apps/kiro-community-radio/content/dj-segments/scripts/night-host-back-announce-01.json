@@ -3,7 +3,7 @@
   "personaId": "night-host",
   "blockId": "night-build",
   "kind": "back-announce",
-  "text": "This is Kiro Community Radio. Thank you for staying with me through that one. Let it settle for a moment before the next one. Right here with you. Listen.",
+  "text": "Let that one fade. This is Theo on Kiro Community Radio. If you are stuck, step away for one song. The answer often waits.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

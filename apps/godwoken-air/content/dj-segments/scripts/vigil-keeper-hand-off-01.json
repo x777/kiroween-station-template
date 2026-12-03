@@ -3,7 +3,7 @@
   "personaId": "vigil-keeper",
   "blockId": "the-vigil",
   "kind": "hand-off",
-  "text": "This is Godwoken Air. The evening host has stepped away from the desk. Keep the lamp low and listen with me. Listen.",
+  "text": "The evening program has gone home to rest. This is The Vigil on Godwoken Air, and I am Amos Whitlock. Come and sit with us in the quiet.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

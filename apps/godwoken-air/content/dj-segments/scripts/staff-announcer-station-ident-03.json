@@ -3,7 +3,7 @@
   "personaId": "staff-announcer",
   "blockId": "hearthside-evening",
   "kind": "station-ident",
-  "text": "This is Godwoken Air. Thank you for tuning in. You found the station that talks back. The signal is warm and steady. Stay close to the dial. More music soon.",
+  "text": "You are tuned to Godwoken Air, the station of hymns and parlor music. Thank you for inviting us into your home. The music continues in a moment.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }

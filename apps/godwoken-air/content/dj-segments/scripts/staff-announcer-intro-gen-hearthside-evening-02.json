@@ -1,0 +1,10 @@
+{
+  "segmentId": "staff-announcer-intro-gen-hearthside-evening-02",
+  "personaId": "staff-announcer",
+  "blockId": "hearthside-evening",
+  "kind": "intro",
+  "text": "You are most welcome here. This is Godwoken Air, and I am Clement Hale. Let us have another tune, played plainly and from the heart.",
+  "mentions": [],
+  "provider": "fallback",
+  "trackFile": "public/audio/music/gen-hearthside-evening-02.mp3"
+}

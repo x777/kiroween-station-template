@@ -3,7 +3,7 @@
   "personaId": "hostess",
   "blockId": "all-hallows-eve",
   "kind": "intro",
-  "text": "This is Godwoken Air. Stay with me, there is more music waiting. Welcome in, and settle close to the speaker. Right here with you.",
+  "text": "Do come in and sit down. This is Ruth Ellery on Godwoken Air, and the piano is open. Here is something gentle to keep you company.",
   "mentions": [],
-  "provider": "mock"
+  "provider": "fallback"
 }
