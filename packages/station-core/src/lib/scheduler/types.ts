@@ -5,6 +5,11 @@ export type { EpochMs };
 
 export type ItemType = "music" | "dj" | "ident" | "bed" | "silence";
 export type BlockId = "evening" | "late-night";
+/**
+ * The two blocks of the legacy block-config.json shape that parseBlockConfig reads: an `evening` block and a
+ * `late-night` block whose window evening complements. Kept for the legacy fixture and its tests.
+ */
+export type LegacyBlockId = "evening" | "late-night";
 
 export interface ScheduleItem {
   id: string;
@@ -91,8 +96,17 @@ export interface BedEntry {
 export interface BlockDefinition {
   blockId: BlockId;
   personaId: string;
-  /** Present for late-night; evening is the complement. */
+  /** Legacy shape: present for late-night; evening is the complement. */
   window?: TimeWindow;
+  /**
+   * Block_Grid shape: "HH:MM" UTC. A block runs from its start to the next block's start, and the latest start wraps
+   * past midnight to the first (station-template Req 5.1). A config in which any block has a start is a grid.
+   */
+  start?: string;
+  /** The block opens with a hand-off segment (the legacy late-night block always does). */
+  handOffIn?: boolean;
+  /** How long the block's last item may run past the block end; absent: the block's longest approved track. */
+  overrunMs?: number;
   /** Ident / bed assets used as fill and fallback. */
   beds: BedEntry[];
   playlistRules: {
@@ -104,7 +118,7 @@ export interface BlockDefinition {
 
 export interface BlockConfig {
   blocks: BlockDefinition[];
-  /** Defaults to LATE_NIGHT_OVERRUN_MS. */
+  /** Legacy shape: the late-night overrun. Defaults to LATE_NIGHT_OVERRUN_MS. */
   lateNightOverrunMs?: number;
 }
 

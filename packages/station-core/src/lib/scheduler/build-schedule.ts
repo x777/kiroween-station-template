@@ -1,6 +1,6 @@
 import { indexManifest } from "../licenses/index-manifest";
 import type { LicenseIndex } from "../licenses/types";
-import { DAY_MS, findBlock, intervalAt, midnightUtc, resolveBlockIntervals } from "./blocks";
+import { DAY_MS, findBlock, intervalAt, midnightUtc, resolveBlockIntervals, type BlockInterval } from "./blocks";
 import { DEAD_AIR_BOUND_MS, LATE_NIGHT_OVERRUN_MS } from "./constants";
 import { chooseSegment, findHandOff, hasApprovedAudio, hasStoredText, isValidSegment } from "./dj-slots";
 import { partitionPlaylist, type ApprovedTrack } from "./playlist";
@@ -111,12 +111,19 @@ function validCarryOver(inputs: ScheduleInputs, dayStart: number): ScheduleItem 
  * no longer than DEAD_AIR_BOUND_MS fill the rest (Req 4.5, 5.2-5.4).
  */
 export function buildSchedule(inputs: ScheduleInputs): BuildResult {
+  return buildScheduleOn(inputs, resolveBlockIntervals(inputs.scheduleDate, inputs.blockConfig));
+}
+
+/**
+ * buildSchedule on a given interval source. The legacy-equivalence property (station-template Property 5) runs it on
+ * the frozen two-block resolver and on the N-block grid and requires the same Schedule.
+ */
+export function buildScheduleOn(inputs: ScheduleInputs, intervals: readonly BlockInterval[]): BuildResult {
   const licenses = indexManifest(inputs.manifest);
   const { approved, excluded } = partitionPlaylist(inputs.playlist, licenses);
   const rng = createRng(inputs.scheduleDate, inputs.seed);
   const dayStart = midnightUtc(inputs.scheduleDate);
   const dayEnd = dayStart + DAY_MS;
-  const intervals = resolveBlockIntervals(inputs.scheduleDate, inputs.blockConfig);
   const overrunCfg = inputs.blockConfig.lateNightOverrunMs;
   const overrun = Number.isInteger(overrunCfg) && overrunCfg! >= 0 ? overrunCfg! : LATE_NIGHT_OVERRUN_MS;
 
