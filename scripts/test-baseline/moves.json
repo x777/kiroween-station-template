@@ -15,5 +15,7 @@
   { "from": "scripts/dj-generate.test.ts", "to": "packages/station-core/scripts/dj-generate.test.ts" },
   { "from": "scripts/music-generate.test.ts", "to": "packages/station-core/scripts/music-generate.test.ts" },
   { "from": "scripts/ollama-setup.test.ts", "to": "packages/station-core/scripts/ollama-setup.test.ts" },
-  { "from": "scripts/ollama-probe.test.ts", "to": "packages/station-core/scripts/ollama-probe.test.ts" }
+  { "from": "scripts/ollama-probe.test.ts", "to": "packages/station-core/scripts/ollama-probe.test.ts" },
+  { "from": "src/lib/radio/", "to": "packages/station-core/src/lib/radio/" },
+  { "from": "src/components/radio/", "to": "packages/station-core/src/components/radio/" }
 ]

@@ -142,8 +142,8 @@ The request line runs on the server with no paid service, no LLM and no TTS call
 
 The page is a haunted valve radio. Press **Tune in** and the station plays from the shared clock, already in progress. Turn the dial (drag, or arrow keys / Page Up / Page Down / Home / End) and you get generated static off 96.6 MHz. The lamp lights only while station audio is really audible. During the late-night block the cabinet turns cold and shows the late-night show label. Wisp, a small ghost, walks first-time listeners through Tune in, the dial and the request slip, and failures show short spooky messages that still say what happened.
 
-- UI decisions (dial, lamp, now-playing text, theme, guide, messages, request slip) are pure TypeScript in `src/lib/radio`, with fast-check properties next to each module.
-- `src/components/radio/station-session.ts` drives audio through injected ports, so it is tested in Node. Only `browser-ports.ts` touches `<audio>`, Web Audio, `speechSynthesis`, `localStorage` and `crypto`.
+- UI decisions (dial, lamp, now-playing text, theme, guide, messages, request slip) are pure TypeScript in `packages/station-core/src/lib/radio`, with fast-check properties next to each module.
+- `packages/station-core/src/components/radio/station-session.ts` drives audio through injected ports, so it is tested in Node. Only `browser-ports.ts` touches `<audio>`, Web Audio, `speechSynthesis`, `localStorage` and `crypto`. The app hands the radio its content from the client entry `app/station-radio.tsx`.
 - No media file is added: static and the 100 ms priming blip are generated in the browser.
 
 **No key is needed.** The radio uses one existing, non-secret flag:

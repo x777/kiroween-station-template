@@ -1,8 +1,9 @@
-import { RadioApp, type RadioInitial } from "@/components/radio/RadioApp";
-import { loadRadioContent } from "@/lib/radio/content";
-import { offAirLine } from "@/lib/radio/now-playing-text";
-import { EMPTY_AIR_LOG, programAt } from "@/lib/radio/program";
-import { themeFlag } from "@/lib/radio/theme";
+import type { RadioInitial } from "@station/core/components/radio/RadioApp";
+import { offAirLine } from "@station/core/lib/radio/now-playing-text";
+import { EMPTY_AIR_LOG, programAt } from "@station/core/lib/radio/program";
+import { themeFlag } from "@station/core/lib/radio/theme";
+import { loadRadioContent } from "@/station-content";
+import { StationRadio } from "./station-radio";
 
 // Rendered per request: the server's clock is the Time_Source itself, so the first frame already
 // names the show on air (Req 1.1, 1.8). The client recomputes after its first clock sync.
@@ -20,7 +21,7 @@ const serverNow = () => Date.now();
 export default function Home() {
   return (
     <main className="stage">
-      <RadioApp initial={initialRadio(serverNow())} />
+      <StationRadio initial={initialRadio(serverNow())} />
     </main>
   );
 }

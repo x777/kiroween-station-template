@@ -1,6 +1,6 @@
 /*
  * Godwoken Air: a walnut valve radio for the evening show, a cold phosphor set after dark.
- * Palettes mirror src/lib/radio/palette.ts exactly (checked by palette.test.ts).
+ * Palettes mirror packages/station-core/src/lib/radio/palette.ts exactly (checked by palette.test.ts).
  * Imagery is CSS and inline SVG only; fonts are system fonts (Req 15.1).
  */
 

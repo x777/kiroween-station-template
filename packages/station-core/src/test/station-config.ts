@@ -1,0 +1,175 @@
+// The root station as a StationConfig and its StationContent, for the config tests (test-only helper; reads files
+// through dj-content's readJson). Identity, look and copy come from the core constants that still hold the root
+// station's values, and the grid and personas from the root app's content/, until station-template task 9 moves those
+// values into the legacy fixture config and task 10 re-points the content helpers at the fixture. The music briefs are
+// sample word banks, not today's template bank, which task 9.9 moves into the legacy fixture.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { BlockGridEntry, PersonaConfig, StationConfig, StationContent } from "../lib/config/schema";
+import { BLOCK_STYLE } from "../lib/music/brief";
+import { BLOCK_BPM, DEFAULT_TRACK_COUNTS, HOUSE_BAND } from "../lib/music/constants";
+import {
+  DIAL_MAX_TENTHS,
+  DIAL_MIN_TENTHS,
+  DIAL_PAGE_TENTHS,
+  DIAL_STEP_TENTHS,
+  LOCK_ON_HALF_WIDTH_TENTHS,
+  STATION_DISPLAY_NAME,
+  STATION_FREQUENCY_TENTHS,
+} from "../lib/radio/constants";
+import { GUIDE_ORDER, GUIDE_TEXT } from "../lib/radio/guide";
+import { HAUNTED_CODES, HAUNTED_MESSAGES } from "../lib/radio/haunted-messages";
+import { PALETTES } from "../lib/radio/palette";
+import {
+  AIR_LEAD_MS,
+  DEDICATION_MAX,
+  DISPLAY_NAME_MAX,
+  NETWORK_RATE_LIMIT_COUNT,
+  QUEUE_CAPACITY,
+  RATE_LIMIT_COUNT,
+  RATE_LIMIT_WINDOW_MS,
+  REQUEST_TTL_MS,
+} from "../lib/requests/constants";
+import type { BlockId } from "../lib/scheduler/types";
+import { STATION_SEED } from "../lib/scheduler/constants";
+import { PERSONA_FILES, ROOT, readJson } from "./dj-content";
+
+interface LegacyBlock {
+  blockId: BlockId;
+  personaId: string;
+  window?: { startHhMm: string; endHhMm: string };
+  beds: { file: string; durationMs: number }[];
+  playlistRules: { allowDjSlots: boolean; minTrackGapForDj?: number };
+}
+
+interface PersonaFile {
+  personaId: string;
+  displayName: string;
+  tone: string;
+  styleRules: string[];
+  maxWords: number;
+  voices: { piper?: string; cloudflare?: string };
+}
+
+const SHOW_NAMES: Readonly<Record<BlockId, string>> = { evening: "the evening show", "late-night": "the late-night show" };
+const MID_BLOCK_KINDS = ["intro", "back-announce", "station-ident", "request-read"];
+
+/** The root station's grid: the late-night window and evening as its complement, from content/schedule/block-config.json. */
+function rootBlocks(): BlockGridEntry[] {
+  const legacy = readJson("content/schedule/block-config.json") as { lateNightOverrunMs?: number; blocks: LegacyBlock[] };
+  const window = legacy.blocks.find((b) => b.window)?.window;
+  return legacy.blocks.map((b) => ({
+    id: b.blockId,
+    name: SHOW_NAMES[b.blockId],
+    personaId: b.personaId,
+    start: b.window ? b.window.startHhMm : window!.endHhMm,
+    themeName: b.blockId,
+    ...(b.window ? { showLabel: "After Dark with {persona}", handOffIn: true } : {}),
+    ...(b.window && legacy.lateNightOverrunMs !== undefined ? { overrunMs: legacy.lateNightOverrunMs } : {}),
+    beds: b.beds,
+    playlistRules: b.playlistRules,
+    segmentKinds: b.window ? ["hand-off", ...MID_BLOCK_KINDS] : [...MID_BLOCK_KINDS],
+  }));
+}
+
+/** Each root persona file split into its config part; the file itself stays the persona's lines file. */
+function rootPersonas(): PersonaConfig[] {
+  return PERSONA_FILES.map((file) => {
+    const p = readJson(file) as PersonaFile;
+    return {
+      id: p.personaId,
+      displayName: p.displayName,
+      character: p.tone,
+      promptStyle: { styleRules: p.styleRules, maxWords: p.maxWords },
+      voice: { ...p.voices },
+      linesFile: file.replace(/^content\//, ""),
+    };
+  });
+}
+
+/** A valid StationConfig for the root station. A new object on every call, so a test may change it freely. */
+export function rootStationConfig(): StationConfig {
+  const blocks = rootBlocks();
+  return {
+    identity: { name: STATION_DISPLAY_NAME, callSign: "W9XGA", tagline: "The station that talks back", era: "Late-night FM", theme: "evening" },
+    dial: {
+      band: "FM",
+      min: DIAL_MIN_TENTHS,
+      max: DIAL_MAX_TENTHS,
+      step: DIAL_STEP_TENTHS,
+      page: DIAL_PAGE_TENTHS,
+      station: STATION_FREQUENCY_TENTHS,
+      lockOnHalfWidth: LOCK_ON_HALF_WIDTH_TENTHS,
+    },
+    seed: STATION_SEED,
+    blocks,
+    personas: rootPersonas(),
+    segmentTypes: [
+      { kind: "intro", source: "llm", placement: { betweenTracks: true } },
+      { kind: "back-announce", source: "llm", placement: { betweenTracks: true } },
+      { kind: "station-ident", source: "llm", placement: { betweenTracks: true } },
+      { kind: "hand-off", source: "llm", placement: { blocks: ["late-night"], atBlockStart: true } },
+      { kind: "request-read", source: "llm", placement: { betweenTracks: true } },
+    ],
+    music: {
+      tier: "bundled",
+      houseBand: HOUSE_BAND,
+      creditText: `The music on ${STATION_DISPLAY_NAME} is machine-generated by the station{model}.`,
+      briefs: Object.fromEntries(
+        blocks.map((b) => [
+          b.id,
+          {
+            style: BLOCK_STYLE[b.id as BlockId],
+            bpm: BLOCK_BPM[b.id as BlockId],
+            moods: ["warm and easy", "hushed and patient"],
+            instruments: [["Rhodes piano", "upright bass", "brushed drums"], ["felt piano", "drone pad"]],
+            titleWords: { adjectives: ["Amber", "Quiet"], nouns: ["Lantern", "Harbor"], patterns: ["{A} {N}", "{N} at Dusk"] },
+            fallbackSuffix: b.id === "evening" ? "Evening" : "Night",
+            count: DEFAULT_TRACK_COUNTS[b.id as BlockId],
+          },
+        ]),
+      ),
+      comfyui: { url: "http://127.0.0.1:8188", installPath: "" },
+    },
+    skin: {
+      themes: { evening: { ...PALETTES.evening }, "late-night": { ...PALETTES["late-night"] } },
+      fonts: { display: `Georgia, "Times New Roman", serif`, type: `"Courier New", Courier, monospace` },
+      effects: { tubeGlow: true, grain: true },
+      copy: {
+        notices: Object.fromEntries(HAUNTED_CODES.map((code) => [code, { opening: HAUNTED_MESSAGES[code].opening, plain: HAUNTED_MESSAGES[code].plain }])),
+        guide: { name: "Wisp", steps: GUIDE_ORDER.map((id) => ({ id, text: GUIDE_TEXT[id] })) },
+        labels: { backHome: `Back to ${STATION_DISPLAY_NAME}`, dialUnit: "MHz" },
+      },
+    },
+    site: { title: STATION_DISPLAY_NAME, description: "A 24/7 web radio station with AI DJs, listener requests and a late-night show." },
+    requests: {
+      limits: {
+        displayNameMax: DISPLAY_NAME_MAX,
+        dedicationMax: DEDICATION_MAX,
+        ttlMs: REQUEST_TTL_MS,
+        airLeadMs: AIR_LEAD_MS,
+        perListener: RATE_LIMIT_COUNT,
+        perNetwork: NETWORK_RATE_LIMIT_COUNT,
+        windowMs: RATE_LIMIT_WINDOW_MS,
+        queueCapacity: QUEUE_CAPACITY,
+      },
+      moderationFile: "requests/moderation.json",
+    },
+    contentDir: "content",
+  };
+}
+
+/** The root station's content as an app hands it to createStation, without the legacy block-config.json. */
+export function rootStationContent(): StationContent {
+  return {
+    personaLines: Object.fromEntries(PERSONA_FILES.map((file) => [(readJson(file) as PersonaFile).personaId, readJson(file)])),
+    bannedTerms: readJson("content/personas/banned-terms.json"),
+    voices: readJson("content/personas/voices.json"),
+    moderation: readJson("content/requests/moderation.json"),
+    voiceRules: readFileSync(join(ROOT, ".kiro/steering/dj-voice.md"), "utf8"),
+    playlist: readJson("content/schedule/playlist.json"),
+    licenses: readJson("content/licenses.json"),
+    segments: readJson("content/dj-segments/manifest.json"),
+    lines: {},
+  };
+}

@@ -143,61 +143,61 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 6. Move the radio model and components
-  - [ ] 6.1 Move `src/lib/radio/**` into the core with a pure content builder
+- [x] 6. Move the radio model and components
+  - [x] 6.1 Move `src/lib/radio/**` into the core with a pure content builder
     - `git mv` with all tests and `testing/`; relative imports inside; `moves.json` row
     - `lib/radio/content.ts` keeps only the pure `radioContentFrom(inputs)`; its JSON imports move to a root `src/station-content.ts`
     - _Requirements: 1.2, 1.8, 2.4_
-  - [ ] 6.2 Move `src/components/radio/**` into the core UI
+  - [x] 6.2 Move `src/components/radio/**` into the core UI
     - `git mv` to `packages/station-core/src/components/radio/` with all tests; `moves.json` row; `RadioApp` and `useStationSession` take the content as a prop
     - _Requirements: 1.2, 1.8_
-  - [ ] 6.3 Add the client entry `app/station-radio.tsx`
+  - [x] 6.3 Add the client entry `app/station-radio.tsx`
     - `"use client"`; it imports `src/station-content.ts` itself and renders `RadioApp`, because the content holds functions (the licence index) that a server page cannot pass; `app/page.tsx` keeps passing only the serialisable `initial`
     - _Requirements: 1.8, 13.1, 13.3_
-  - [ ] 6.4 Add the `radio-content` test helper
+  - [x] 6.4 Add the `radio-content` test helper
     - `packages/station-core/src/test/radio-content.ts` exports `loadRadioContent`, reading root `content/` until task 10; `program.test.ts`, `now-playing-text.test.ts` and `station-session.test.ts` change only their import line
     - _Requirements: 17.4, 17.5_
-  - [ ] 6.5 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 6.5 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - The root build still prerenders the page
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 7. Config schema, validator, `defineStation` and `createStation`
-  - [ ] 7.1 Write the Config_Schema types and `defineStation`
+- [x] 7. Config schema, validator, `defineStation` and `createStation`
+  - [x] 7.1 Write the Config_Schema types and `defineStation`
     - `packages/station-core/src/lib/config/schema.ts`: `StationConfig` and its parts (`BlockGridEntry`, `PersonaConfig`, `SegmentTypeConfig`, `MusicConfig`, `SkinConfig`, `PaletteTokens`, `SiteCopy`, `RequestRulesConfig`, `ProceduralPreset`), `StationContent`, `StationLinesFile`, `TuneFile`, `ValidStationConfig` and `ConfigError`, as in the design
     - `define-station.ts`: `defineStation` returns its argument (types only); `index.ts` re-exports the types and `defineStation` for `@station/core/config`
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11_
-  - [ ] 7.2 Write the pure `validateStationConfig`
+  - [x] 7.2 Write the pure `validateStationConfig`
     - `lib/config/validate.ts`: hand-written and total, with no network, file-system or provider access; returns `{ ok: true, config }` or `{ ok: false, errors }`
     - The twelve checks in the design order: shape and unknown top-level keys, identity, dial, grid, persona and theme references, segment kinds, contrast (existing `contrastRatio`), request limits, music, loopback-only `music.comfyui.url`, copy lengths
     - Plain-English messages that start with the Field_Path, as in the design examples
     - _Requirements: 4.1, 4.2, 4.4, 4.5, 5.1, 5.2, 9.2, 10.5, 11.2_
-  - [ ] 7.3 Write the Block_Grid adapter
+  - [x] 7.3 Write the Block_Grid adapter
     - `lib/config/block-grid.ts`: maps `blocks[]` to the scheduler's block input with each block's id, name, `start`, `personaId`, `themeName`, `showLabel`, `handOffIn`, `overrunMs`, `beds`, `playlistRules`, `segmentKinds` and `requestCadence`; `normalizeBlocks` (8.2) turns the starts into windows
     - _Requirements: 3.4, 5.1_
-  - [ ] 7.4 Write `createStation` and the loader's cross-file checks
+  - [x] 7.4 Write `createStation` and the loader's cross-file checks
     - `lib/config/create-station.ts`: validates first and throws with the whole Field_Path list; parses content with the existing parsers; merges each `PersonaConfig` with its lines file into today's `Persona`, so `parsePersona` and `buildCopyPrompt` stay unchanged; returns `Station { config, program, personas, personaNames, rules, skin, requests }`
     - Cross-file checks in the `ConfigError` shape: persona and segment `linesFile` present in `content` and parsable, playlist block ids in the grid, moderation file present and parsable
     - `index.ts` re-exports the validator, the adapter, `createStation` and the `station:validate` helper for tests; nothing calls `createStation` at runtime yet
     - _Requirements: 3.11, 4.3, 7.1_
-  - [ ] 7.5 Write the config generators
+  - [x] 7.5 Write the config generators
     - `lib/config/testing/arbitraries.ts`: valid configs (1 to 8 blocks with unique starts, personas, contrast-safe palettes, declared segment kinds, positive limits, briefs) and a catalogue of single-field breaks, each recording its expected Field_Path: dial out of band or off-step, bad `HH:MM`, duplicate start, unknown persona id, unknown theme, undeclared segment kind, low-contrast pair, non-positive request limit, non-loopback ComfyUI url, over-long notice or guide copy
     - _Requirements: 4.4, 18.2_
-  - [ ] 7.6 Write property test for validator totality
+  - [x] 7.6 Write property test for validator totality
     - File: `packages/station-core/src/lib/config/validate.st-p01-totality.property.test.ts`
     - **Property 1: Validator totality**
     - **Validates: Requirements 4.1, 4.2, 4.4, 4.5**
     - _Requirements: 4.1, 4.2, 4.4, 4.5_
-  - [ ] 7.7 Write property test for invalid configs naming the mutated field
+  - [x] 7.7 Write property test for invalid configs naming the mutated field
     - File: `packages/station-core/src/lib/config/validate.st-p02-field-path.property.test.ts`
     - **Property 2: Invalid config names the mutated field**
     - **Validates: Requirements 4.2, 5.2, 18.2**
     - _Requirements: 4.2, 5.2, 18.2_
-  - [ ] 7.8 Write example tests for the messages and the cross-file checks
+  - [x] 7.8 Write example tests for the messages and the cross-file checks
     - `lib/config/validate.test.ts`: the design's example messages (station outside the band, a step that cannot reach the station, `"24:00"`, duplicate start, unknown `personaId`, low contrast)
     - `lib/config/create-station.test.ts`: missing lines file, playlist with an unknown block id, unparsable moderation file; `createStation` throws with every error
     - _Requirements: 4.2, 4.3_
-  - [ ] 7.9 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 7.9 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - Both properties run at 100 runs
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
