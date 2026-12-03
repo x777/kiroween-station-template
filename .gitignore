@@ -32,3 +32,6 @@ Thumbs.db
 npm-debug.log*
 
 # NOTE: never ignore .kiro/ (Kiroween submission rule; enforced by a hook)
+
+# Vercel local config
+.vercel
