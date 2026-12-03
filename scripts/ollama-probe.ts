@@ -2,7 +2,7 @@
 // All process and network I/O for the feature lives here; the parsers are pure and unit-tested.
 import { execFile } from "node:child_process";
 import { arch, cpus, platform, totalmem } from "node:os";
-import type { HardwareProfile, InstalledModel, OllamaPorts } from "@/lib/providers/llm/ollama-select";
+import type { HardwareProfile, InstalledModel, OllamaPorts } from "@station/core/lib/providers/llm/ollama-select";
 
 const MIB = 2 ** 20;
 

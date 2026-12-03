@@ -1,6 +1,6 @@
 // Air_Log_Overlay (Req 7.3 to 7.9). Pure: the on-air Schedule from the base Schedule and the Air_Log.
-import type { LicenseIndex } from "@/lib/licenses/types";
-import type { BlockConfig, BlockId, Playlist, Schedule, ScheduleItem } from "@/lib/scheduler/types";
+import type { LicenseIndex } from "@station/core/lib/licenses/types";
+import type { BlockConfig, BlockId, Playlist, Schedule, ScheduleItem } from "@station/core/lib/scheduler/types";
 import { compareAssignments } from "./codec";
 import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS } from "./constants";
 import { catalogTrackDuration, musicIndexAt } from "./selector";

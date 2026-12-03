@@ -1,5 +1,5 @@
 // Late-night Theme_Flag (Req 10.1, 10.4, 10.6).
-import type { NowPlaying } from "../scheduler/types";
+import type { NowPlaying } from "@station/core/lib/scheduler/types";
 
 export type ThemeName = "evening" | "late-night";
 

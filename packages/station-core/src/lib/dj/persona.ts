@@ -1,6 +1,6 @@
 // Persona_Loader (Req 1.2 to 1.6, design decision 6). Pure: callers pass parsed JSON.
-import type { BlockConfig, BlockId } from "@/lib/scheduler/types";
-import type { TtsProviderName } from "@/lib/providers/tts/types";
+import type { BlockConfig, BlockId } from "../scheduler/types";
+import type { TtsProviderName } from "../providers/tts/types";
 import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS, MAX_WORDS_FOR_SEGMENT, MIN_WORDS_FOR_SEGMENT } from "./constants";
 import type { Persona, PlannedKind, VoiceProvider } from "./types";
 import { countWords, estimateDurationMs } from "./words";

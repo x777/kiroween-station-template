@@ -1,8 +1,8 @@
 // Request_Read_Composer (Req 11). Template-based, deterministic, no LLM or TTS call.
-import type { LicenseIndex } from "@/lib/licenses/types";
-import { blockAt, resolveBlockIntervals, utcDateOf } from "@/lib/scheduler/blocks";
-import { hashSeed } from "@/lib/scheduler/prng";
-import type { BlockConfig, Playlist } from "@/lib/scheduler/types";
+import type { LicenseIndex } from "../licenses/types";
+import { blockAt, resolveBlockIntervals, utcDateOf } from "../scheduler/blocks";
+import { hashSeed } from "../scheduler/prng";
+import type { BlockConfig, Playlist } from "../scheduler/types";
 import { catalogTracks } from "./catalog";
 import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS, MAX_WORDS_FOR_SEGMENT } from "./constants";
 import { validateScript } from "./copy-validator";

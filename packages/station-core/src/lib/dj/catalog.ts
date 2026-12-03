@@ -1,6 +1,6 @@
 // Catalog_Tracks and Allowed_Mentions (Req 3.2).
-import type { LicenseIndex } from "@/lib/licenses/types";
-import type { BlockId, Playlist } from "@/lib/scheduler/types";
+import type { LicenseIndex } from "../licenses/types";
+import type { BlockId, Playlist } from "../scheduler/types";
 import type { CatalogTrack } from "./types";
 
 /** Playlist entries of the block whose license row is approved CC0 music, de-duplicated by file. */

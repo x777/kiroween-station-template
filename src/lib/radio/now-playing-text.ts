@@ -1,7 +1,7 @@
 // Honest now-playing text (Req 1.8, 2.9, 6.3 to 6.9, 6.12, 14.6). Text is taken only from the
 // Schedule_Item (titles and artists the scheduler copied from the License_Manifest), the persona
 // display names, and fixed station copy. Anything that looks like a path, id or number run is dropped.
-import type { BlockId, NowPlaying, ScheduleItem } from "../scheduler/types";
+import type { BlockId, NowPlaying, ScheduleItem } from "@station/core/lib/scheduler/types";
 import { STATION_DISPLAY_NAME } from "./constants";
 import { hauntedText } from "./haunted-messages";
 import type { RadioState } from "./radio-state";

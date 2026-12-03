@@ -1,7 +1,7 @@
 // Shared fast-check generators for ai-dj-tts property tests (Req 12.6).
 import fc from "fast-check";
-import type { LicenseRow } from "@/lib/licenses/types";
-import type { BlockConfig, BlockId, Playlist, PlaylistEntry } from "@/lib/scheduler/types";
+import type { LicenseRow } from "../../licenses/types";
+import type { BlockConfig, BlockId, Playlist, PlaylistEntry } from "../../scheduler/types";
 import { buildContentRules } from "../content-rules";
 import type { ContentRules, CopyPrompt, Persona, PlannedKind, RequestRecord } from "../types";
 

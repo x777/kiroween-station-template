@@ -1,8 +1,8 @@
 // Segment_Generator core (Req 2.7, 2.8, 4.7, 6.4 to 6.7, 7, 8.1 to 8.3, 9.1 to 9.4, 9.6, 9.10).
 // No file I/O and no timestamps: the script stages, writes and deletes files.
-import type { LicenseManifest, LicenseRow } from "@/lib/licenses/types";
-import type { LlmProvider, LlmProviderName } from "@/lib/providers/llm/types";
-import type { TtsProvider, TtsResult } from "@/lib/providers/tts/types";
+import type { LicenseManifest, LicenseRow } from "../licenses/types";
+import type { LlmProvider, LlmProviderName } from "../providers/llm/types";
+import type { TtsProvider, TtsResult } from "../providers/tts/types";
 import { sniffAudioFormat, measureAudioDurationMs } from "./audio-duration";
 import { buildCopyPrompt } from "./copy-prompt";
 import { extractMentions, validateCopy } from "./copy-validator";

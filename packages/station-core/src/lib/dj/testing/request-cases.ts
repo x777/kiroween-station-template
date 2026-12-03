@@ -1,7 +1,7 @@
 // Request_Read_Composer cases: personas, block config and a catalog with one approved track per block.
 import fc from "fast-check";
-import type { LicenseRow } from "@/lib/licenses/types";
-import type { BlockConfig, Playlist } from "@/lib/scheduler/types";
+import type { LicenseRow } from "../../licenses/types";
+import type { BlockConfig, Playlist } from "../../scheduler/types";
 import type { Persona, RequestRecord } from "../types";
 import { IDENT_ROWS, arbBlockConfig, arbCatalogString, arbPersonaPair, arbSlotStart, requestFor } from "./arbitraries";
 

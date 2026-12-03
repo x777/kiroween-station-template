@@ -1,5 +1,5 @@
 // Generated-music constants (generated-music design, "Constants").
-import type { BlockId } from "../scheduler/types";
+import type { BlockId } from "@station/core/lib/scheduler/types";
 
 /** Fictional artist credited on every generated track: the station's own house band. */
 export const HOUSE_BAND = "Godwoken Air House Band";

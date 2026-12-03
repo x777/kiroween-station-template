@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import blockConfigJson from "../../../content/schedule/block-config.json";
-import licensesJson from "../../../content/licenses.json";
-import playlistJson from "../../../content/schedule/playlist.json";
+import blockConfigJson from "../../../../../content/schedule/block-config.json";
+import licensesJson from "../../../../../content/licenses.json";
+import playlistJson from "../../../../../content/schedule/playlist.json";
 import { midnightUtc } from "./blocks";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist } from "./load-inputs";
 import { scheduleForStationTime, type BaseScheduleInputs } from "./schedule-for-time";

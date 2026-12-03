@@ -1,6 +1,6 @@
 // Generated-music data types. Scheduler, licence and provider types are imported, never redefined.
-import type { LlmProviderName } from "../providers/llm/types";
-import type { BlockId } from "../scheduler/types";
+import type { LlmProviderName } from "@station/core/lib/providers/llm/types";
+import type { BlockId } from "@station/core/lib/scheduler/types";
 
 export type { BlockId };
 

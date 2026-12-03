@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Persona } from "@/lib/dj/types";
+import type { Persona } from "@station/core/lib/dj/types";
 import { AIR_LEAD_MS, REQUEST_TTL_MS } from "./constants";
 import { selectRequests } from "./selector";
 import { START, TRACK_A, baseSchedule, selectorCtx } from "./testing/fixtures";

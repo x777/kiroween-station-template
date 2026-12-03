@@ -1,6 +1,6 @@
 // Preview-only debug clock (Req 13.1 to 13.3). The offset is always 0 unless the build flag is "true".
-import { addDays, resolveBlockIntervals, utcDateOf } from "../scheduler/blocks";
-import type { BlockConfig, EpochMs } from "../scheduler/types";
+import { addDays, resolveBlockIntervals, utcDateOf } from "@station/core/lib/scheduler/blocks";
+import type { BlockConfig, EpochMs } from "@station/core/lib/scheduler/types";
 import { DEBUG_JUMP_LEAD_MS } from "./constants";
 
 /** Debug_Clock_Enabled: only the exact string "true". */

@@ -1,5 +1,5 @@
 // Moderator (Req 3). Rule-based and pure: no LlmProvider, network or file access (Req 3.11).
-import { termMatcher } from "@/lib/dj/copy-validator";
+import { termMatcher } from "@station/core/lib/dj/copy-validator";
 import { DEDICATION_MAX, DISPLAY_NAME_MAX } from "./constants";
 import type { RejectReason } from "./reject-reason";
 

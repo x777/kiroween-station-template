@@ -1,1 +1,12 @@
-[]
+[
+  { "from": "src/lib/clock/", "to": "packages/station-core/src/lib/clock/" },
+  { "from": "src/lib/licenses/", "to": "packages/station-core/src/lib/licenses/" },
+  { "from": "src/lib/scheduler/", "to": "packages/station-core/src/lib/scheduler/" },
+  { "from": "src/lib/dj/", "to": "packages/station-core/src/lib/dj/" },
+  { "from": "src/lib/providers/llm/", "to": "packages/station-core/src/lib/providers/llm/" },
+  { "from": "src/lib/providers/tts/", "to": "packages/station-core/src/lib/providers/tts/" },
+  {
+    "from": "src/lib/providers/factory.p03-fallback.property.test.ts",
+    "to": "packages/station-core/src/lib/providers/factory.p03-fallback.property.test.ts"
+  }
+]

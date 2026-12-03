@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { readJson } from "@/test/dj-content";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
+import { readJson } from "@station/core/test/dj-content";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { loadModerationRules, moderate } from "./moderation";
 import { arbDedicationText, arbName } from "./testing/arbitraries";
 import { oracleHasEmail, oracleHasMarkup, oracleHasPhone, oracleHasTerm, oracleHasUrl } from "./testing/oracles";

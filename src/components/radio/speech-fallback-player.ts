@@ -1,8 +1,8 @@
 // Speech_Fallback_Player (ai-dj-tts Req 10). Client only: reads stored DJ text with the browser
 // speechSynthesis API when the resolver reports `speech-fallback`. Imports no LLM/TTS provider.
-import { speechStartAt } from "@/lib/dj/speech-offset";
-import { speechUnavailableKey } from "@/lib/scheduler/unavailable";
-import type { NowPlaying } from "@/lib/scheduler/types";
+import { speechStartAt } from "@station/core/lib/dj/speech-offset";
+import { speechUnavailableKey } from "@station/core/lib/scheduler/unavailable";
+import type { NowPlaying } from "@station/core/lib/scheduler/types";
 
 export interface UtteranceLike {
   text: string;

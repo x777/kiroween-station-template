@@ -72,35 +72,35 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 2. Move the engine (clock, licenses, scheduler)
-  - [ ] 2.1 Move the engine folders into the core
+- [x] 2. Move the engine (clock, licenses, scheduler)
+  - [x] 2.1 Move the engine folders into the core
     - `git mv src/lib/{clock,licenses,scheduler}` to `packages/station-core/src/lib/`, with their tests and `testing/` folders
     - `@/…` imports inside the moved folders become relative
     - Append one folder row per module to `moves.json`
     - _Requirements: 1.2, 1.5, 17.4_
-  - [ ] 2.2 Point the root at the moved engine
+  - [x] 2.2 Point the root at the moved engine
     - Remaining root code and tests import `@station/core/lib/<module>/<file>`, including `NUM_RUNS` from `scheduler/testing/helpers`
     - `scheduler/content.test.ts` and `schedule-for-time.test.ts` read root `content/` through a deeper relative path until task 10
     - The core project drops `passWithNoTests`
     - _Requirements: 1.4, 1.8, 17.4_
-  - [ ] 2.3 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 2.3 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 3. Move DJ and TTS (dj, providers/llm, providers/tts)
-  - [ ] 3.1 Move `src/lib/dj/**` into the core
+- [x] 3. Move DJ and TTS (dj, providers/llm, providers/tts)
+  - [x] 3.1 Move `src/lib/dj/**` into the core
     - `git mv` with all tests and `testing/`; `@/…` imports inside become relative; append the folder row to `moves.json`
     - _Requirements: 1.2, 1.5, 17.4_
-  - [ ] 3.2 Move the LLM and TTS providers into the core
+  - [x] 3.2 Move the LLM and TTS providers into the core
     - `git mv src/lib/providers/{llm,tts}` (with the Ollama provider, `ollama-select.ts` and `testing/ollama-arbitraries.ts`), `providers/http.ts` and `providers/factory.p03-fallback.property.test.ts`; relative imports inside; `moves.json` rows
     - _Requirements: 1.2, 1.5, 10.12, 17.4_
-  - [ ] 3.3 Move the DJ content helper and find the repo root from its own file
+  - [x] 3.3 Move the DJ content helper and find the repo root from its own file
     - `git mv src/test/dj-content.ts packages/station-core/src/test/`; it walks up from its own file to the `package.json` that declares `workspaces` instead of using `process.cwd()`, and still reads root `content/**` and `.kiro/steering/dj-voice.md` until task 9
     - _Requirements: 17.4, 17.5_
-  - [ ] 3.4 Point the root at the moved DJ and providers
+  - [x] 3.4 Point the root at the moved DJ and providers
     - Root music, requests and radio code, the components, `app/**` and `scripts/**` import `@station/core/lib/{dj,providers}/…`; root tests take `committedContent` and `readJson` from `@station/core/test/dj-content`
     - _Requirements: 1.4, 1.8, 17.4_
-  - [ ] 3.5 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 3.5 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_
 

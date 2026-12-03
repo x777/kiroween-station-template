@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { advance } from "./advance";
 import { QUEUE_CAPACITY } from "./constants";
 import { isActive } from "./status";

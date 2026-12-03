@@ -1,8 +1,8 @@
 // Feature: generated-music, Property 7: A request never takes the slot of an announced track
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
-import type { BlockConfig } from "@/lib/scheduler/types";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
+import type { BlockConfig } from "@station/core/lib/scheduler/types";
 import { selectRequests } from "./selector";
 import { arbScheduleCase, selectorContext } from "./testing/arbitraries";
 

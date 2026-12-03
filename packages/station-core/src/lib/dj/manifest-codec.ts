@@ -1,5 +1,5 @@
 // Segment_Manifest_Codec (Req 9.1, 9.2, 9.7 to 9.9).
-import type { BlockId } from "@/lib/scheduler/types";
+import type { BlockId } from "../scheduler/types";
 import type { DjSegmentGenerator, DjSegmentManifest, DjSegmentRow } from "./types";
 
 export class SegmentManifestParseError extends Error {

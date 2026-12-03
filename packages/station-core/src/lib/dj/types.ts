@@ -1,7 +1,7 @@
 // DJ data types. Broadcast-engine types are imported, never redefined.
-import type { BlockId, SegmentRow } from "@/lib/scheduler/types";
-import type { LlmProviderName } from "@/lib/providers/llm/types";
-import type { TtsProviderName } from "@/lib/providers/tts/types";
+import type { BlockId, SegmentRow } from "../scheduler/types";
+import type { LlmProviderName } from "../providers/llm/types";
+import type { TtsProviderName } from "../providers/tts/types";
 
 export type { BlockId };
 

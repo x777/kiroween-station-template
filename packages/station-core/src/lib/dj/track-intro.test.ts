@@ -4,7 +4,7 @@ import { parseSchedule, serializeSchedule } from "../scheduler/schedule-json";
 import { runGeneration } from "./generate";
 import { parseDjSegmentManifest, serializeDjSegmentManifest } from "./manifest-codec";
 import { FakeLlm, FakeTts, VirtualClock } from "./testing/fake-providers";
-import { committedContent } from "@/test/dj-content";
+import { committedContent } from "../../test/dj-content";
 import { buildSegmentPlan, trackIntroIdFor } from "./segment-plan";
 
 const row = { segmentId: "evening-host-intro-gen-evening-01", personaId: "evening-host", kind: "intro", assetFile: "", text: "Here it is.", durationMs: 9000, blockId: "evening" as const };

@@ -1,10 +1,10 @@
 // Music_Generator core (generated-music Req 1 to 3). No file I/O; the script caches, writes and deletes.
-import { measureAudioDurationMs, sniffAudioFormat } from "../dj/audio-duration";
-import type { ContentRules, Persona } from "../dj/types";
-import type { LicenseManifest } from "../licenses/types";
-import type { LlmProvider } from "../providers/llm/types";
+import { measureAudioDurationMs, sniffAudioFormat } from "@station/core/lib/dj/audio-duration";
+import type { ContentRules, Persona } from "@station/core/lib/dj/types";
+import type { LicenseManifest } from "@station/core/lib/licenses/types";
+import type { LlmProvider } from "@station/core/lib/providers/llm/types";
 import type { MusicProvider, MusicResult } from "../providers/music/types";
-import type { Playlist } from "../scheduler/types";
+import type { Playlist } from "@station/core/lib/scheduler/types";
 import { briefViolations, resolveBrief, titleKey, type BriefContext } from "./brief";
 import { instrumentalLyrics, musicCaption } from "./caption";
 import { generatedFileFor, mergeGeneratedMusic } from "./catalog";

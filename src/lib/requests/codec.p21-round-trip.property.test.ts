@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { NUM_RUNS } from "@/lib/scheduler/testing/helpers";
+import { NUM_RUNS } from "@station/core/lib/scheduler/testing/helpers";
 import { parseAirLog, parseRequestRecord, serializeAirLog, serializeRequestRecord, sortAssignments } from "./codec";
 import { arbAirLog, arbRecord } from "./testing/arbitraries";
 

@@ -1,7 +1,7 @@
 // Station_Session (retro-radio-ui design): plain TypeScript with injected ports, so it runs under
 // Vitest in Node. The Radio_Model decides; the session reads the clock and ports, asks the model,
 // and applies the difference. Imports no LLM/TTS provider (Req 12.5).
-import type { StationClock } from "@/lib/clock/types";
+import type { StationClock } from "@station/core/lib/clock/types";
 import {
   AIR_LOG_POLL_MS,
   CLOCK_RESYNC_DEGRADED_MS,
@@ -17,8 +17,8 @@ import { EMPTY_AIR_LOG, assetPathOf, needsReseek, playableSrc, programAt, type P
 import { audioDecision, deriveRadioState, lampOf, type Lamp, type RadioState, type SessionSnapshot } from "@/lib/radio/radio-state";
 import { themeFlag } from "@/lib/radio/theme";
 import type { AirLog } from "@/lib/requests/types";
-import { markUnavailable } from "@/lib/scheduler/unavailable";
-import type { NowPlaying, ScheduleItem } from "@/lib/scheduler/types";
+import { markUnavailable } from "@station/core/lib/scheduler/unavailable";
+import type { NowPlaying, ScheduleItem } from "@station/core/lib/scheduler/types";
 import type { SpeechFallbackPlayer } from "./speech-fallback-player";
 
 export interface AudioPort {

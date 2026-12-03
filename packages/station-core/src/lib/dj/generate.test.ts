@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { committedContent } from "@/test/dj-content";
+import { committedContent } from "../../test/dj-content";
 import { measureAudioDurationMs } from "./audio-duration";
 import { DJ_SEGMENT_MIN_MS } from "./constants";
 import { runGeneration, type GenerationInput, type GenerationPorts } from "./generate";
 import { buildSegmentPlan } from "./segment-plan";
 import { FakeLlm, FakeTts, SHORT_COPY, VirtualClock, type TtsOutcome } from "./testing/fake-providers";
-import type { TtsProviderName } from "@/lib/providers/tts/types";
+import type { TtsProviderName } from "../providers/tts/types";
 import type { VoiceRegistry } from "./types";
 import { estimateDurationMs } from "./words";
 

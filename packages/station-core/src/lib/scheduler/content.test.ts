@@ -3,17 +3,19 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import licensesJson from "../../../content/licenses.json";
-import segmentsJson from "../../../content/dj-segments/manifest.json";
-import blockConfigJson from "../../../content/schedule/block-config.json";
-import playlistJson from "../../../content/schedule/playlist.json";
+import licensesJson from "../../../../../content/licenses.json";
+import segmentsJson from "../../../../../content/dj-segments/manifest.json";
+import blockConfigJson from "../../../../../content/schedule/block-config.json";
+import playlistJson from "../../../../../content/schedule/playlist.json";
 import { indexManifest } from "../licenses/index-manifest";
 import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS } from "./constants";
 import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "./load-inputs";
 import { resolvePlayback } from "./resolve-playback";
 import { scheduleForStationTime } from "./schedule-for-time";
 
-const root = join(__dirname, "../../..");
+// The repo root, which holds the root app's content/ and public/ until station-template task 10 re-points this
+// test at the legacy fixture.
+const root = join(__dirname, "../../../../..");
 const base = {
   seed: "godwoken-air",
   playlist: parsePlaylist(playlistJson),

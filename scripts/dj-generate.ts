@@ -1,6 +1,6 @@
 // npm run dj:generate [-- --seed <text>]
 // Build-time Segment_Generator (ai-dj-tts Req 5, 8.3, 9.5, 12.3). All file I/O lives here;
-// the logic is in src/lib/dj. Runs fully on mock providers when no key is set.
+// the logic is in @station/core/lib/dj. Runs fully on mock providers when no key is set.
 //
 // Commit order (Req 9.5): nothing is written until every planned segment is processed, then
 // 1. staged audio -> public/audio/dj/, 2. content/licenses.json, 3. content/dj-segments/manifest.json,
@@ -8,21 +8,21 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildContentRules, parseBannedTerms } from "@/lib/dj/content-rules";
-import { runGeneration } from "@/lib/dj/generate";
-import { parseDjSegmentManifest, serializeDjSegmentManifest } from "@/lib/dj/manifest-codec";
-import { checkPersonas, parsePersona } from "@/lib/dj/persona";
-import { buildSegmentPlan } from "@/lib/dj/segment-plan";
-import type { Persona } from "@/lib/dj/types";
-import { parseVoiceRegistry } from "@/lib/dj/voices";
-import { indexManifest } from "@/lib/licenses/index-manifest";
+import { buildContentRules, parseBannedTerms } from "@station/core/lib/dj/content-rules";
+import { runGeneration } from "@station/core/lib/dj/generate";
+import { parseDjSegmentManifest, serializeDjSegmentManifest } from "@station/core/lib/dj/manifest-codec";
+import { checkPersonas, parsePersona } from "@station/core/lib/dj/persona";
+import { buildSegmentPlan } from "@station/core/lib/dj/segment-plan";
+import type { Persona } from "@station/core/lib/dj/types";
+import { parseVoiceRegistry } from "@station/core/lib/dj/voices";
+import { indexManifest } from "@station/core/lib/licenses/index-manifest";
 import { EMPTY_CATALOG, parseMusicCatalog } from "@/lib/music/catalog";
-import { createLlmProvider } from "@/lib/providers/llm/factory";
-import { resolveOllamaEnv, type OllamaPorts } from "@/lib/providers/llm/ollama-select";
-import type { LlmProvider } from "@/lib/providers/llm/types";
-import { createTtsProvider } from "@/lib/providers/tts/factory";
-import type { TtsProvider } from "@/lib/providers/tts/types";
-import { parseBlockConfig, parseLicenseManifest, parsePlaylist } from "@/lib/scheduler/load-inputs";
+import { createLlmProvider } from "@station/core/lib/providers/llm/factory";
+import { resolveOllamaEnv, type OllamaPorts } from "@station/core/lib/providers/llm/ollama-select";
+import type { LlmProvider } from "@station/core/lib/providers/llm/types";
+import { createTtsProvider } from "@station/core/lib/providers/tts/factory";
+import type { TtsProvider } from "@station/core/lib/providers/tts/types";
+import { parseBlockConfig, parseLicenseManifest, parsePlaylist } from "@station/core/lib/scheduler/load-inputs";
 import { nodeOllamaPorts } from "./ollama-probe";
 
 const PERSONA_DIR = "content/personas";

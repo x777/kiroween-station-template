@@ -1,5 +1,5 @@
 // Public Air_Log view (Req 7.1, 7.2): assignment fields and server time only.
-import type { Playlist } from "@/lib/scheduler/types";
+import type { Playlist } from "@station/core/lib/scheduler/types";
 import { pickAssignment, sortAssignments } from "./codec";
 import { AIR_LOG_RETENTION_MS } from "./constants";
 import type { AirAssignment, RequestState } from "./types";

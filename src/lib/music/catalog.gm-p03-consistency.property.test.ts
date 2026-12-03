@@ -2,9 +2,9 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
 import { checkLicenses } from "../../../scripts/hooks/guards.mjs";
-import type { LicenseRow } from "@/lib/licenses/types";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
-import type { PlaylistEntry } from "@/lib/scheduler/types";
+import type { LicenseRow } from "@station/core/lib/licenses/types";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
+import type { PlaylistEntry } from "@station/core/lib/scheduler/types";
 import { generatedFileFor, isGeneratedFile, mergeGeneratedMusic } from "./catalog";
 import { HOUSE_BAND } from "./constants";
 import type { GeneratedTrack } from "./types";

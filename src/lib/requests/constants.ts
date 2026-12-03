@@ -1,6 +1,6 @@
 // Request-line constants (listener-requests design, "New constants").
 // Broadcast constants are re-exported from the scheduler, never copied.
-export { DEAD_AIR_BOUND_MS, DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS, LATE_NIGHT_OVERRUN_MS } from "../scheduler/constants";
+export { DEAD_AIR_BOUND_MS, DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS, LATE_NIGHT_OVERRUN_MS } from "@station/core/lib/scheduler/constants";
 
 /** Maximum characters (code points) in a moderated display name (Req 3.3). */
 export const DISPLAY_NAME_MAX = 32;

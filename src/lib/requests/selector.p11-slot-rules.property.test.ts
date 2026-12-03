@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { insideLate, lateOccurrence, NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
-import type { ScheduleItem } from "@/lib/scheduler/types";
+import { insideLate, lateOccurrence, NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
+import type { ScheduleItem } from "@station/core/lib/scheduler/types";
 import { AIR_LEAD_MS, REQUEST_TTL_MS } from "./constants";
 import { selectRequests } from "./selector";
 import { arbScheduleCase, selectorContext } from "./testing/arbitraries";

@@ -1,7 +1,7 @@
 // Committing generated tracks to the licence manifest, the playlist and content/music/tracks.json
 // (generated-music Req 3). Pure: returns new documents and the files to delete.
-import type { LicenseManifest, LicenseRow } from "../licenses/types";
-import type { Playlist, PlaylistEntry } from "../scheduler/types";
+import type { LicenseManifest, LicenseRow } from "@station/core/lib/licenses/types";
+import type { Playlist, PlaylistEntry } from "@station/core/lib/scheduler/types";
 import { CC0_DEED_URL, GENERATED_ID_PREFIX, GENERATED_MUSIC_DIR } from "./constants";
 import type { GeneratedTrack, MusicCatalog } from "./types";
 

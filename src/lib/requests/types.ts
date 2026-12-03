@@ -1,6 +1,6 @@
 // Request-line data types. Broadcast-engine and ai-dj-tts types are imported, never redefined.
-import type { RequestRecord } from "@/lib/dj/types";
-import type { BlockId, Schedule } from "@/lib/scheduler/types";
+import type { RequestRecord } from "@station/core/lib/dj/types";
+import type { BlockId, Schedule } from "@station/core/lib/scheduler/types";
 import type { RejectReason } from "./reject-reason";
 
 export type { BlockId, RejectReason, RequestRecord, Schedule };

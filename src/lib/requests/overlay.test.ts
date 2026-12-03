@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { resolvePlayback } from "@/lib/scheduler/resolve-playback";
-import { speechUnavailableKey } from "@/lib/scheduler/unavailable";
+import { resolvePlayback } from "@station/core/lib/scheduler/resolve-playback";
+import { speechUnavailableKey } from "@station/core/lib/scheduler/unavailable";
 import { applyAirLog } from "./overlay";
 import { DEAD_AIR_BOUND_MS } from "./constants";
 import { IDENT, START, TRACK_A, TRACK_MS, baseSchedule, blockConfig, licenses, overlayCtx } from "./testing/fixtures";

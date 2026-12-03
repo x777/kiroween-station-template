@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NowPlaying, ScheduleItem } from "@/lib/scheduler/types";
+import type { NowPlaying, ScheduleItem } from "@station/core/lib/scheduler/types";
 import { loadRadioContent } from "./content";
 import { itemText, nowPlayingText, offAirLine } from "./now-playing-text";
 

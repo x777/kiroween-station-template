@@ -1,6 +1,6 @@
 // Submission pipeline (Req 1, 2, 3, 4). Pure: state in, state out; time, keys and ids are injected.
-import type { LicenseIndex } from "@/lib/licenses/types";
-import type { Playlist } from "@/lib/scheduler/types";
+import type { LicenseIndex } from "@station/core/lib/licenses/types";
+import type { Playlist } from "@station/core/lib/scheduler/types";
 import { isRequestable } from "./catalog";
 import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN, MAX_BODY_BYTES, QUEUE_CAPACITY, REQUEST_ID_BITS } from "./constants";
 import { moderate, type ModerationRules } from "./moderation";

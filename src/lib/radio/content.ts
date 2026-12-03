@@ -1,9 +1,9 @@
 // Committed content for the radio, imported as JSON so client and server compute the same Schedule
 // (Req 12.2). Mirrors app/api/requests/_lib/content.ts but loads only what the radio needs.
-import { parsePersona } from "../dj/persona";
-import { indexManifest } from "../licenses/index-manifest";
-import { STATION_SEED } from "../scheduler/constants";
-import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "../scheduler/load-inputs";
+import { parsePersona } from "@station/core/lib/dj/persona";
+import { indexManifest } from "@station/core/lib/licenses/index-manifest";
+import { STATION_SEED } from "@station/core/lib/scheduler/constants";
+import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "@station/core/lib/scheduler/load-inputs";
 import licensesJson from "../../../content/licenses.json";
 import segmentsJson from "../../../content/dj-segments/manifest.json";
 import eveningJson from "../../../content/personas/evening-host.json";

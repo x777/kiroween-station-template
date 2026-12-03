@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { HardwareProfile, InstalledModel, OllamaPorts } from "@/lib/providers/llm/ollama-select";
+import type { HardwareProfile, InstalledModel, OllamaPorts } from "@station/core/lib/providers/llm/ollama-select";
 import { setup } from "./ollama-setup";
 
 const hw: HardwareProfile = { totalRamBytes: 8 * 2 ** 30, cpuCores: 8, gpus: [], unifiedMemory: false };

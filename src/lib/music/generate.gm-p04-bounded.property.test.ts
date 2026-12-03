@@ -1,9 +1,9 @@
 // Feature: generated-music, Property 4: Only measured audio inside the bounds is ever written
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { measureAudioDurationMs } from "@/lib/dj/audio-duration";
-import { testRules } from "@/lib/dj/testing/arbitraries";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
+import { measureAudioDurationMs } from "@station/core/lib/dj/audio-duration";
+import { testRules } from "@station/core/lib/dj/testing/arbitraries";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { planTracks, templateBrief } from "./brief";
 import { EMPTY_CATALOG } from "./catalog";
 import { MUSIC_MAX_MS, MUSIC_MIN_MS } from "./constants";

@@ -1,7 +1,7 @@
 // Fakes and generators for generated-music tests (Req 8.1). Tests never need Ollama or ComfyUI.
 import fc from "fast-check";
-import { encodeWav } from "@/lib/dj/testing/audio-encoders";
-import type { LlmProvider, LlmResult, TextRequest } from "@/lib/providers/llm/types";
+import { encodeWav } from "@station/core/lib/dj/testing/audio-encoders";
+import type { LlmProvider, LlmResult, TextRequest } from "@station/core/lib/providers/llm/types";
 import type { MusicProvider, MusicRequest, MusicResult } from "@/lib/providers/music/types";
 
 /** A WAV of exactly `ms` milliseconds at 1 kHz 8-bit mono: one byte per millisecond. */

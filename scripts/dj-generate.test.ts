@@ -3,8 +3,8 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MockLlmProvider } from "../src/lib/providers/llm/mock";
-import type { LlmProvider } from "../src/lib/providers/llm/types";
+import { MockLlmProvider } from "@station/core/lib/providers/llm/mock";
+import type { LlmProvider } from "@station/core/lib/providers/llm/types";
 import { main, parseArgs } from "./dj-generate";
 
 const REPO = process.cwd();

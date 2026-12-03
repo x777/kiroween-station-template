@@ -1,10 +1,10 @@
 // Request_Selector (Req 6). Pure and deterministic: no RNG, no ambient time (Req 6.9).
-import { catalogTracks } from "@/lib/dj/catalog";
-import { composeRequestRead } from "@/lib/dj/request-read";
-import type { ContentRules, Persona } from "@/lib/dj/types";
-import type { LicenseIndex } from "@/lib/licenses/types";
-import { findBlock } from "@/lib/scheduler/blocks";
-import type { BlockConfig, BlockId, Playlist, Schedule, ScheduleItem } from "@/lib/scheduler/types";
+import { catalogTracks } from "@station/core/lib/dj/catalog";
+import { composeRequestRead } from "@station/core/lib/dj/request-read";
+import type { ContentRules, Persona } from "@station/core/lib/dj/types";
+import type { LicenseIndex } from "@station/core/lib/licenses/types";
+import { findBlock } from "@station/core/lib/scheduler/blocks";
+import type { BlockConfig, BlockId, Playlist, Schedule, ScheduleItem } from "@station/core/lib/scheduler/types";
 import { isRequestable } from "./catalog";
 import { AIR_LEAD_MS, REQUEST_TTL_MS } from "./constants";
 import { planSplice, fillAssetsFor, type FillAsset } from "./splice";

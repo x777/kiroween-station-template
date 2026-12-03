@@ -1,5 +1,5 @@
 // Merging generated outputs into the committed manifests (Req 5.5, 9.3, 9.4, 9.6).
-import type { LicenseManifest, LicenseRow } from "@/lib/licenses/types";
+import type { LicenseManifest, LicenseRow } from "../licenses/types";
 import type { DjSegmentManifest, DjSegmentRow } from "./types";
 
 /**

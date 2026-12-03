@@ -12,7 +12,7 @@ import {
   parseOllamaHost,
   selectOllamaModel,
   type OllamaPorts,
-} from "@/lib/providers/llm/ollama-select";
+} from "@station/core/lib/providers/llm/ollama-select";
 import { nodeOllamaPorts } from "./ollama-probe";
 
 export interface SetupOptions {

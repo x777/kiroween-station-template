@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { NUM_RUNS, insideLate, ok } from "@/lib/scheduler/testing/helpers";
+import { NUM_RUNS, insideLate, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { applyAirLog } from "./overlay";
 import { arbOverlayCase } from "./testing/arbitraries";
 

@@ -1,5 +1,5 @@
 // Music_Factory (generated-music Req 2.5, 2.6): the only place that constructs a concrete MusicProvider.
-import { safeValue, type Env } from "../llm/factory";
+import { safeValue, type Env } from "@station/core/lib/providers/llm/factory";
 import { ComfyUiMusicProvider, parseLocalUrl, type ComfyUiDeps } from "./comfyui";
 import { MockMusicProvider } from "./mock";
 import type { MusicProvider } from "./types";

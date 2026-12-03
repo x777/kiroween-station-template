@@ -1,6 +1,6 @@
 // Mock_MusicProvider (generated-music Req 2.6): deterministic soft chords as 8 kHz 8-bit mono WAV,
 // computed only from the request. No network, no files. Good for tests and runs without a GPU.
-import { createRng, hashSeed } from "../../scheduler/prng";
+import { createRng, hashSeed } from "@station/core/lib/scheduler/prng";
 import type { MusicProvider, MusicRequest, MusicResult } from "./types";
 
 const RATE = 8000;

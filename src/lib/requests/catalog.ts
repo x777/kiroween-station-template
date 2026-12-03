@@ -1,7 +1,7 @@
 // Catalog check (Req 2). Delegates to catalogTracks, so the CC0-only music rule is inherited.
-import { catalogTracks } from "@/lib/dj/catalog";
-import type { LicenseIndex } from "@/lib/licenses/types";
-import type { BlockId, Playlist } from "@/lib/scheduler/types";
+import { catalogTracks } from "@station/core/lib/dj/catalog";
+import type { LicenseIndex } from "@station/core/lib/licenses/types";
+import type { BlockId, Playlist } from "@station/core/lib/scheduler/types";
 
 export interface RequestableTrack {
   file: string;

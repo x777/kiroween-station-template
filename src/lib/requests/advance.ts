@@ -1,5 +1,5 @@
 // Request_Advancer step (design "Request_Advancer"). Pure: the route handler does the CAS write.
-import type { Schedule } from "@/lib/scheduler/types";
+import type { Schedule } from "@station/core/lib/scheduler/types";
 import { sortAssignments } from "./codec";
 import { RECORD_TTL_MS } from "./constants";
 import { pruneCounters } from "./rate-limit";

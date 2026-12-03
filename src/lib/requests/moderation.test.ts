@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readJson } from "@/test/dj-content";
+import { readJson } from "@station/core/test/dj-content";
 import { loadModerationRules, moderate, normalizeText } from "./moderation";
 
 const rules = loadModerationRules(readJson("content/requests/moderation.json"), readJson("content/personas/banned-terms.json"));

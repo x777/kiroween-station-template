@@ -7,10 +7,10 @@
 // end of the requested track, and the gap before it is filled with legal idents/beds (cut to
 // fit) and at most one silence no longer than DEAD_AIR_BOUND_MS. Nothing after the resume
 // point moves, so block occurrences, late-night windows and later items stay as in the base.
-import type { LicenseIndex } from "@/lib/licenses/types";
-import { findBlock } from "@/lib/scheduler/blocks";
-import { DEAD_AIR_BOUND_MS } from "@/lib/scheduler/constants";
-import type { BlockConfig, BlockId, ScheduleItem } from "@/lib/scheduler/types";
+import type { LicenseIndex } from "@station/core/lib/licenses/types";
+import { findBlock } from "@station/core/lib/scheduler/blocks";
+import { DEAD_AIR_BOUND_MS } from "@station/core/lib/scheduler/constants";
+import type { BlockConfig, BlockId, ScheduleItem } from "@station/core/lib/scheduler/types";
 
 export interface FillAsset {
   file: string;

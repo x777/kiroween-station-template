@@ -1,5 +1,5 @@
 // Request_Codec (Req 9.8 to 9.10): JSON parse and serialize for Request_Records and the Air_Log.
-import type { BlockId } from "@/lib/scheduler/types";
+import type { BlockId } from "@station/core/lib/scheduler/types";
 import { isRejectReason } from "./reject-reason";
 import type { AirAssignment, AirLog, RequestRecord2 } from "./types";
 

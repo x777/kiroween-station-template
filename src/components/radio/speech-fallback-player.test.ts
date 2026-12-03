@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { speechStartAt } from "@/lib/dj/speech-offset";
-import { resolvePlayback } from "@/lib/scheduler/resolve-playback";
-import type { NowPlaying, Schedule, ScheduleItem } from "@/lib/scheduler/types";
+import { speechStartAt } from "@station/core/lib/dj/speech-offset";
+import { resolvePlayback } from "@station/core/lib/scheduler/resolve-playback";
+import type { NowPlaying, Schedule, ScheduleItem } from "@station/core/lib/scheduler/types";
 import { createSpeechFallbackPlayer, pickEnglishVoice } from "./speech-fallback-player";
 
 const TEXT = "Hello there, night owls. This is Godwoken Air. Stay close to the dial tonight.";

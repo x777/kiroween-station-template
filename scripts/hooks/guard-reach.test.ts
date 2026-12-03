@@ -36,7 +36,7 @@ function walkRepo(): { dirs: string[]; files: string[] } {
 const REPO = walkRepo();
 
 /**
- * Where a folder lives: "lib/dj" is src/lib/dj today and packages/station-core/src/lib/dj after task 3. Only folders
+ * Where a folder lives: "lib/radio" is src/lib/radio until task 6 and packages/station-core/src/lib/radio after it. Only folders
  * that hold files of the guarded kind count, so content/dj-segments/scripts (segment-script JSON) is not a scripts home.
  */
 const homesOf = (folder: string, isGuarded: (path: string) => boolean = isScannedSource) =>

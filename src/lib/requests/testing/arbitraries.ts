@@ -1,12 +1,12 @@
 // Shared fast-check generators for listener-requests property tests (Req 11.1, 11.2).
 import fc from "fast-check";
-import { WORDS, testRules } from "@/lib/dj/testing/arbitraries";
-import { committedContent } from "@/test/dj-content";
-import type { LicenseRow } from "@/lib/licenses/types";
-import { indexManifest } from "@/lib/licenses/index-manifest";
-import { buildSchedule } from "@/lib/scheduler/build-schedule";
-import { arbScheduleInputs } from "@/lib/scheduler/testing/arbitraries";
-import type { BlockId, Playlist, PlaylistEntry, Schedule, ScheduleInputs } from "@/lib/scheduler/types";
+import { WORDS, testRules } from "@station/core/lib/dj/testing/arbitraries";
+import { committedContent } from "@station/core/test/dj-content";
+import type { LicenseRow } from "@station/core/lib/licenses/types";
+import { indexManifest } from "@station/core/lib/licenses/index-manifest";
+import { buildSchedule } from "@station/core/lib/scheduler/build-schedule";
+import { arbScheduleInputs } from "@station/core/lib/scheduler/testing/arbitraries";
+import type { BlockId, Playlist, PlaylistEntry, Schedule, ScheduleInputs } from "@station/core/lib/scheduler/types";
 import { DEDICATION_MAX, DISPLAY_NAME_MAX, REQUEST_TTL_MS } from "../constants";
 import { REJECT_REASONS } from "../reject-reason";
 import { selectRequests } from "../selector";

@@ -1,8 +1,8 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { occurrencesOf } from "@/lib/scheduler/build-schedule";
-import { LATE_NIGHT_OVERRUN_MS } from "@/lib/scheduler/constants";
-import { NUM_RUNS, insideLate, isPlayableInSchedule, lateOccurrence, ok } from "@/lib/scheduler/testing/helpers";
+import { occurrencesOf } from "@station/core/lib/scheduler/build-schedule";
+import { LATE_NIGHT_OVERRUN_MS } from "@station/core/lib/scheduler/constants";
+import { NUM_RUNS, insideLate, isPlayableInSchedule, lateOccurrence, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { DEAD_AIR_BOUND_MS } from "./constants";
 import { applyAirLog } from "./overlay";
 import { arbOverlayCase } from "./testing/arbitraries";

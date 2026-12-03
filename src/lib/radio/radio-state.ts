@@ -1,5 +1,5 @@
 // Radio_State, On_Air_Lamp and audio decisions (Req 1.3, 1.5, 2.6, 4.1, 4.2, 5.1 to 5.5, 7.4).
-import { DEAD_AIR_BOUND_MS } from "../scheduler/constants";
+import { DEAD_AIR_BOUND_MS } from "@station/core/lib/scheduler/constants";
 import { JOINING_BOUND_MS } from "./constants";
 import { isLockedOn, type Tenths } from "./dial";
 

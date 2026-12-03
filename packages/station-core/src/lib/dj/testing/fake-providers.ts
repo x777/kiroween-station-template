@@ -1,11 +1,11 @@
 // Scripted fake providers, a virtual clock and generation-case arbitraries (Req 12.6, 12.7).
 import fc from "fast-check";
-import type { LicenseRow } from "@/lib/licenses/types";
-import { indexManifest } from "@/lib/licenses/index-manifest";
-import type { LlmProvider, LlmProviderName, LlmResult } from "@/lib/providers/llm/types";
-import { mockCopy } from "@/lib/providers/llm/mock";
-import type { TtsProvider, TtsProviderName, TtsResult } from "@/lib/providers/tts/types";
-import type { BlockConfig } from "@/lib/scheduler/types";
+import type { LicenseRow } from "../../licenses/types";
+import { indexManifest } from "../../licenses/index-manifest";
+import type { LlmProvider, LlmProviderName, LlmResult } from "../../providers/llm/types";
+import { mockCopy } from "../../providers/llm/mock";
+import type { TtsProvider, TtsProviderName, TtsResult } from "../../providers/tts/types";
+import type { BlockConfig } from "../../scheduler/types";
 import { runGeneration, type GenerationInput, type GenerationOutput, type GenerationPorts } from "../generate";
 import { buildSegmentPlan } from "../segment-plan";
 import type { CopyPrompt, DjSegmentRow, Persona, VoiceEntry } from "../types";

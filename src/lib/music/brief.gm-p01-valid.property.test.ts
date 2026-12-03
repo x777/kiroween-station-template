@@ -1,10 +1,10 @@
 // Feature: generated-music, Property 1: Every planned track gets a valid, unique brief
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { testRules } from "@/lib/dj/testing/arbitraries";
-import { oracleHasTerm } from "@/lib/dj/testing/oracles";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
-import { committedContent } from "@/test/dj-content";
+import { testRules } from "@station/core/lib/dj/testing/arbitraries";
+import { oracleHasTerm } from "@station/core/lib/dj/testing/oracles";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
+import { committedContent } from "@station/core/test/dj-content";
 import { planTracks } from "./brief";
 import { EMPTY_CATALOG } from "./catalog";
 import { BLOCK_BPM, BPM_MAX, BPM_MIN } from "./constants";

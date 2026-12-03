@@ -1,12 +1,12 @@
 // Track briefs (generated-music Req 1): the LLM writes what each instrumental track is; anything it
 // gets wrong falls back to a deterministic template brief. Pure apart from the injected provider.
-import { termMatcher } from "../dj/copy-validator";
-import { bannedSummary } from "../dj/content-rules";
-import { STATION_NAME } from "../dj/constants";
-import type { ContentRules, Persona } from "../dj/types";
-import type { LlmProvider } from "../providers/llm/types";
-import { createRng, hashSeed } from "../scheduler/prng";
-import type { BlockId } from "../scheduler/types";
+import { termMatcher } from "@station/core/lib/dj/copy-validator";
+import { bannedSummary } from "@station/core/lib/dj/content-rules";
+import { STATION_NAME } from "@station/core/lib/dj/constants";
+import type { ContentRules, Persona } from "@station/core/lib/dj/types";
+import type { LlmProvider } from "@station/core/lib/providers/llm/types";
+import { createRng, hashSeed } from "@station/core/lib/scheduler/prng";
+import type { BlockId } from "@station/core/lib/scheduler/types";
 import {
   BLOCK_BPM,
   BPM_MAX,

@@ -1,12 +1,12 @@
 // Feature: retro-radio-ui, Property 12: Debug jump lands before the late-night start
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { parseBlockConfig } from "@/lib/scheduler/load-inputs";
-import { resolveBlockIntervals, utcDateOf, addDays } from "@/lib/scheduler/blocks";
-import { arbScheduleInputs } from "@/lib/scheduler/testing/arbitraries";
-import { DAY, lateWindow } from "@/lib/scheduler/testing/helpers";
-import type { BlockConfig } from "@/lib/scheduler/types";
-import { readJson } from "@/test/dj-content";
+import { parseBlockConfig } from "@station/core/lib/scheduler/load-inputs";
+import { resolveBlockIntervals, utcDateOf, addDays } from "@station/core/lib/scheduler/blocks";
+import { arbScheduleInputs } from "@station/core/lib/scheduler/testing/arbitraries";
+import { DAY, lateWindow } from "@station/core/lib/scheduler/testing/helpers";
+import type { BlockConfig } from "@station/core/lib/scheduler/types";
+import { readJson } from "@station/core/test/dj-content";
 import { DEBUG_JUMP_LEAD_MS } from "./constants";
 import { jumpOffset, nextLateNightStart } from "./debug-clock";
 import { NUM_RUNS } from "./testing/arbitraries";

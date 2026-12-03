@@ -1,7 +1,7 @@
 // Segment_Plan (Req 3.3, 3.4, 5.2 to 5.5). Deterministic given inputs and seed.
-import type { LicenseIndex } from "@/lib/licenses/types";
-import { createRng } from "@/lib/scheduler/prng";
-import type { BlockConfig, BlockId, Playlist } from "@/lib/scheduler/types";
+import type { LicenseIndex } from "../licenses/types";
+import { createRng } from "../scheduler/prng";
+import type { BlockConfig, BlockId, Playlist } from "../scheduler/types";
 import { catalogTracks, mentionsFor } from "./catalog";
 import type { Persona, PlannedKind, SegmentKind, SegmentPlanItem } from "./types";
 

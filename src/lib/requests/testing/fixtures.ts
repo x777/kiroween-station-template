@@ -1,8 +1,8 @@
 // A small hand-built base Schedule with the committed personas, for example tests.
-import { testRules } from "@/lib/dj/testing/arbitraries";
-import { indexManifest } from "@/lib/licenses/index-manifest";
-import type { LicenseRow } from "@/lib/licenses/types";
-import type { BlockConfig, Playlist, Schedule, ScheduleItem } from "@/lib/scheduler/types";
+import { testRules } from "@station/core/lib/dj/testing/arbitraries";
+import { indexManifest } from "@station/core/lib/licenses/index-manifest";
+import type { LicenseRow } from "@station/core/lib/licenses/types";
+import type { BlockConfig, Playlist, Schedule, ScheduleItem } from "@station/core/lib/scheduler/types";
 import { committedPersonas } from "./arbitraries";
 
 export const DAY = "2026-11-26";

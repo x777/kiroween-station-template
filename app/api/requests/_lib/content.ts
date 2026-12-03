@@ -1,14 +1,14 @@
 // Committed content for the Request_API, imported as JSON so it is bundled with the server build.
-import { buildContentRules, parseBannedTerms } from "@/lib/dj/content-rules";
-import { parsePersona } from "@/lib/dj/persona";
-import type { ContentRules, Persona } from "@/lib/dj/types";
-import { indexManifest } from "@/lib/licenses/index-manifest";
-import type { LicenseIndex } from "@/lib/licenses/types";
+import { buildContentRules, parseBannedTerms } from "@station/core/lib/dj/content-rules";
+import { parsePersona } from "@station/core/lib/dj/persona";
+import type { ContentRules, Persona } from "@station/core/lib/dj/types";
+import { indexManifest } from "@station/core/lib/licenses/index-manifest";
+import type { LicenseIndex } from "@station/core/lib/licenses/types";
 import { loadModerationRules, type ModerationRules } from "@/lib/requests/moderation";
-import { STATION_SEED } from "@/lib/scheduler/constants";
-import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "@/lib/scheduler/load-inputs";
-import type { BaseScheduleInputs } from "@/lib/scheduler/schedule-for-time";
-import type { BlockConfig, Playlist } from "@/lib/scheduler/types";
+import { STATION_SEED } from "@station/core/lib/scheduler/constants";
+import { parseBlockConfig, parseLicenseManifest, parsePlaylist, parseSegmentManifest } from "@station/core/lib/scheduler/load-inputs";
+import type { BaseScheduleInputs } from "@station/core/lib/scheduler/schedule-for-time";
+import type { BlockConfig, Playlist } from "@station/core/lib/scheduler/types";
 import licensesJson from "../../../../content/licenses.json";
 import bannedJson from "../../../../content/personas/banned-terms.json";
 import eveningJson from "../../../../content/personas/evening-host.json";

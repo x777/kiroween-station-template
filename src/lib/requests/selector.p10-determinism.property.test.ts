@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { NUM_RUNS } from "@/lib/scheduler/testing/helpers";
+import { NUM_RUNS } from "@station/core/lib/scheduler/testing/helpers";
 import { selectRequests } from "./selector";
 import { arbScheduleCase, selectorContext } from "./testing/arbitraries";
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createStationClock } from "@/lib/clock/station-clock";
+import { createStationClock } from "@station/core/lib/clock/station-clock";
 import { AIR_LOG_POLL_MS, DEAD_AIR_RETRY_MS, DEBUG_JUMP_LEAD_MS, JOINING_BOUND_MS, STATION_FREQUENCY_TENTHS, TICK_MS } from "@/lib/radio/constants";
 import { loadRadioContent } from "@/lib/radio/content";
 import { nextLateNightStart } from "@/lib/radio/debug-clock";
 import { EMPTY_AIR_LOG, assetUrl, programAt } from "@/lib/radio/program";
 import type { AirLog } from "@/lib/requests/types";
-import type { NowPlaying } from "@/lib/scheduler/types";
+import type { NowPlaying } from "@station/core/lib/scheduler/types";
 import { createStationSession, type AudioPort, type SessionView } from "./station-session";
 
 const { program } = loadRadioContent();

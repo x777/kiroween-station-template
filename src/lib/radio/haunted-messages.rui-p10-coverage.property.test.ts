@@ -1,7 +1,7 @@
 // Feature: retro-radio-ui, Property 10: Message coverage
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { readJson } from "@/test/dj-content";
+import { readJson } from "@station/core/test/dj-content";
 import { HAUNTED_MESSAGE_MAX } from "./constants";
 import { HAUNTED_CODES, hauntedMessage, hauntedText } from "./haunted-messages";
 import { NUM_RUNS } from "./testing/arbitraries";

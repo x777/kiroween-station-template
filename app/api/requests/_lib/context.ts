@@ -10,8 +10,8 @@ import { statusOf } from "@/lib/requests/status";
 import { createRequestStore, type RequestStore } from "@/lib/requests/store";
 import { listenerKeyOf, submitRequest } from "@/lib/requests/submit";
 import type { CryptoPort, RequestState } from "@/lib/requests/types";
-import { scheduleForStationTime } from "@/lib/scheduler/schedule-for-time";
-import type { Schedule } from "@/lib/scheduler/types";
+import { scheduleForStationTime } from "@station/core/lib/scheduler/schedule-for-time";
+import type { Schedule } from "@station/core/lib/scheduler/types";
 import { loadCommittedContent, type RequestContent } from "./content";
 import { createCryptoPort, resolveSalt } from "./crypto-port";
 

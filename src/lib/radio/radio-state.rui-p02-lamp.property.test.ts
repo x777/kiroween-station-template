@@ -1,7 +1,7 @@
 // Feature: retro-radio-ui, Property 2: Lamp matches state
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { DEAD_AIR_BOUND_MS } from "@/lib/scheduler/constants";
+import { DEAD_AIR_BOUND_MS } from "@station/core/lib/scheduler/constants";
 import { JOINING_BOUND_MS } from "./constants";
 import { deriveRadioState, lampOf } from "./radio-state";
 import { NUM_RUNS, arbSnapshot } from "./testing/arbitraries";

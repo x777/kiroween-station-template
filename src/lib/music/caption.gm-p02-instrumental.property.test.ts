@@ -1,8 +1,8 @@
 // Feature: generated-music, Property 2: The music model is only ever asked for instrumentals
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { testRules } from "@/lib/dj/testing/arbitraries";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
+import { testRules } from "@station/core/lib/dj/testing/arbitraries";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { planTracks, templateBrief } from "./brief";
 import { instrumentalLyrics, musicCaption } from "./caption";
 

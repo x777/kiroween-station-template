@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
 import { REQUEST_ID_BITS } from "@/lib/requests/constants";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { createCryptoPort } from "./crypto-port";
 
 describe("CryptoPort", () => {

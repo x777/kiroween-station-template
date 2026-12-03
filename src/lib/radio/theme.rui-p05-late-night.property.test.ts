@@ -2,8 +2,8 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { applyAirLog } from "@/lib/requests/overlay";
-import { resolvePlayback } from "@/lib/scheduler/resolve-playback";
-import { scheduleForStationTime } from "@/lib/scheduler/schedule-for-time";
+import { resolvePlayback } from "@station/core/lib/scheduler/resolve-playback";
+import { scheduleForStationTime } from "@station/core/lib/scheduler/schedule-for-time";
 import { programAt } from "./program";
 import { NUM_RUNS, arbProgramCase } from "./testing/arbitraries";
 import { themeFlag, themeName } from "./theme";

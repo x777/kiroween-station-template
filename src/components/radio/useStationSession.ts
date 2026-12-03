@@ -1,8 +1,8 @@
 "use client";
 // Wires the browser ports to a Station_Session. No logic beyond wiring.
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { createFetchServerTime } from "@/lib/clock/fetch-server-time";
-import { createStationClock } from "@/lib/clock/station-clock";
+import { createFetchServerTime } from "@station/core/lib/clock/fetch-server-time";
+import { createStationClock } from "@station/core/lib/clock/station-clock";
 import { loadRadioContent } from "@/lib/radio/content";
 import type { Tenths } from "@/lib/radio/dial";
 import type { AirLog } from "@/lib/requests/types";

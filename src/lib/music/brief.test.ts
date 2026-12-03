@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { committedContent } from "@/test/dj-content";
+import { committedContent } from "@station/core/test/dj-content";
 import { briefRequest, briefViolations, parseBrief, planTracks, templateBrief, trackIdFor } from "./brief";
 import { generatedMusicCredit } from "./credits";
 

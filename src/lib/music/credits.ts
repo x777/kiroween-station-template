@@ -1,6 +1,6 @@
 // On-air disclosure that the music is machine-generated (generated-music Req 7.1). MiniMax-Music3's
 // Acceptable Use Policy asks that machine-generated content in public be clearly disclosed.
-import type { LicenseManifest } from "../licenses/types";
+import type { LicenseManifest } from "@station/core/lib/licenses/types";
 import { MODEL_DISPLAY, isGeneratedFile } from "./catalog";
 
 /** Credit line when the manifest holds allowed generated music; undefined otherwise. */

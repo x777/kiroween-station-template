@@ -10,8 +10,5 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
     // No test may reach the network (ai-dj-tts Req 12.7, station-template Req 18.5).
     setupFiles: ["src/test/no-network.setup.ts"],
-    // The core holds no test until station-template task 2 moves the engine in. This is a root-only option, so
-    // it applies to a standalone run of this project; the root run passes on the root project's tests.
-    passWithNoTests: true,
   },
 });

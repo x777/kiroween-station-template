@@ -2,9 +2,9 @@
 // inputs, the Air_Log applied by the overlay, and the Playback_Resolver. Pure and total.
 import { applyAirLog, type OverlayContext } from "../requests/overlay";
 import type { AirLog } from "../requests/types";
-import { resolvePlayback } from "../scheduler/resolve-playback";
-import { scheduleForStationTime, type BaseScheduleInputs } from "../scheduler/schedule-for-time";
-import type { EpochMs, NowPlaying, ResolveContext, Schedule, ScheduleItem } from "../scheduler/types";
+import { resolvePlayback } from "@station/core/lib/scheduler/resolve-playback";
+import { scheduleForStationTime, type BaseScheduleInputs } from "@station/core/lib/scheduler/schedule-for-time";
+import type { EpochMs, NowPlaying, ResolveContext, Schedule, ScheduleItem } from "@station/core/lib/scheduler/types";
 import { DRIFT_TOLERANCE_MS } from "./constants";
 
 export interface ProgramContext {

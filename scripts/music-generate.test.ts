@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MockLlmProvider } from "../src/lib/providers/llm/mock";
+import { MockLlmProvider } from "@station/core/lib/providers/llm/mock";
 import { MockMusicProvider } from "../src/lib/providers/music/mock";
 import type { MusicProvider } from "../src/lib/providers/music/types";
 import { checkLicenses } from "./hooks/guards.mjs";

@@ -1,6 +1,6 @@
 // Independent reference for the now-playing text table (Property 3). Deliberately not shared with
 // the implementation: written from the design table, with its own safety checks.
-import type { NowPlaying, ScheduleItem } from "@/lib/scheduler/types";
+import type { NowPlaying, ScheduleItem } from "@station/core/lib/scheduler/types";
 
 const looksLikePath = (s: string) => ["public/", "/audio/", ".wav", ".mp3", ".json", "://"].some((f) => s.toLowerCase().includes(f));
 const hasLongNumber = (s: string) => /[0-9]{4}/.test(s);

@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { indexManifest } from "@/lib/licenses/index-manifest";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
+import { indexManifest } from "@station/core/lib/licenses/index-manifest";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { NETWORK_RATE_LIMIT_COUNT, RATE_LIMIT_COUNT, RATE_LIMIT_WINDOW_MS } from "./constants";
 import { emptyState } from "./store";
 import { submitRequest } from "./submit";

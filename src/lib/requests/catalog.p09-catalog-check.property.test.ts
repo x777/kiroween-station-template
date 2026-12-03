@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import { indexManifest } from "@/lib/licenses/index-manifest";
-import { NUM_RUNS, ok } from "@/lib/scheduler/testing/helpers";
+import { indexManifest } from "@station/core/lib/licenses/index-manifest";
+import { NUM_RUNS, ok } from "@station/core/lib/scheduler/testing/helpers";
 import { isRequestable, requestableTracks } from "./catalog";
 import { arbCatalogCase } from "./testing/arbitraries";
 
