@@ -2,27 +2,29 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
 
+// The station-template migration moves src/lib/** and src/components/** from the root app into the core package
+// (tasks 2 to 6), so every block below lists both homes and its rules follow a module when it moves.
+const CORE = "packages/station-core/";
+/** @param {string[]} globs repo-relative globs under the root app's src/ */
+const rootAndCore = (...globs) => globs.flatMap((glob) => [glob, `${CORE}${glob}`]);
+const SOURCE = "{ts,tsx,mts,js,mjs}";
+
+const PURE_PATHS = [
+  { name: "react", message: "src/lib must stay pure: no React." },
+  { name: "react-dom", message: "src/lib must stay pure: no React." },
+  { name: "next", message: "src/lib must stay pure: no Next.js." },
+];
+const PURE_PATTERNS = [{ group: ["next/*", "react/*", "react-dom/*"], message: "src/lib must stay pure." }];
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
   globalIgnores([".next/**", "out/**", "coverage/**", "next-env.d.ts", "kiro-logs/**"]),
   {
     // Broadcast logic stays pure: no React, Next.js or browser globals (Req 10.1, 10.2).
-    files: ["src/lib/**/*.{ts,tsx,mts,js,mjs}"],
+    files: rootAndCore(`src/lib/**/*.${SOURCE}`),
     rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            { name: "react", message: "src/lib must stay pure: no React." },
-            { name: "react-dom", message: "src/lib must stay pure: no React." },
-            { name: "next", message: "src/lib must stay pure: no Next.js." },
-          ],
-          patterns: [
-            { group: ["next/*", "react/*", "react-dom/*"], message: "src/lib must stay pure." },
-          ],
-        },
-      ],
+      "no-restricted-imports": ["error", { paths: PURE_PATHS, patterns: PURE_PATTERNS }],
       "no-restricted-globals": [
         "error",
         ...["window", "document", "navigator", "localStorage", "sessionStorage", "speechSynthesis", "Audio"].map(
@@ -33,23 +35,19 @@ export default defineConfig([
   },
   {
     // DJ logic and provider interfaces also stay free of file and process access (ai-dj-tts Req 10.6, 12.5).
-    files: ["src/lib/dj/**/*.{ts,tsx,mts,js,mjs}", "src/lib/music/**/*.{ts,tsx,mts,js,mjs}", "src/lib/providers/**/types.ts"],
+    files: rootAndCore(`src/lib/dj/**/*.${SOURCE}`, `src/lib/music/**/*.${SOURCE}`, "src/lib/providers/**/types.ts"),
     rules: {
       "no-restricted-imports": [
         "error",
         {
           paths: [
-            { name: "react", message: "src/lib must stay pure: no React." },
-            { name: "react-dom", message: "src/lib must stay pure: no React." },
-            { name: "next", message: "src/lib must stay pure: no Next.js." },
+            ...PURE_PATHS,
             ...["node:fs", "fs", "node:fs/promises", "fs/promises", "node:child_process", "child_process"].map((name) => ({
               name,
               message: "src/lib/dj and provider interfaces must not touch files or processes; inject ports instead.",
             })),
           ],
-          patterns: [
-            { group: ["next/*", "react/*", "react-dom/*"], message: "src/lib must stay pure." },
-          ],
+          patterns: PURE_PATTERNS,
         },
       ],
     },
@@ -57,15 +55,13 @@ export default defineConfig([
   {
     // Request logic stays pure: no crypto, files, providers, React or Next.js (listener-requests Req 10.6, 10.7).
     // Hashing and ids come through an injected CryptoPort.
-    files: ["src/lib/requests/**/*.{ts,tsx,mts,js,mjs}"],
+    files: rootAndCore(`src/lib/requests/**/*.${SOURCE}`),
     rules: {
       "no-restricted-imports": [
         "error",
         {
           paths: [
-            { name: "react", message: "src/lib must stay pure: no React." },
-            { name: "react-dom", message: "src/lib must stay pure: no React." },
-            { name: "next", message: "src/lib must stay pure: no Next.js." },
+            ...PURE_PATHS,
             ...["node:crypto", "crypto"].map((name) => ({
               name,
               message: "src/lib/requests must not use crypto directly; inject a CryptoPort.",
@@ -76,9 +72,11 @@ export default defineConfig([
             })),
           ],
           patterns: [
-            { group: ["next/*", "react/*", "react-dom/*"], message: "src/lib must stay pure." },
+            ...PURE_PATTERNS,
             {
-              group: ["@/lib/providers", "@/lib/providers/*", "**/lib/providers", "**/lib/providers/*"],
+              // Any path to the providers folder: the app alias (@/lib/providers/...), a path through lib/
+              // (@station/core/lib/providers/...) or a relative path inside the core (../providers/...).
+              group: ["**/providers", "**/providers/*"],
               message: "No LLM/TTS provider while serving a request (listener-requests Req 10.6).",
             },
           ],
@@ -88,7 +86,7 @@ export default defineConfig([
   },
   {
     // UI never constructs or calls LLM/TTS providers (ai-dj-tts Req 12.4).
-    files: ["app/**/*.{ts,tsx,mts,js,mjs}", "src/components/**/*.{ts,tsx,mts,js,mjs}"],
+    files: [`app/**/*.${SOURCE}`, ...rootAndCore(`src/components/**/*.${SOURCE}`)],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -97,6 +95,25 @@ export default defineConfig([
             {
               group: ["@/lib/providers", "@/lib/providers/*", "**/lib/providers", "**/lib/providers/*"],
               message: "UI must not import LLM/TTS providers (no provider calls while serving listeners).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The core reaches its own modules through relative paths, never an app's @/* alias, which would resolve
+    // against the importing app's src/ (station-template Req 1.5). A separate rule from the purity blocks'
+    // no-restricted-imports: ESLint replaces a rule's options per matching block, so one rule could not hold both.
+    files: [`${CORE}**/*.${SOURCE}`],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/*"],
+              message: "packages/station-core must not use the app alias @/*; import core modules through a relative path.",
             },
           ],
         },

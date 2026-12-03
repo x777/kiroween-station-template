@@ -37,37 +37,37 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.3, 17.4_
 
-- [ ] 1. npm workspaces and an empty `@station/core` package
-  - [ ] 1.1 Declare the workspaces and the core package
+- [x] 1. npm workspaces and an empty `@station/core` package
+  - [x] 1.1 Declare the workspaces and the core package
     - Root `package.json`: `"workspaces": ["packages/*", "apps/*"]`, plus `"@station/core": "*"` as a dependency while the app lives at the root
     - `packages/station-core/package.json`: `@station/core`, private, `type: module`; exports `./lib/*`, `./components/*`, `./config` and `./test/*` as TypeScript source; next, react and react-dom as `peerDependencies`
     - `packages/station-core/src/index.ts` (`export {}`) so `tsc` has an input; `npm install` updates `package-lock.json`
     - _Requirements: 1.1, 1.2_
-  - [ ] 1.2 Share the TypeScript settings
+  - [x] 1.2 Share the TypeScript settings
     - `tsconfig.base.json` holds the shared strict options; the root `tsconfig.json` extends it and excludes `packages/**` and `apps/**`; `packages/station-core/tsconfig.json` extends `../../tsconfig.base.json` and has no `@/*` path
     - `typecheck` runs `tsc --noEmit` for the root and for every member
     - _Requirements: 1.5, 1.7_
-  - [ ] 1.3 Run root and core Vitest projects with the shared no-network setup
+  - [x] 1.3 Run root and core Vitest projects with the shared no-network setup
     - `git mv src/test/no-network.setup.ts packages/station-core/src/test/` (a setup file, not a baseline test)
     - Root `vitest.config.mts`: `test.projects` with the root project (today's `include` and `@` alias) and the core project (`packages/station-core/src/**` and `packages/station-core/scripts/**` tests), both loading the moved setup file; the JSON report from 0.1 stays
     - `packages/station-core/vitest.config.mts` sets `passWithNoTests` until task 2
     - _Requirements: 1.7, 18.5_
-  - [ ] 1.4 Lint both prefixes and ban `@/*` inside the core
+  - [x] 1.4 Lint both prefixes and ban `@/*` inside the core
     - Every block of `eslint.config.mjs` lists the `src/…` and the `packages/station-core/src/…` globs, so the purity rules follow a module when it moves
     - `@/*` imports fail under `packages/station-core/**`
     - _Requirements: 1.5, 2.4_
-  - [ ] 1.5 Let every guard scan both prefixes
+  - [x] 1.5 Let every guard scan both prefixes
     - `run-guards.mjs` also reads `packages/station-core/src` and `packages/station-core/scripts`; the path predicates in `guards.mjs` accept `src/…`, `app/…` and `packages/station-core/src/…`, so tasks 2 to 6 need no lint or guard edit
     - `guards.mjs` exports each guard's scan folders; `scripts/hooks/guards.test.ts` stays green
     - _Requirements: 1.4, 2.4_
-  - [ ] 1.6 Write `scripts/hooks/guard-reach.test.ts`
+  - [x] 1.6 Write `scripts/hooks/guard-reach.test.ts`
     - Every guard reads at least one file from each folder it covers, wherever that folder lives, so a later move cannot leave a guard passing on nothing
     - _Requirements: 1.4, 2.4_
-  - [ ] 1.7 Transpile the core in the root app and build every member
+  - [x] 1.7 Transpile the core in the root app and build every member
     - Root `next.config.ts`: `transpilePackages: ["@station/core"]`
     - `build` runs `next build` for the root app, then `npm run build --workspaces --if-present`
     - _Requirements: 1.7, 17.2_
-  - [ ] 1.8 Gate R green: npm run check (including test:baseline and the build of every existing app)
+  - [x] 1.8 Gate R green: npm run check (including test:baseline and the build of every existing app)
     - `moves.json` is still empty
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.1, 17.2, 17.4_

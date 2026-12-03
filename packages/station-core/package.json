@@ -1,0 +1,23 @@
+{
+  "name": "@station/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Station-neutral core of the station template: clock, scheduler, DJ, requests, music pipeline, radio model and UI. Ships TypeScript source; each app compiles it through transpilePackages.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./lib/*": "./src/lib/*.ts",
+    "./components/*": "./src/components/*.tsx",
+    "./config": "./src/lib/config/index.ts",
+    "./test/*": "./src/test/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "next": "^16",
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

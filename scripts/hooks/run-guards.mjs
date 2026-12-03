@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// Usage: node scripts/hooks/run-guards.mjs [license|gitignore|dj|requests|all]
+// Usage: node scripts/hooks/run-guards.mjs [license|gitignore|dj|requests|radio|all]
 // Exit code 0 = OK, 1 = problems found (printed to stderr).
-// Used by Kiro hooks in .kiro/hooks/ and by `npm run guards`.
+// Used by Kiro hooks in .kiro/hooks/ and by `npm run guards`. The folders each guard reads come from
+// GUARD_SCAN_FOLDERS in guards.mjs, which covers the root app and packages/station-core.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  GUARD_SCAN_FOLDERS,
   KIRO_PROBE_PATHS,
+  LICENSE_MANIFEST,
   checkDjPurity,
   checkEnvVars,
   checkGitignoreKeepsKiro,
@@ -19,12 +22,12 @@ import {
   checkRequestPurity,
   checkUiProviderImports,
   isMediaFile,
+  isScannedSource,
   toPosix,
 } from "./guards.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const MEDIA_ROOT = join(root, "public", "audio");
-const MANIFEST = join(root, "content", "licenses.json");
+const MANIFEST = join(root, LICENSE_MANIFEST);
 
 /** @param {string} dir @returns {string[]} */
 function walk(dir) {
@@ -36,17 +39,18 @@ function walk(dir) {
 }
 
 function licenseGuard() {
-  const media = walk(MEDIA_ROOT)
+  const media = GUARD_SCAN_FOLDERS.license
+    .flatMap((dir) => walk(join(root, dir)))
     .map((f) => toPosix(relative(root, f)))
     .filter(isMediaFile);
   if (!existsSync(MANIFEST)) {
-    return media.length ? ["content/licenses.json is missing but media files exist"] : [];
+    return media.length ? [`${LICENSE_MANIFEST} is missing but media files exist`] : [];
   }
   let manifest;
   try {
     manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
   } catch (err) {
-    return [`content/licenses.json is not valid JSON: ${/** @type {Error} */ (err).message}`];
+    return [`${LICENSE_MANIFEST} is not valid JSON: ${/** @type {Error} */ (err).message}`];
   }
   return checkLicenses(media, manifest);
 }
@@ -71,32 +75,33 @@ function gitignoreGuard() {
   return problems;
 }
 
-/** Source files under the given top-level folders, as { path, text }. */
+/** Source files under the given repo-relative folders, as { path, text }. */
+/** @param {...string} dirs */
 function sources(...dirs) {
   return dirs
     .flatMap((d) => walk(join(root, d)))
     .map((f) => toPosix(relative(root, f)))
-    .filter((p) => /\.(ts|tsx|mts|js|mjs)$/.test(p) && !p.includes("node_modules/"))
+    .filter(isScannedSource)
     .map((p) => ({ path: p, text: readFileSync(join(root, p), "utf8") }));
 }
 
 function djGuard() {
-  const files = sources("src", "app", "scripts");
+  const files = sources(...GUARD_SCAN_FOLDERS.dj);
   const envPath = join(root, ".env.example");
   const envExample = existsSync(envPath) ? readFileSync(envPath, "utf8") : "";
   return [...checkDjPurity(files), ...checkUiProviderImports(files), ...checkProviderConstruction(files), ...checkEnvVars(files, envExample)];
 }
 
 function requestsGuard() {
-  const files = sources("src", "app");
+  const files = sources(...GUARD_SCAN_FOLDERS.requests);
   const envPath = join(root, ".env.example");
   const envExample = existsSync(envPath) ? readFileSync(envPath, "utf8") : "";
   return [...checkRequestPurity(files), ...checkRequestApiImports(files), ...checkRequestEnv(files, envExample)];
 }
 
-/** Radio_Model purity; UI provider imports (src/components/radio, app/page.tsx) are covered by djGuard. */
+/** Radio_Model purity; UI provider imports (components, app/page.tsx) are covered by djGuard. */
 function radioGuard() {
-  return checkRadioPurity(sources("src"));
+  return checkRadioPurity(sources(...GUARD_SCAN_FOLDERS.radio));
 }
 
 const mode = process.argv[2] ?? "all";

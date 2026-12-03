@@ -8,12 +8,16 @@
   "engines": {
     "node": ">=20.9.0"
   },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && npm run build --workspaces --if-present",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:baseline": "node scripts/test-baseline/verify.mjs",
     "guards": "node scripts/hooks/run-guards.mjs all",
@@ -23,6 +27,7 @@
     "music:generate": "tsx scripts/music-generate.ts"
   },
   "dependencies": {
+    "@station/core": "*",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

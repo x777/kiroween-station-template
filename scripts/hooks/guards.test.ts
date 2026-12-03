@@ -1,6 +1,8 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  GUARD_SCAN_FOLDERS,
+  PROVIDER_FACTORY_FILES,
   checkDjPurity,
   checkEnvVars,
   checkGitignoreKeepsKiro,
@@ -12,6 +14,7 @@ import {
   checkRequestPurity,
   checkUiProviderImports,
   isIgnored,
+  sourcePath,
 } from "./guards.mjs";
 
 const cc0Music = {
@@ -154,5 +157,74 @@ describe("retro-radio-ui guards", () => {
   it("checkUiProviderImports covers src/components/radio and app/page.tsx", () => {
     expect(checkUiProviderImports([f("src/components/radio/station-session.ts", 'import { createTtsProvider } from "@/lib/providers/tts/factory";')]).length).toBe(1);
     expect(checkUiProviderImports([f("app/page.tsx", 'import { programAt } from "@/lib/radio/program";')])).toEqual([]);
+  });
+});
+
+// station-template task 1.5 (Req 1.4, 2.4): tasks 2 to 6 move src/lib/** and src/components/** into
+// packages/station-core with relative imports, and task 5 moves the generation scripts, so every guard must
+// read the core's copy of a folder the way it reads the root app's copy.
+describe("station-template: guards read the root app and packages/station-core alike", () => {
+  const f = (path: string, text: string) => ({ path, text });
+  const CORE = "packages/station-core/";
+
+  it("scans both homes of the moved code", () => {
+    expect(GUARD_SCAN_FOLDERS.dj).toEqual(expect.arrayContaining(["src", "app", "scripts", `${CORE}src`, `${CORE}scripts`]));
+    expect(GUARD_SCAN_FOLDERS.requests).toEqual(expect.arrayContaining(["src", "app", `${CORE}src`]));
+    expect(GUARD_SCAN_FOLDERS.radio).toEqual(expect.arrayContaining(["src", `${CORE}src`]));
+    expect(GUARD_SCAN_FOLDERS.license).toEqual(["public/audio"]);
+  });
+
+  it("sourcePath strips either source root and leaves other paths out", () => {
+    expect(sourcePath("src/lib/dj/persona.ts")).toBe("lib/dj/persona.ts");
+    expect(sourcePath(`${CORE}src/lib/dj/persona.ts`)).toBe("lib/dj/persona.ts");
+    expect(sourcePath("app/page.tsx")).toBeUndefined();
+    expect(sourcePath(`${CORE}scripts/dj-generate.ts`)).toBeUndefined();
+  });
+
+  it("the purity checks flag the same imports and globals in the core's lib", () => {
+    expect(checkDjPurity([f(`${CORE}src/lib/dj/a.ts`, 'import { readFileSync } from "node:fs";')]).join()).toContain("node:fs");
+    expect(checkDjPurity([f(`${CORE}src/lib/music/a.ts`, "const s = window.speechSynthesis;")]).join()).toContain("window");
+    expect(checkDjPurity([f(`${CORE}src/lib/providers/llm/types.ts`, 'import React from "react";')]).join()).toContain("react");
+    expect(checkDjPurity([f(`${CORE}src/lib/providers/tts/piper.ts`, 'import { spawn } from "node:child_process";')])).toEqual([]);
+    for (const spec of ["node:crypto", "node:fs", "react", "next/server"]) {
+      expect(checkRequestPurity([f(`${CORE}src/lib/requests/a.ts`, `import x from "${spec}";`)]).join()).toContain(spec);
+    }
+    expect(checkRadioPurity([f(`${CORE}src/lib/radio/a.ts`, "localStorage.getItem('k');")]).length).toBe(1);
+    expect(checkRadioPurity([f(`${CORE}src/lib/radio/a.ts`, 'import { DEAD_AIR_BOUND_MS } from "../scheduler/constants";')])).toEqual([]);
+  });
+
+  it("a relative import of the providers from inside the core's lib is a provider import", () => {
+    for (const spec of ["../providers/llm/factory", "../../providers/tts/mock", "./providers/music/factory", "../providers"]) {
+      expect(checkRequestPurity([f(`${CORE}src/lib/requests/server/a.ts`, `import x from "${spec}";`)]).join()).toContain(spec);
+      expect(checkRadioPurity([f(`${CORE}src/lib/radio/a.ts`, `import x from "${spec}";`)]).join()).toContain(spec);
+    }
+    expect(checkRequestPurity([f(`${CORE}src/lib/requests/a.ts`, 'import { catalogTracks } from "../dj/catalog";')])).toEqual([]);
+  });
+
+  it("the UI and Request_API checks catch providers through @station/core and from the core's components", () => {
+    expect(checkUiProviderImports([f(`${CORE}src/components/radio/a.ts`, 'import x from "../../lib/providers/tts/mock";')]).length).toBe(1);
+    expect(checkUiProviderImports([f("app/page.tsx", 'import { createLlmProvider } from "@station/core/lib/providers/llm/factory";')]).length).toBe(1);
+    expect(checkUiProviderImports([f(`${CORE}src/components/radio/b.ts`, 'import { speechStartAt } from "../../lib/dj/speech-offset";')])).toEqual([]);
+    expect(checkRequestApiImports([f("app/api/requests/route.ts", 'import x from "@station/core/lib/providers/tts/factory";')]).length).toBe(1);
+    expect(checkRequestApiImports([f("app/api/requests/route.ts", 'import { submitRequest } from "@station/core/lib/requests/submit";')])).toEqual([]);
+  });
+
+  it("the core's factories, tests, testing/ helpers and src/test/ are exempt like their root copies", () => {
+    expect(PROVIDER_FACTORY_FILES).toEqual(expect.arrayContaining(["src/lib/providers/llm/factory.ts", `${CORE}src/lib/providers/llm/factory.ts`]));
+    expect(checkProviderConstruction([f(`${CORE}src/lib/providers/tts/factory.ts`, "return new PiperTtsProvider(cfg);")])).toEqual([]);
+    expect(checkProviderConstruction([f(`${CORE}src/test/dj-content.ts`, "new MockLlmProvider()")])).toEqual([]);
+    expect(checkProviderConstruction([f(`${CORE}src/lib/dj/generate.test.ts`, "new MockLlmProvider()")])).toEqual([]);
+    expect(checkProviderConstruction([f(`${CORE}src/lib/dj/generate.ts`, "new MockLlmProvider()")]).length).toBe(1);
+    expect(checkProviderConstruction([f(`${CORE}scripts/dj-generate.ts`, "const tts = new PiperTtsProvider(cfg);")]).length).toBe(1);
+    expect(checkRadioPurity([f(`${CORE}src/lib/radio/testing/fakes.ts`, "window.alert('x');")])).toEqual([]);
+  });
+
+  it("checkEnvVars and checkRequestEnv read the core's providers, scripts and request code", () => {
+    const example = "LLM_PROVIDER=mock\nREQUESTS_HASH_SALT=\nREQUEST_STORE=memory\n";
+    expect(checkEnvVars([f(`${CORE}scripts/dj-generate.ts`, "process.env.SECRET_THING")], example).join()).toContain("SECRET_THING");
+    expect(checkEnvVars([f(`${CORE}src/lib/providers/llm/factory.ts`, 'const k = ["GROQ_MODEL"];')], example).join()).toContain("GROQ_MODEL");
+    expect(checkEnvVars([f(`${CORE}src/lib/providers/llm/x.ts`, "env.NEXT_PUBLIC_GROQ_KEY")], "NEXT_PUBLIC_GROQ_KEY=\n").join()).toContain("NEXT_PUBLIC_");
+    expect(checkEnvVars([f(`${CORE}scripts/dj-generate.test.ts`, "process.env.SECRET_THING")], example)).toEqual([]);
+    expect(checkRequestEnv([f(`${CORE}src/lib/requests/x.ts`, "process.env.NEXT_PUBLIC_REQUESTS_HASH_SALT")], example).join()).toContain("NEXT_PUBLIC_");
   });
 });
