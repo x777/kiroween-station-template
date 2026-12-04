@@ -46,9 +46,9 @@ export default defineStation({
       themeName: "daylight",
       showLabel: "Deep Focus: less talk, more flow",
       beds: FOCUS_BEDS,
-      playlistRules: { allowDjSlots: true, minTrackGapForDj: 6 },
+      playlistRules: { allowDjSlots: true, minTrackGapForDj: 2 },
       segmentKinds: ["station-ident", "request-read"],
-      requestCadence: 2,
+      requestCadence: 24,
     },
     {
       id: "lunch-and-learn",
