@@ -8,7 +8,16 @@ import { envExampleNames } from "./hooks/guards.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
-const RUNTIME = ["REQUESTS_HASH_SALT", "REQUEST_STORE", "NEXT_PUBLIC_DEBUG_CLOCK"];
+const RUNTIME = [
+  "REQUESTS_HASH_SALT",
+  "REQUEST_STORE",
+  "KV_REST_API_URL",
+  "KV_REST_API_TOKEN",
+  "UPSTASH_REDIS_REST_URL",
+  "UPSTASH_REDIS_REST_TOKEN",
+  "REQUEST_STORE_PREFIX",
+  "NEXT_PUBLIC_DEBUG_CLOCK",
+];
 
 describe(".env.example", () => {
   it("of the root lists the generation variables and no runtime variable", () => {

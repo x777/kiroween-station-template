@@ -20,5 +20,8 @@
     "next": "^16",
     "react": "^19",
     "react-dom": "^19"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1"
   }
 }

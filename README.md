@@ -118,8 +118,20 @@ These variables go in `apps/<station>/.env.local`. All are optional:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `REQUESTS_HASH_SALT` | random per process | Salt for the hashes of listener tokens and addresses. Set a long random value in production, or rate limits reset on restart. |
-| `REQUEST_STORE` | `memory` | Where requests are kept. Only the in-memory store exists so far. |
+| `REQUEST_STORE` | `memory` | Where requests are kept: `memory`, or `upstash` for [Upstash Redis](#persistent-requests-with-upstash-redis). |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | none | Upstash credentials, as the Vercel integration names them. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work. |
+| `REQUEST_STORE_PREFIX` | `station` | Key namespace in Upstash. Stations that share one database each need their own. |
 | `NEXT_PUBLIC_DEBUG_CLOCK` | `false` | `true` shows a preview control that jumps to just before the station's night programme, for a demo. |
+
+### Persistent requests with Upstash Redis
+
+The in-memory store is the default, and it suits one long-running server. On a serverless host such as Vercel, each instance has its own memory, so requests get lost between instances and on every restart. Upstash Redis fixes that, because every instance shares one copy:
+
+1. In the Vercel Marketplace, create a free Upstash Redis database and connect it to the station's project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. In the project's environment variables, set `REQUEST_STORE=upstash`, and set `REQUESTS_HASH_SALT` to a long random value. Without a shared salt, one instance cannot recognise a listener that another one served.
+3. Redeploy.
+
+If the credentials are missing, the station logs a warning and falls back to the in-memory store. If Upstash is down, requests fail until it is back.
 
 ## Deploy
 
