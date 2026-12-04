@@ -705,6 +705,10 @@ button:disabled {
   background: var(--radio-surface);
 }
 
+.slip select option:disabled {
+  color: var(--radio-muted);
+}
+
 .slip textarea {
   resize: vertical;
 }

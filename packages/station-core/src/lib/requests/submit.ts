@@ -1,8 +1,8 @@
 // Submission pipeline (Req 1, 2, 3, 4). Pure: state in, state out; time, keys and ids are injected.
 // The limits are the station's Request_Rules (station-template task 9.14), today's by default.
 import type { LicenseIndex } from "../licenses/types";
-import type { Playlist } from "../scheduler/types";
-import { isRequestable } from "./catalog";
+import type { BlockConfig, Playlist } from "../scheduler/types";
+import { blockOnAir, blocksAiring, isRequestable, type ShowLabels } from "./catalog";
 import { LISTENER_TOKEN_MAX, LISTENER_TOKEN_MIN, MAX_BODY_BYTES, REQUEST_ID_BITS } from "./constants";
 import { moderate, type ModerationRules } from "./moderation";
 import { recordSubmission, withinRateLimit } from "./rate-limit";
@@ -20,6 +20,10 @@ export interface SubmitContext {
   moderation: ModerationRules;
   playlist: Playlist;
   licenses: LicenseIndex;
+  /** The station's blocks: a request must name a track of the block on air at `stationTime`. */
+  blockConfig: BlockConfig;
+  /** Show labels by block id, to name the show an off_block track airs in. */
+  showLabels?: ShowLabels;
 }
 
 export type ParsedSubmission =
@@ -70,7 +74,7 @@ function activeCount(state: RequestState, t: number, rules: RequestRules, listen
 }
 
 /**
- * Validate, rate-limit, one-active-request check, moderate, catalog check, queue capacity,
+ * Validate, rate-limit, one-active-request check, moderate, catalog check, current-block check, queue capacity,
  * then store a `queued` record. A rejected submission is stored as a `rejected` record only
  * when a Listener_Token was present (Req 1.5). The raw token and address never enter state.
  */
@@ -84,8 +88,8 @@ export function submitRequest(
   const parsed = parseSubmission(rawBody);
   const networkKey = networkKeyOf(ctx.crypto, ctx.networkAddress);
 
-  const reject = (s: RequestState, reason: RejectReason, token: string | undefined, trackFile: string) => {
-    const response: SubmitResponse = { status: "rejected", reason, reasonText: REJECT_REASON_TEXT[reason] };
+  const reject = (s: RequestState, reason: RejectReason, token: string | undefined, trackFile: string, airsIn?: string) => {
+    const response: SubmitResponse = { status: "rejected", reason, reasonText: REJECT_REASON_TEXT[reason], ...(airsIn ? { airsIn } : {}) };
     if (!token) return { state: s, response };
     const record: RequestRecord2 = {
       requestId: ctx.crypto.randomId(REQUEST_ID_BITS),
@@ -112,6 +116,13 @@ export function submitRequest(
   const mod = moderate(sub.displayName, sub.dedication, ctx.moderation, rules);
   if (!mod.ok) return reject(counted, mod.reason, sub.listenerToken, sub.trackFile);
   if (!isRequestable(sub.trackFile, ctx.playlist, ctx.licenses)) return reject(counted, "not_in_catalog", sub.listenerToken, sub.trackFile);
+  // Only slots of the track's own blocks can air it, so a request sent during another block would wait and expire.
+  const airing = blocksAiring(sub.trackFile, ctx.playlist, ctx.licenses);
+  const current = blockOnAir(t, ctx.blockConfig);
+  if (current === undefined || !airing.includes(current)) {
+    const labelled = airing.find((b) => ctx.showLabels && Object.hasOwn(ctx.showLabels, b));
+    return reject(counted, "off_block", sub.listenerToken, sub.trackFile, labelled !== undefined ? ctx.showLabels![labelled] : undefined);
+  }
   if (activeCount(counted, t, rules) >= rules.queueCapacity) return reject(counted, "queue_full", sub.listenerToken, sub.trackFile);
 
   const record: RequestRecord2 = {

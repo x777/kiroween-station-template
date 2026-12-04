@@ -44,6 +44,17 @@ describe("createRequestHandlers serves the content it is given", () => {
     expect(await banned.json()).toMatchObject({ status: "rejected", reason: "name_disallowed" });
   });
 
+  it("rejects a track of another block with off_block and that block's show, and lists each track's shows", async () => {
+    const LATE = START + 3.5 * 3_600_000;
+    const content = { ...fixtureContent(), showLabels: { evening: "Evenings with Ada" } };
+    const h = createRequestHandlers({ content, env: {}, now: () => LATE, log: () => {}, store: new MemoryStore(), crypto: new StubCrypto() });
+    const res = await h.submit(post(submission(TRACK_A)));
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({ status: "rejected", reason: "off_block", airsIn: "Evenings with Ada" });
+    const { tracks } = (await h.catalog().json()) as { tracks: { airsIn: unknown }[] };
+    expect(tracks.map((t) => t.airsIn)).toEqual([[{ blockId: "evening", showLabel: "Evenings with Ada" }], [{ blockId: "evening", showLabel: "Evenings with Ada" }]]);
+  });
+
   it("answers a status request with the title and artist from that content's licences", async () => {
     const h = handlers();
     const { requestId } = (await (await h.submit(post(submission(TRACK_A)))).json()) as { requestId: string };

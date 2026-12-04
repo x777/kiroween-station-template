@@ -1,17 +1,27 @@
 import { describe, expect, it } from "vitest";
 import * as C from "./constants";
-import { REJECT_REASONS, REJECT_REASON_TEXT, isRejectReason } from "./reject-reason";
+import { REJECT_REASONS, REJECT_REASON_TEXT, isRejectReason, rejectReasonText } from "./reject-reason";
 
 const BLAME = ["you failed", "your fault", "invalid", "error", "illegal", "wrong", "bad request", "forbidden", "denied", "you broke"];
 
 describe("Reject_Reason_Vocabulary (Req 5.11)", () => {
   it("has the eleven documented codes", () => {
-    expect([...REJECT_REASONS].sort()).toEqual(
+    expect(REJECT_REASONS.filter((r) => r !== "off_block").sort()).toEqual(
       [
         "malformed_request", "name_missing", "name_too_long", "name_disallowed", "message_too_long",
         "message_disallowed", "not_in_catalog", "rate_limited", "queue_full", "expired", "read_failed",
       ].sort(),
     );
+  });
+
+  it("adds off_block, which names the show a record airs in when it is known", () => {
+    expect(REJECT_REASONS).toContain("off_block");
+    expect(new Set(REJECT_REASONS).size).toBe(REJECT_REASONS.length);
+    expect(rejectReasonText("off_block")).toBe(REJECT_REASON_TEXT.off_block);
+    expect(rejectReasonText("off_block", "Afternoons with Ada")).toBe(
+      "That record belongs to another programme. It airs in Afternoons with Ada. Pick one from the current show.",
+    );
+    expect(rejectReasonText("queue_full", "Afternoons with Ada")).toBe(REJECT_REASON_TEXT.queue_full);
   });
 
   it.each(REJECT_REASONS)("%s has non-empty, blame-free station text", (code) => {

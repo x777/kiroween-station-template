@@ -1,7 +1,6 @@
 // Request_Selector (Req 6). Pure and deterministic: no RNG, no ambient time (Req 6.9).
 // The lead time, the TTL and the request cadence are the station's Request_Rules (station-template task 9.14): with a
 // cadence, each block occurrence airs at most that many request reads; without one the reads are unbounded, as before.
-import { catalogTracks } from "../dj/catalog";
 import { composeRequestRead } from "../dj/request-read";
 import type { ContentRules, Persona } from "../dj/types";
 import type { LicenseIndex } from "../licenses/types";
@@ -9,7 +8,7 @@ import { handOffBlockIds, normalizeBlocks } from "../scheduler/block-grid";
 import { findBlock } from "../scheduler/blocks";
 import type { BlockConfig, BlockId, Playlist, Schedule, ScheduleItem } from "../scheduler/types";
 import { DAY_MS } from "../scheduler/utc-day";
-import { isRequestable } from "./catalog";
+import { catalogTrackDuration, isRequestable } from "./catalog";
 import { planSplice, fillAssetsFor, type FillAsset } from "./splice";
 import type { RejectReason } from "./reject-reason";
 import { DEFAULT_REQUEST_RULES, cadenceFor, type RequestRules } from "./rules";
@@ -42,13 +41,6 @@ const DEFAULT_MIN_GAP = 2;
 export function minTrackGap(blockConfig: BlockConfig, blockId: BlockId): number {
   const g = findBlock(blockConfig, blockId)?.playlistRules?.minTrackGapForDj;
   return Number.isInteger(g) && g! >= 0 ? g! : DEFAULT_MIN_GAP;
-}
-
-/** Playlist duration of a Catalog_Track in a block, or undefined when it is not one. */
-export function catalogTrackDuration(file: string, blockId: BlockId, playlist: Playlist, licenses: LicenseIndex): number | undefined {
-  if (!catalogTracks(blockId, playlist, licenses).some((t) => t.file === file)) return undefined;
-  const entry = playlist.entries.find((e) => e && e.file === file && e.blockId === blockId);
-  return entry && Number.isInteger(entry.durationMs) && entry.durationMs > 0 ? entry.durationMs : undefined;
 }
 
 /** Index of the base music item that starts at `ms`, or -1. */

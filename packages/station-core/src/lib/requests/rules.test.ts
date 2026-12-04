@@ -106,7 +106,7 @@ describe("the pure request functions read the rules", () => {
 
   it("submission rejects once the station's queue is full", () => {
     const crypto = new StubCrypto();
-    const ctx = { stationTime: START, crypto, networkAddress: "10.0.0.1", moderation: { terms: [], patterns: [] }, playlist, licenses };
+    const ctx = { stationTime: START, crypto, networkAddress: "10.0.0.1", moderation: { terms: [], patterns: [] }, playlist, licenses, blockConfig };
     const body = (n: number) => JSON.stringify({ trackFile: TRACK_A, displayName: "Ada", listenerToken: `listener-token-${n}-abcdefgh` });
     const one = rules({ queueCapacity: 1 });
     const first = submitRequest(emptyState(), body(1), ctx, one);

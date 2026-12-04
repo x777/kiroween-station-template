@@ -7,7 +7,7 @@ import { isActive } from "./status";
 import { emptyState } from "./store";
 import { submitRequest } from "./submit";
 import { StubCrypto } from "./testing/crypto-stub";
-import { START, TRACK_A, TRACK_B, baseSchedule, licenses, playlist, selectorCtx } from "./testing/fixtures";
+import { START, TRACK_A, TRACK_B, baseSchedule, eveningAllDay, licenses, playlist, selectorCtx } from "./testing/fixtures";
 import type { RequestState } from "./types";
 
 const arbStep = fc.oneof(
@@ -39,7 +39,7 @@ describe("queue capacity", () => {
           if (step.kind === "advance") state = advance(state, schedule, t, ctx).state;
           else {
             const body = JSON.stringify({ trackFile: step.track, displayName: step.name, listenerToken: `token-${step.listener}-abcdefghijk` });
-            state = submitRequest(state, body, { stationTime: t, crypto, networkAddress: `10.1.${step.network}.1`, moderation: { terms: ["idiot"], patterns: [] }, playlist, licenses }).state;
+            state = submitRequest(state, body, { stationTime: t, crypto, networkAddress: `10.1.${step.network}.1`, moderation: { terms: ["idiot"], patterns: [] }, playlist, licenses, blockConfig: eveningAllDay }).state;
           }
           const active = Object.values(state.records).filter((r) => isActive(r, state.airLog, t)).length;
           ok(active <= QUEUE_CAPACITY, () => `${active} active requests at ${t}`);

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { REQUEST_TTL_MS } from "./constants";
+import { REJECT_REASON_TEXT } from "./reject-reason";
 import { emptyState } from "./store";
 import { submitRequest, type SubmitContext } from "./submit";
 import { StubCrypto } from "./testing/crypto-stub";
-import { START, TRACK_A, licenses, playlist } from "./testing/fixtures";
+import { START, TRACK_A, TRACK_B, blockConfig, licenses, playlist } from "./testing/fixtures";
 import type { RequestState } from "./types";
 
 const TOKEN = "listener-token-abcdefghij";
@@ -14,6 +15,7 @@ const ctx = (over: Partial<SubmitContext> = {}): SubmitContext => ({
   moderation: { terms: ["idiot"], patterns: [] },
   playlist,
   licenses,
+  blockConfig,
   ...over,
 });
 const body = (over: Record<string, unknown> = {}) => JSON.stringify({ trackFile: TRACK_A, displayName: "Ada", listenerToken: TOKEN, ...over });
@@ -64,5 +66,46 @@ describe("submitRequest examples", () => {
     expect(noToken.response).toMatchObject({ status: "rejected", reason: "malformed_request" });
     expect(noToken.response.requestId).toBeUndefined();
     expect(noToken.state.records).toEqual({});
+  });
+
+  describe("a track of another block", () => {
+    /** 23:30 UTC: the late-night window, while both fixture tracks belong to the evening block. */
+    const LATE = START + 3.5 * 3_600_000;
+
+    it("is rejected with off_block and the show it airs in, and is never queued", () => {
+      const showLabels = { evening: "Evenings with Ada", "late-night": "Late with Moth" };
+      const { state, response } = submitRequest(emptyState(), body(), ctx({ stationTime: LATE, showLabels }));
+      expect(response).toEqual({
+        requestId: expect.any(String),
+        status: "rejected",
+        reason: "off_block",
+        reasonText: REJECT_REASON_TEXT.off_block,
+        airsIn: "Evenings with Ada",
+      });
+      expect(Object.values(state.records)).toEqual([expect.objectContaining({ trackFile: TRACK_A, rejectReason: "off_block", displayName: "" })]);
+    });
+
+    it("names no show when the block has no label", () => {
+      const { response } = submitRequest(emptyState(), body(), ctx({ stationTime: LATE }));
+      expect(response.reason).toBe("off_block");
+      expect(response).not.toHaveProperty("airsIn");
+    });
+
+    it("follows the station clock to the exact start of the next block", () => {
+      const lateStart = START + 3 * 3_600_000;
+      expect(submitRequest(emptyState(), body(), ctx({ stationTime: lateStart - 1 })).response.status).toBe("queued");
+      expect(submitRequest(emptyState(), body(), ctx({ stationTime: lateStart })).response.reason).toBe("off_block");
+    });
+
+    it("is queued when the playlist also gives the track to the block on air", () => {
+      const both = { entries: [...playlist.entries, { file: TRACK_A, blockId: "late-night", durationMs: 60_000 }] };
+      expect(submitRequest(emptyState(), body(), ctx({ stationTime: LATE, playlist: both })).response.status).toBe("queued");
+      expect(submitRequest(emptyState(), body({ trackFile: TRACK_B }), ctx({ stationTime: LATE, playlist: both })).response.reason).toBe("off_block");
+    });
+
+    it("rejects a catalog track no slot can take (no usable duration)", () => {
+      const unusable = { entries: [{ file: TRACK_A, blockId: "evening", durationMs: 0 }] };
+      expect(submitRequest(emptyState(), body(), ctx({ playlist: unusable })).response.reason).toBe("off_block");
+    });
   });
 });

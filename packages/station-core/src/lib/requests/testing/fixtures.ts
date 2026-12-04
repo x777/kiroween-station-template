@@ -49,6 +49,9 @@ export const blockConfig: BlockConfig = {
   ],
 };
 
+/** The evening block on air all day, for submission tests that run past the late-night start. */
+export const eveningAllDay: BlockConfig = { blocks: [blockConfig.blocks[0]!] };
+
 /** 40 evening music items of 120 s each, alternating A and B, starting at START. */
 export function baseSchedule(n = 40): Schedule {
   const items: ScheduleItem[] = [];

@@ -5,7 +5,7 @@ import { MAX_BODY_BYTES } from "./constants";
 import { emptyState } from "./store";
 import { submitRequest } from "./submit";
 import { StubCrypto } from "./testing/crypto-stub";
-import { START, TRACK_A, licenses, playlist } from "./testing/fixtures";
+import { START, TRACK_A, blockConfig, licenses, playlist } from "./testing/fixtures";
 
 const TOKEN = "listener-token-0123456789";
 const good = { trackFile: TRACK_A, displayName: "Ada", dedication: "for you", listenerToken: TOKEN };
@@ -54,6 +54,7 @@ describe("submission validation", () => {
           moderation: { terms: [], patterns: [] },
           playlist,
           licenses,
+          blockConfig,
         });
         ok(response.status === "rejected" && response.reason === "malformed_request", () => `${body.slice(0, 80)} -> ${JSON.stringify(response)}`);
         ok(Object.keys(state.counters.byKey).length === 0, "malformed body counted toward the rate limit");

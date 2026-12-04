@@ -1,7 +1,7 @@
 // Feature: retro-radio-ui, Property 4: Request echo
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { REJECT_REASONS, REJECT_REASON_TEXT, type RejectReason } from "../requests/reject-reason";
+import { REJECT_REASONS, REJECT_REASON_TEXT, rejectReasonText, type RejectReason } from "../requests/reject-reason";
 import type { RequestStatus } from "../requests/types";
 import { parseStatusResponse, parseSubmitResponse, slipDisplay, SLIP_STATUS_TEXT, type SlipDisplay, type SlipResponse } from "./request-slip";
 import { NUM_RUNS } from "./testing/arbitraries";
@@ -14,9 +14,9 @@ const arbNow = fc.integer({ min: 1_700_000_000_000, max: 1_900_000_000_000 });
 // Well-formed bodies for every route outcome in the design API table.
 const arbSubmit = fc.oneof(
   arbId.map((requestId) => ({ http: 201, body: { requestId, status: "queued" } as unknown })),
-  fc.record({ reason: arbReason, requestId: fc.option(arbId, { nil: undefined }), http: fc.constantFrom(422, 429) }).map(({ reason, requestId, http }) => ({
+  fc.record({ reason: arbReason, requestId: fc.option(arbId, { nil: undefined }), http: fc.constantFrom(422, 429), show: fc.constantFrom(undefined, "The Late Show") }).map(({ reason, requestId, http, show }) => ({
     http,
-    body: { status: "rejected", reason, reasonText: REJECT_REASON_TEXT[reason], ...(requestId ? { requestId } : {}) } as unknown,
+    body: { status: "rejected", reason, reasonText: REJECT_REASON_TEXT[reason], ...(requestId ? { requestId } : {}), ...(reason === "off_block" && show ? { airsIn: show } : {}) } as unknown,
   })),
   fc.constant({ http: 503, body: { status: "retry_later", reasonText: "busy" } as unknown }),
 );
@@ -72,13 +72,15 @@ describe("request slip", () => {
           expect(d.status).toBe(r.status);
           expect(d.reason).toBe(r.kind === "status" ? r.reason : r.status === "rejected" ? r.reason : undefined);
           expect(d.statusText).toBe(SLIP_STATUS_TEXT[r.status]);
-          expect(d.reasonText).toBe(d.reason ? REJECT_REASON_TEXT[d.reason] : undefined);
+          expect(d.airsIn).toBe(r.kind === "submitted" ? (body as { airsIn?: string }).airsIn : undefined);
+          expect(d.reasonText).toBe(d.reason ? rejectReasonText(d.reason, d.airsIn) : undefined);
           if (r.kind === "status" && r.status === "scheduled") expect(d.minutesUntil).toBe(Math.max(0, Math.ceil((r.airedMs! - now) / 60_000)));
           else expect(d.minutesUntil).toBeUndefined();
         }
         if (r.kind === "network" || r.kind === "retry-later") {
           expect(d.status).toBe(prev?.status);
           expect(d.reason).toBe(prev?.reason);
+          expect(d.reasonText).toBe(prev?.reasonText);
           expect(d.keepForm).toBe(true);
           expect(d.message).toBe(r.kind === "network" ? "request-network" : "request-retry-later");
         }

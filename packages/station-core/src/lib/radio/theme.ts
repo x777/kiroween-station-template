@@ -66,6 +66,11 @@ export function showLabelFor(blockId: string, shows: Readonly<Record<string, Sho
   return show.label.split(SHOW_LABEL_PERSONA).join(name);
 }
 
+/** Every block's visible show label, by block id; a block without one goes by its show name. */
+export function showLabelsOf(shows: Readonly<Record<string, ShowText>>, personaNames: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+  return Object.freeze(Object.fromEntries(Object.entries(shows).map(([id, show]) => [id, showLabelFor(id, shows, personaNames) ?? show.name])));
+}
+
 /** The theme and the visible show label of the block on air. */
 export interface OnAirLook {
   theme: ThemeName;

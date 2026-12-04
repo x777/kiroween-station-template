@@ -8,6 +8,7 @@ import { nowPlayingText, textContextOf } from "../../lib/radio/now-playing-text"
 import { lampAttr, lampOf } from "../../lib/radio/radio-state";
 import { onAirLook, type OnAirLook, type ThemeName } from "../../lib/radio/theme";
 import { generatedMusicCredit } from "../../lib/music/credits";
+import { blockOnAir } from "../../lib/requests/catalog";
 import { createStorage } from "./browser-ports";
 import { GhostGuide } from "./GhostGuide";
 import { HauntedNotice } from "./HauntedNotice";
@@ -81,6 +82,9 @@ function Radio({ content, initial, onRemount }: { content: RadioContent; initial
     radioState === "off" && !synced ? { primary: initial.offAirLine } : nowPlayingText(radioState, view?.nowPlaying, view?.previous, textCtx);
   const itemType = radioState === "on-air" || radioState === "dead-air" ? (view?.nowPlaying?.item.type ?? "none") : radioState;
   const condition = view?.condition;
+  // The block whose records can be requested. It follows the station clock without the preview offset, because the
+  // Request_API checks a request against the real station time.
+  const requestBlock = view && synced ? blockOnAir(view.stationNowMs - view.debugOffsetMs, content.program.base.blockConfig) : undefined;
   const sessionOn = radioState !== "off";
 
   const tuneIn = () => {
@@ -131,6 +135,7 @@ function Radio({ content, initial, onRemount }: { content: RadioContent; initial
       <div className="radio__side">
         <RequestSlip
           view={slip.view}
+          {...(requestBlock !== undefined ? { currentBlockId: requestBlock } : {})}
           notices={copy.notices}
           {...(copy.labels.send !== undefined ? { sendLabel: copy.labels.send } : {})}
           onSubmit={submit}

@@ -85,6 +85,8 @@ export interface SubmitResponse {
   status: "queued" | "rejected";
   reason?: RejectReason;
   reasonText?: string;
+  /** off_block only: the show label of the block the track airs in, when it has one. */
+  airsIn?: string;
 }
 
 /** The four-field Request_Read_Composer input (ai-dj-tts `RequestRecord`). */

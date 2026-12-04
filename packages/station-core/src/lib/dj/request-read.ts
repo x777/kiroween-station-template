@@ -20,6 +20,14 @@ export function sanitizeListenerText(s: string): string {
     .trim();
 }
 
+/**
+ * Dedication as a request read inserts it: sanitized, without the sentence punctuation and spaces at its end, because
+ * the persona templates put their own full stop after {dedication}. "Love you." and "Love you" read the same.
+ */
+export function dedicationForRead(s: string): string {
+  return sanitizeListenerText(s).replace(/[\s.,;:!?\u2026]+$/u, "");
+}
+
 /** Fill placeholders in one pass so inserted text is never re-scanned for placeholders. */
 export function fillTemplate(template: string, values: Record<"name" | "dedication" | "title" | "artist", string>): string {
   return template
@@ -47,7 +55,7 @@ export function composeRequestRead(input: {
   if (!track) return { ok: false, error: "track-not-in-catalog" };
 
   const name = sanitizeListenerText(request.displayName);
-  const dedication = sanitizeListenerText(request.dedication);
+  const dedication = dedicationForRead(request.dedication);
   const pick = (list: readonly string[]) => list[hashSeed(request.requestId) % list.length]!;
   const values = { name, dedication, title: `"${track.title}"`, artist: track.artist };
 

@@ -10,7 +10,7 @@ import { isActive, statusOf } from "./status";
 import { emptyState } from "./store";
 import { listenerKeyOf, networkKeyOf, submitRequest } from "./submit";
 import { StubCrypto } from "./testing/crypto-stub";
-import { START, TRACK_A, TRACK_B, baseSchedule, blockConfig, licenses, playlist, selectorCtx } from "./testing/fixtures";
+import { START, TRACK_A, TRACK_B, baseSchedule, blockConfig, eveningAllDay, licenses, playlist, selectorCtx } from "./testing/fixtures";
 import type { RequestState } from "./types";
 
 // Station rules unlike today's: every limit drawn from a range around it, with or without a cadence.
@@ -66,7 +66,7 @@ describe("Request_Rules", () => {
             const token = `listener-token-${step.listener}-abcdefgh`;
             const address = `10.2.${step.network}.1`;
             const body = JSON.stringify({ trackFile: step.track, displayName: step.name, dedication: step.dedication, listenerToken: token });
-            const res = submitRequest(state, body, { stationTime: t, crypto, networkAddress: address, moderation: { terms: ["idiot"], patterns: [] }, playlist, licenses }, rules);
+            const res = submitRequest(state, body, { stationTime: t, crypto, networkAddress: address, moderation: { terms: ["idiot"], patterns: [] }, playlist, licenses, blockConfig: eveningAllDay }, rules);
             state = res.state;
             if (res.response.status === "queued") accepted.set(step.listener, [...(accepted.get(step.listener) ?? []), t]);
             if (res.response.reason === "queue_full") seen.queueFull++;

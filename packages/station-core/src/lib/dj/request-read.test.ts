@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { committedContent } from "../../test/dj-content";
 import { DJ_SEGMENT_MIN_MS } from "./constants";
-import { composeRequestRead } from "./request-read";
+import { composeRequestRead, dedicationForRead } from "./request-read";
 import { estimateDurationMs } from "./words";
 
 const content = committedContent();
@@ -36,6 +36,26 @@ describe("composeRequestRead with committed personas (Req 11)", () => {
   it("includes the dedication when there is one", () => {
     const r = compose({ dedication: "for everyone working the night shift" });
     expect(r.ok && r.read.text).toContain("for everyone working the night shift");
+  });
+
+  it.each([
+    ["Love you.", "Love you"],
+    ["Hello!!", "Hello"],
+    ["wow...", "wow"],
+    ["wow\u2026", "wow"],
+    ["plain", "plain"],
+    ["see you soon ...  ", "see you soon"],
+    ["are you up? ! ", "are you up"],
+    ["Mr. Owl, it is late; hi", "Mr. Owl, it is late; hi"],
+    ["?!...", ""],
+  ])("reads the dedication %j as %j, with only the template's punctuation after it", (dedication, read) => {
+    expect(dedicationForRead(dedication)).toBe(read);
+    expect(dedicationForRead(read)).toBe(read);
+    const r = compose({ dedication });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.read.text).not.toMatch(/[.,;:!?\u2026]\s*[.,;:!?\u2026]/u);
+    if (read) expect(r.read.text).toContain(`${read}.`);
   });
 
   it("drops a dedication that would run too long", () => {

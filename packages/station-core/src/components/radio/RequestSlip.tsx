@@ -1,8 +1,9 @@
 "use client";
 import { useId, useState, type FormEvent } from "react";
 import { hauntedMessage, type NoticeTexts } from "../../lib/radio/notices";
-import { remaining } from "../../lib/radio/request-slip";
+import { remaining, slipOptions } from "../../lib/radio/request-slip";
 import { DEDICATION_MAX, DISPLAY_NAME_MAX } from "../../lib/requests/constants";
+import { rejectReasonText } from "../../lib/requests/reject-reason";
 import type { SlipForm, SlipView } from "./request-slip-controller";
 
 const EMPTY: SlipForm = { trackFile: "", displayName: "", dedication: "" };
@@ -14,16 +15,19 @@ function minutesText(m: number): string {
 /**
  * The request slip (Req 11). All status text is visible; data-request-status exposes it to automation. Its notices
  * are skin.copy.notices and its send button reads skin.copy.labels.send of the station config (station-template
- * tasks 9.10 and 9.12).
+ * tasks 9.10 and 9.12). Only records of `currentBlockId`, the block on air, can be picked; the others are listed
+ * disabled with the show they air in.
  */
 export function RequestSlip({
   view,
+  currentBlockId,
   notices,
   sendLabel = "Send the slip",
   onSubmit,
   onRetryCatalog,
 }: {
   view?: SlipView;
+  currentBlockId?: string;
   notices: NoticeTexts;
   sendLabel?: string;
   onSubmit: (f: SlipForm) => Promise<boolean>;
@@ -32,12 +36,14 @@ export function RequestSlip({
   const [form, setForm] = useState<SlipForm>(EMPTY);
   const id = useId();
 
-  const catalog = view?.catalog ?? [];
+  const options = slipOptions(view?.catalog ?? [], currentBlockId);
+  // A record picked before the show changed stays in the form, but cannot be sent until its show is back.
+  const offBlock = options.find((o) => o.file === form.trackFile && o.disabled);
   const catalogState = view?.catalogState ?? "loading";
   const submitting = view?.submitting ?? false;
   const d = view?.display;
   const status = d?.status;
-  const canSubmit = !submitting && form.trackFile !== "" && form.displayName.trim() !== "";
+  const canSubmit = !submitting && form.trackFile !== "" && !offBlock && form.displayName.trim() !== "";
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -60,15 +66,21 @@ export function RequestSlip({
           id={`${id}-track`}
           value={form.trackFile}
           onChange={(e) => setForm({ ...form, trackFile: e.target.value })}
-          disabled={catalogState !== "ready" || catalog.length === 0}
+          disabled={catalogState !== "ready" || options.length === 0}
+          aria-describedby={offBlock ? `${id}-track-off` : undefined}
         >
-          <option value="">{catalogState === "loading" ? "Opening the record crate…" : catalog.length ? "Pick a record" : "No records to pick"}</option>
-          {catalog.map((t) => (
-            <option key={t.file} value={t.file}>
-              {t.title} — {t.artist}
+          <option value="">{catalogState === "loading" ? "Opening the record crate…" : options.some((o) => !o.disabled) ? "Pick a record" : "No records to pick"}</option>
+          {options.map((o) => (
+            <option key={o.file} value={o.file} disabled={o.disabled}>
+              {o.text}
             </option>
           ))}
         </select>
+        {offBlock ? (
+          <p id={`${id}-track-off`} className="slip__reason" role="status">
+            {rejectReasonText("off_block", offBlock.airsIn)}
+          </p>
+        ) : null}
         {catalogState === "error" ? (
           <div className="slip__retry">
             <p>{hauntedMessage("request-network", notices).opening} The record list did not arrive.</p>

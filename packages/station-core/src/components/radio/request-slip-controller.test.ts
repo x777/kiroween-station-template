@@ -75,6 +75,20 @@ describe("request slip controller", () => {
     expect(h.c.view().catalog).toEqual([{ file: "public/audio/music/a.wav", title: "Lanterns", artist: "Choir" }]);
   });
 
+  it("keeps the blocks each record airs in, and shows the show named by an off_block rejection", async () => {
+    const airsIn = [{ blockId: "evening", showLabel: "Evenings with Ada" }];
+    const h = harness({
+      "/api/requests/catalog": () => ({ status: 200, body: { tracks: [{ ...CATALOG.tracks[0], airsIn }] } }),
+      "/api/requests": () => ({ status: 422, body: { status: "rejected", reason: "off_block", reasonText: REJECT_REASON_TEXT.off_block, airsIn: "Evenings with Ada" } }),
+    });
+    h.c.start();
+    await h.flush();
+    expect(h.c.view().catalog[0]?.airsIn).toEqual(airsIn);
+    expect(await h.c.submit({ trackFile: "public/audio/music/a.wav", displayName: "Moth", dedication: "" })).toBe(false);
+    expect(h.c.view().display).toMatchObject({ status: "rejected", reason: "off_block", reasonText: expect.stringContaining("It airs in Evenings with Ada.") });
+    expect(h.c.view().tracked).toBeUndefined();
+  });
+
   it("a failed catalog load shows an error state that can be retried", async () => {
     const h = harness({});
     h.c.start();

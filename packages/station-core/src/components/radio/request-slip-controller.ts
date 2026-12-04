@@ -3,11 +3,13 @@
 // Its storage keys carry the station's own prefix, a slug of identity.name (station-template task 9.12).
 import { REQUEST_STATUS_POLL_MS } from "../../lib/radio/constants";
 import {
+  parseCatalogResponse,
   parseStatusResponse,
   parseSubmitResponse,
   parseTrackedRequest,
   serializeTrackedRequest,
   slipDisplay,
+  type CatalogTrack,
   type SlipDisplay,
   type SlipResponse,
   type TrackedRequest,
@@ -56,12 +58,6 @@ export function storageKeysFor(stationName: string): StorageKeys {
   });
 }
 
-export interface CatalogTrack {
-  file: string;
-  title: string;
-  artist: string;
-}
-
 export interface SlipForm {
   trackFile: string;
   displayName: string;
@@ -98,16 +94,6 @@ export interface RequestSlipController {
   dispose(): void;
 }
 
-function parseCatalog(r: JsonResponse): CatalogTrack[] | undefined {
-  const tracks = (r.body as { tracks?: unknown } | null)?.tracks;
-  if (r.status !== 200 || !Array.isArray(tracks)) return undefined;
-  const out: CatalogTrack[] = [];
-  for (const t of tracks) {
-    if (t && typeof t.file === "string" && typeof t.title === "string" && typeof t.artist === "string") out.push({ file: t.file, title: t.title, artist: t.artist });
-  }
-  return out;
-}
-
 export function createRequestSlipController(deps: SlipControllerDeps): RequestSlipController {
   let state: SlipView = { catalog: [], catalogState: "loading", submitting: false, acceptedCount: 0 };
   const listeners = new Set<(v: SlipView) => void>();
@@ -134,7 +120,8 @@ export function createRequestSlipController(deps: SlipControllerDeps): RequestSl
   async function loadCatalog(): Promise<void> {
     set({ catalogState: "loading" });
     try {
-      const tracks = parseCatalog(await deps.fetchJson("/api/requests/catalog"));
+      const res = await deps.fetchJson("/api/requests/catalog");
+      const tracks = parseCatalogResponse(res.status, res.body);
       if (disposed) return;
       set(tracks ? { catalog: tracks, catalogState: "ready" } : { catalogState: "error" });
     } catch {

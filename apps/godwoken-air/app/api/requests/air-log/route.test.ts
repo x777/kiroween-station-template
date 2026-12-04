@@ -36,6 +36,6 @@ describe("GET /api/requests/air-log (Req 7.1, 7.2)", () => {
     const { h } = harness();
     const body = await h.catalog().json();
     expect(body.tracks.length).toBeGreaterThan(0);
-    expect(body.tracks[0]).toEqual({ file: expect.any(String), title: expect.any(String), artist: expect.any(String), blockId: expect.any(String) });
+    expect(body.tracks[0]).toEqual({ file: expect.any(String), title: expect.any(String), artist: expect.any(String), blockId: expect.any(String), airsIn: [{ blockId: "evening", showLabel: "the evening show" }] });
   });
 });

@@ -68,6 +68,9 @@ describe("createStation on the root station", () => {
     expect(station.requests.blockConfig).toBe(blockConfig);
     expect(station.requests.base).toBe(station.program.base);
     expect(station.requests.personas).toBe(station.personas);
+    // Every block has a label for the request slip: its showLabel, else its show name.
+    expect(Object.keys(station.requests.showLabels!)).toEqual(station.config.blocks.map((b) => b.id));
+    for (const label of Object.values(station.requests.showLabels!)) expect(label).toMatch(/^[^{}]+$/);
     expect(station.personaNames).toEqual(radio.personaNames);
   });
 

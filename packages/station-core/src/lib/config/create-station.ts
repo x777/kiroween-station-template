@@ -14,6 +14,7 @@ import type { ProceduralRecipe } from "../procedural/types";
 import { radioLookOf, type RadioContent } from "../radio/content";
 import { dialSpecOf } from "../radio/dial";
 import { CSS_VARS } from "../radio/palette";
+import { showLabelsOf } from "../radio/theme";
 import { loadModerationRules, type ModerationRules } from "../requests/moderation";
 import { requestRulesOf } from "../requests/rules";
 import type { RequestContent } from "../requests/server/handlers";
@@ -276,18 +277,20 @@ export function createStation(input: { config: StationConfig; content: StationCo
   // it (station-template task 9.6; Req 2.1).
   const rules = buildContentRules(content.voiceRules ?? "", banned.value, config.identity.name);
   const licenses = indexManifest(manifest, LICENCE_POLICY);
+  const look = radioLookOf(config);
+  const personaNames = Object.freeze(Object.fromEntries(config.personas.map((p) => [p.id, p.displayName])));
   const base = { seed: config.seed, playlist, manifest, segments, blockConfig, licencePolicy: LICENCE_POLICY };
   return {
-    ...radioLookOf(config),
+    ...look,
     config,
     program: { base, overlay: { licenses, blockConfig, playlist }, resolve: { licenses, blockConfig } },
     personas,
-    personaNames: Object.freeze(Object.fromEntries(config.personas.map((p) => [p.id, p.displayName]))),
+    personaNames,
     // The station's dial, with the core's page step when the config names none.
     dial: dialSpecOf(config.dial),
     recipes,
     rules,
     skin: resolveSkin(config.skin),
-    requests: { personas, rules, moderation, blockConfig, playlist, licenses, base, requestRules: requestRulesOf(config) },
+    requests: { personas, rules, moderation, blockConfig, playlist, licenses, base, requestRules: requestRulesOf(config), showLabels: showLabelsOf(look.shows, personaNames) },
   };
 }

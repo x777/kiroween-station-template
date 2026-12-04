@@ -6,6 +6,7 @@ import { NETWORK_RATE_LIMIT_COUNT, RATE_LIMIT_COUNT, RATE_LIMIT_WINDOW_MS } from
 import { emptyState } from "./store";
 import { submitRequest } from "./submit";
 import { StubCrypto } from "./testing/crypto-stub";
+import { eveningAllDay } from "./testing/fixtures";
 import type { RequestState } from "./types";
 
 const TRACK = "public/audio/music/a.mp3";
@@ -51,7 +52,7 @@ describe("rate limit", () => {
             displayName: s.outcome === "moderation-reject" ? "idiot" : "Ada",
             listenerToken: `listener-token-${s.listener}-xxxxxxxx`,
           });
-          const res = submitRequest(state, body, { stationTime: t, crypto, networkAddress: `10.0.0.${s.network}`, moderation, playlist, licenses });
+          const res = submitRequest(state, body, { stationTime: t, crypto, networkAddress: `10.0.0.${s.network}`, moderation, playlist, licenses, blockConfig: eveningAllDay });
           state = res.state;
           if (res.response.reason === "rate_limited") continue;
           byListener.set(s.listener, [...(byListener.get(s.listener) ?? []), t]);

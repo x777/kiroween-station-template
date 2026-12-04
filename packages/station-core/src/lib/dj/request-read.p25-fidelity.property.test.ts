@@ -5,7 +5,7 @@ import { indexManifest } from "../licenses/index-manifest";
 import { NUM_RUNS, insideLate, ok } from "../scheduler/testing/helpers";
 import { DJ_SEGMENT_MAX_MS, DJ_SEGMENT_MIN_MS, MAX_WORDS_FOR_SEGMENT } from "./constants";
 import { validateScript } from "./copy-validator";
-import { composeRequestRead, fillTemplate, sanitizeListenerText } from "./request-read";
+import { composeRequestRead, dedicationForRead, fillTemplate, sanitizeListenerText } from "./request-read";
 import { testRules } from "./testing/arbitraries";
 import { arbRequestCase, withRequest } from "./testing/request-cases";
 import { estimateDurationMs } from "./words";
@@ -37,7 +37,7 @@ describe("composeRequestRead", () => {
         const v = validateScript(read.text, read.mentions, { allowedMentions: [title, artist], maxWords: MAX_WORDS_FOR_SEGMENT }, rules);
         ok(v.ok, () => `read rejected: ${JSON.stringify(!v.ok && v.violations)}`);
         // The text is a persona template with only placeholders filled, plus optionally the closing line.
-        const values = { name: sanitizeListenerText(request.displayName), dedication: sanitizeListenerText(request.dedication), title: `"${title}"`, artist };
+        const values = { name: sanitizeListenerText(request.displayName), dedication: dedicationForRead(request.dedication), title: `"${title}"`, artist };
         const candidates = [
           ...persona.requestRead.withDedication.map((t) => fillTemplate(t, values)),
           ...persona.requestRead.withoutDedication.map((t) => fillTemplate(t, { ...values, dedication: "" })),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AIR_LEAD_MS } from "@station/core/lib/requests/constants";
+import { DEFAULT_REQUEST_RULES } from "@station/core/lib/requests/rules";
 import { EVENING_TRACK, T0, harness, newToken, post, statusRequest, submission } from "../_lib/test-harness";
 
 async function submitOne(h: ReturnType<typeof harness>["h"], token: string, over: Record<string, unknown> = {}) {
@@ -8,8 +9,8 @@ async function submitOne(h: ReturnType<typeof harness>["h"], token: string, over
 
 describe("GET /api/requests/:id (Req 5.6, 5.7)", () => {
   it("returns queued with the track title and artist while no slot fits", async () => {
-    // The track is only in the late-night playlist here, and late-night is three hours away.
-    const { h } = harness({ content: { playlist: { entries: [{ file: EVENING_TRACK, blockId: "late-night", durationMs: 30_000 }] } } });
+    // The lead time is longer than the TTL here, so no Air_Slot can take the request before it expires.
+    const { h } = harness({ content: { requestRules: { ...DEFAULT_REQUEST_RULES, airLeadMs: DEFAULT_REQUEST_RULES.ttlMs + 1 } } });
     const token = newToken();
     const { requestId } = await submitOne(h, token);
     const res = await h.status(statusRequest(token), requestId);

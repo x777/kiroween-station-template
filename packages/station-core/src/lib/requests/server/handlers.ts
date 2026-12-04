@@ -11,7 +11,7 @@ import { scheduleForStationTime, type BaseScheduleInputs } from "../../scheduler
 import type { BlockConfig, Playlist, Schedule } from "../../scheduler/types";
 import { airLogView } from "../air-log";
 import { advance } from "../advance";
-import { requestableTracks } from "../catalog";
+import { requestableTracks, type ShowLabels } from "../catalog";
 import { MAX_BODY_BYTES, STORE_WRITE_RETRIES } from "../constants";
 import type { ModerationRules } from "../moderation";
 import { REJECT_REASON_TEXT } from "../reject-reason";
@@ -35,6 +35,8 @@ export interface RequestContent {
   base: BaseScheduleInputs;
   /** The station's request limits and cadence (requestRulesOf its config); today's when absent (Req 8.1 to 8.3). */
   requestRules?: RequestRules;
+  /** The visible show label of each block, by block id: names the show a track airs in on the request slip. */
+  showLabels?: ShowLabels;
 }
 
 export interface HandlerDeps {
@@ -163,6 +165,8 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
             moderation: content.moderation,
             playlist: content.playlist,
             licenses: content.licenses,
+            blockConfig: content.blockConfig,
+            ...(content.showLabels ? { showLabels: content.showLabels } : {}),
           },
           requestRules,
         );
@@ -206,7 +210,7 @@ export function createRequestHandlers(deps: HandlerDeps): RequestHandlers {
     },
 
     catalog() {
-      return json({ tracks: requestableTracks(content.playlist, content.licenses) });
+      return json({ tracks: requestableTracks(content.playlist, content.licenses, content.showLabels) });
     },
   };
 }
