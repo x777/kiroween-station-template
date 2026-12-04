@@ -435,11 +435,11 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
     - _Requirements: 16.2, 17.1, 17.2, 17.4_
 
 - [x] 13. Music tiers and `npm run music:setup` with `--dry-run`
-  - [x] 13.1 Select the music tier and pass the config to the music factory (ComfyUI provider part deferred: documented as next step)
+  - [x] 13.1 Select the music tier and pass the config to the music factory
     - `packages/station-core/src/lib/music/tier.ts`: pure `selectMusicTier(config, env): MusicTierPlan` per the design's selection table, one plain `reasons` line per decision, warnings starting with `Warning:`
     - `createMusicProvider(env, log, deps = {}, config?)`: with `config`, ComfyUI at `COMFYUI_HOST`, else `music.comfyui.url`, else `http://127.0.0.1:8188`, and a non-loopback host falls back to the mock with one warning; without `config`, today's env-only behaviour; `music-generate` runs `selectMusicTier` right after config validation and logs the reasons
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.8_
-  - [x] 13.2 Write unit tests for Tier 1 music-provider selection (ComfyUI provider part deferred: documented as next step)
+  - [x] 13.2 Write unit tests for Tier 1 music-provider selection
     - `lib/music/tier.test.ts`: an omitted tier gives `bundled` with generation `none`; explicit `bundled` and `generated`; `MUSIC_PROVIDER=mock` under `generated` gives `mock`; an invalid `MUSIC_PROVIDER` gives `comfyui` with one warning; an input that skipped the validator gives `bundled` with one warning; each case asserts its `reasons` line; the factory with `config` follows the URL order and the loopback rule
     - _Requirements: 10.5, 10.8, 18.3_
   - [x] 13.3 Write the procedural recipe builder
@@ -465,36 +465,36 @@ Every task ends with the gate of its step green: root `npm run check` = typechec
   - [x] 13.8 Write session tests for procedural playback with fake ports
     - `packages/station-core/src/components/radio/procedural-playback.test.ts`: the routing port sends `procedural:` keys to the procedural port and other keys to the file port; a procedural `onError` marks the key unavailable and the resolver falls through to in-block music, idents, beds, then silence within the Dead_Air_Bound
     - _Requirements: 10.6, 10.7_
-  - [x] 13.9 Write `planComfyLifecycle` and the `ComfyProcessPort` (deferred: documented as next step)
+  - [x] 13.9 Write `planComfyLifecycle` and the `ComfyProcessPort`
     - `packages/station-core/scripts/comfy-process.ts`: pure `planComfyLifecycle({ generation, reachable, installPath })` per the design table (`use-running`, `start-and-stop`, `mock-with-hint`, `none`) and the port: `probe` via `GET <url>/system_stats`, `detect` for a comfy-cli workspace or a `main.py` install, `start` with `--listen 127.0.0.1 --port <port>` and output to `.cache/music/comfyui.log`, `stop` only with the handle `start` returned
     - `music-generate` probes only for `comfyui` generation, polls readiness every 2 s for up to 180 s and then runs `ready()`; it stops once from `finally` and on SIGINT or SIGTERM; a start failure or timeout stops what it started, prints the log path and exits 1 with nothing written
     - `COMFYUI_INSTALL_PATH` overrides `music.comfyui.installPath`, and the root `.env.example` lists `COMFYUI_INSTALL_PATH=` in the same change
     - _Requirements: 10.4, 10.9, 10.10, 10.11_
-  - [x] 13.10 Write lifecycle tests with a fake `ComfyProcessPort` (deferred: documented as next step)
+  - [x] 13.10 Write lifecycle tests with a fake `ComfyProcessPort`
     - `packages/station-core/scripts/comfy-process.test.ts`, one case per row: `use-running` starts and stops nothing; `start-and-stop` stops only its own handle, also on error; `mock-with-hint` prints the hint and warns once; `none` never probes; no real process and no network
     - _Requirements: 10.4, 10.9, 10.10, 10.11, 18.5_
-  - [x] 13.11 Write `buildSetupPlan` in `music-setup.ts` (deferred: documented as next step)
+  - [x] 13.11 Write `buildSetupPlan` in `music-setup.ts`
     - `packages/station-core/scripts/music-setup.ts`: pure `buildSetupPlan(probe, options): SetupPlan` with the steps `python`, `venv`, `comfy-cli` (pinned `COMFY_CLI_VERSION`), `comfyui` (`install --<gpu> --skip-manager`), one skipped `node:` step (empty `CUSTOM_NODES`), a `model:<file>` step for each `MINIMAX_FILES` entry with its Hugging Face URL and size, and `env` (lines printed, never written); existing installs get a `skipReason`
     - Every comfy command starts `comfy --skip-prompt --workspace <dir>` and runs with `COMFY_WHERE=local`, `DO_NOT_TRACK=1`, `COMFY_NO_TELEMETRY=1`, `COMFY_LOCAL_URL=http://127.0.0.1:<port>` and the venv `VIRTUAL_ENV` and `PATH`, plus `--where local` where accepted; the plan holds no cloud verb and no Ollama step
     - _Requirements: 10.13, 11.1, 11.2_
-  - [x] 13.12 Add the setup flags, probes, runner and `npm run music:setup` (deferred: documented as next step)
+  - [x] 13.12 Add the setup flags, probes, runner and `npm run music:setup` (only `--dry-run` has been run; future work: a real install run)
     - Flags from argv and `npm_config_*`: `--dry-run`; `--accept-model-licence`, without which a real run stops before step 6, prints the licence URL and OPEN ITEM 1 and exits 1; `--gpu=<nvidia|amd|m-series|cpu>`; `--dir=<path>` (default `.tools/comfyui/ComfyUI`; a path inside the repository but outside `.tools/` sets `plan.stop`)
     - A dry run uses the passive probe (file existence and `node:os`: `nvidia-smi` on PATH, Apple silicon, else CPU); a real run adds the Python version and `probeHardware()` and runs steps through a `StepRunner`; exit 0 when every step is done or skipped, 1 on a stop or a failed step
     - Root script `music:setup` runs `tsx packages/station-core/scripts/music-setup.ts`; `.gitignore` adds `.tools/`
     - _Requirements: 11.3, 11.4, 11.5_
-  - [x] 13.13 Write property test for an inert dry run (deferred: documented as next step)
+  - [x] 13.13 Write property test for an inert dry run
     - File: `packages/station-core/scripts/music-setup.st-p10-dry-run-inert.property.test.ts`
     - A fake probe and a fake `StepRunner`; nothing downloads and no process starts
     - **Property 10: Setup dry-run is inert**
     - **Validates: Requirements 11.3, 18.4**
     - _Requirements: 11.3, 18.4_
-  - [x] 13.14 Write property test for the model licence gate (deferred: documented as next step)
+  - [x] 13.14 Write property test for the model licence gate
     - File: `packages/station-core/scripts/music-setup.st-p11-licence-gate.property.test.ts`
     - **Property 11: Model licence gate**
     - **Validates: Requirements 11.4**
     - _Requirements: 11.4_
-  - [x] 13.15 Write unit tests for the `--dry-run` plan text (deferred: documented as next step)
-    - `packages/station-core/scripts/music-setup.test.ts`: the exact plan text for an NVIDIA probe and for a CPU probe; dry run from argv and from `npm_config_dry_run`; zero `StepRunner` calls and no writes; the acknowledgement message without the licence flag; no cloud verb (`cloud login`, `run --where cloud`, `generate`, `model upload`) in any plan; a `--dir` inside the repository but outside `.tools/` stops the plan
+  - [x] 13.15 Write unit tests for the `--dry-run` plan text
+    - `packages/station-core/scripts/music-setup.test.ts`: the exact plan text for an NVIDIA probe and the key lines for a CPU probe; dry run from argv and from `npm_config_dry_run`; zero `StepRunner` calls and no writes; the acknowledgement message without the licence flag; no cloud verb (`cloud login`, `run --where cloud`, `generate`, `model upload`) in any plan; a `--dir` inside the repository but outside `.tools/` stops the plan
     - _Requirements: 11.2, 18.3, 18.4_
   - [x] 13.16 Gate GK green: npm run check (including test:baseline and the build of every existing app)
     - No test downloads a file or starts ComfyUI

@@ -11,17 +11,18 @@ Two stations are built from it, in two folders, on the same unchanged core:
 | Look | Walnut tube radio, 1110 kc on an AM dial, tube glow, soft crackle | Clean terminal window, 104.2 MHz on an FM dial, light by day and dark at night |
 | Hosts | Clement Hale, Ruth Ellery, Amos Whitlock: courteous period announcers | Remy Lark by day, Theo Quill by night: brief and practical |
 | Schedule | Five blocks, from a morning hymnal to a candlelit vigil | Six blocks, from a morning standup to a night build |
-| Music | Public-domain hymn tunes and 1930s-style instrumentals | Lofi and ambient focus music |
+| Music | Generated instrumentals (MiniMax-Music3), plus public-domain hymn tunes the browser plays | Generated lofi and ambient tracks (MiniMax-Music3), plus chord loops the browser plays |
 | Says on air | Letters, and history notes the owner has checked | Requests, plus tips and shout-outs the owner has checked |
 
 An entry for [Kiroween 2026](https://kiroween.devpost.com/), category **Skeleton Crew**. The plan is in Kiro specs, steering and hooks under `.kiro/`; how Kiro was used is logged in `docs/04-KIRO-USAGE-LOG.md`.
 
-## Links (fill in)
+## Links
 
-- Godwoken Air:
-- Kiro Community Radio:
-- Demo video (YouTube, under 3 minutes):
-- Devpost submission:
+- Godwoken Air: https://godwoken-air.vercel.app
+- Kiro Community Radio: https://kiro-community-radio.vercel.app
+- Source: https://github.com/x777/kiroween-station-template
+- Demo video (YouTube, under 3 minutes): YouTube link coming
+- Devpost submission: link coming
 
 ## Run it
 
@@ -84,11 +85,13 @@ PowerShell drops the `--` in `npm run x -- --flag`. The scripts also read flags 
 
 **No ComfyUI yet?** `npm run music:setup` installs it and the three model files (14.3 GB) into the gitignored `.tools/` folder. Run it with `--dry-run` first to see every step. The model files download only with `--accept-model-licence`: read [the licence](https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE) before you use it. So far only the dry run has been tested.
 
-**The tracks are placeholders for now:** soft test tones, marked `"placeholder": true` in each `content/licenses.json`. The `notes` of every row say what to look for. To replace one, add the file, its licence row and its playlist entry with the measured length, and remove the placeholder. Music must be one of:
+**Both shipped stations use the `generated` tier:** 10 tracks on Godwoken Air and 9 on Kiro Community Radio, made with MiniMax-Music3 on a local ComfyUI. Each page shows a credit that names MiniMax-Music3 and says the music is machine-generated. The licence rows use `LicenseRef-MiniMax-Music3-Community`, and the tracks are not claimed as CC0.
+
+To add a track of your own, add the file, its licence row and its playlist entry with the measured length. Music must be one of:
 
 - CC0.
 - Verified public domain (`PDM-1.0`, with a `sourceUrl` and a `verification` note).
-- Generated, under its model's own licence. MiniMax-Music3 tracks are not claimed as CC0, because that check is still open (`.kiro/steering/licensing.md`).
+- Generated, under its model's own licence (`.kiro/steering/licensing.md`).
 
 `npm run guards` fails on anything else.
 
@@ -98,20 +101,25 @@ PowerShell drops the `--` in `npm run x -- --flag`. The scripts also read flags 
 
 Tips, shout-outs and history notes are read exactly as written in `content/dj/lines/`, and only once a line has both `verifiedBy` and `verifiedOn`. **All of them are unchecked drafts today, so none air yet.**
 
-The committed segments come from the built-in mock writer. For better copy, set a model and run `generate` again. All of these are free, and none is required:
+The committed segments were written ahead of time with a local model through Ollama and spoken with Kokoro-82M voices (Apache-2.0). The model's copy passed the checks for 13 of the 72 segments; the rest are the hosts' own lines. Without a model, `generate` uses the built-in mock writer, which is the default. These settings choose a writer and a voice. All of them are free, and none is required:
 
 | Purpose | Variables, in `.env.local` in the repo root |
 | --- | --- |
 | Choose the writer | `LLM_PROVIDER` = `mock`, `ollama`, `cloudflare`, `groq` or `gemini` |
 | Local Ollama, no key | `OLLAMA_HOST`, `OLLAMA_MODEL` (`auto` picks the largest that fits) |
 | Cloudflare, Groq, Gemini | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_LLM_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMINI_MODEL` |
-| Choose the voice | `TTS_PROVIDER` = `mock`, `piper` or `cloudflare`, with `PIPER_BIN`, `PIPER_VOICE_MODEL` or `CLOUDFLARE_TTS_MODEL` |
+| Choose the voice | `TTS_PROVIDER` = `mock`, `piper`, `kokoro` or `cloudflare` |
+| Local Piper | `PIPER_BIN`, `PIPER_VOICE_MODEL` |
+| Local Kokoro | `KOKORO_PYTHON` (a Python with `kokoro-onnx`), `KOKORO_MODEL`, `KOKORO_VOICES`; optional `KOKORO_FFMPEG` for MP3 output when ffmpeg is not on PATH |
+| Cloudflare voice | `CLOUDFLARE_TTS_MODEL`, with the Cloudflare account and token above |
 
 Without an approved voice, the browser reads the text aloud. A voice speaks only after its licence review, recorded as `publicUseAllowed` in `content/personas/voices.json`.
 
 ## Requests
 
 Every request ends `aired`, or `rejected` with a reason the listener sees. Moderation is rule-based; no model runs while a listener waits. Each station sets its own limits in `requests` of its config.
+
+The live demo sites run on the default in-memory request store, so on serverless hosting a request can be lost between instances. The opt-in Upstash Redis store (`REQUEST_STORE=upstash`, [described below](#persistent-requests-with-upstash-redis)) fixes that and is not enabled on the demo sites.
 
 These variables go in `apps/<station>/.env.local`. All are optional:
 
