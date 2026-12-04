@@ -90,9 +90,9 @@ export default defineStation({
       showLabel: "The Vigil, kept by {persona}",
       handOffIn: true,
       beds: [ST_ANNE],
-      playlistRules: { allowDjSlots: true, minTrackGapForDj: 4 },
+      playlistRules: { allowDjSlots: true, minTrackGapForDj: 2 },
       segmentKinds: ["hand-off", "intro", "station-ident", "request-read"],
-      requestCadence: 1,
+      requestCadence: 42,
     },
   ],
   // Kokoro voices (Apache-2.0, reviewed in content/personas/voices.json) speak the pre-generated segments. Piper and

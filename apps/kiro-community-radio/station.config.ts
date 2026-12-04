@@ -94,9 +94,9 @@ export default defineStation({
       themeName: "nightshift",
       showLabel: "Night Build with {persona}",
       beds: FOCUS_BEDS,
-      playlistRules: { allowDjSlots: true, minTrackGapForDj: 4 },
+      playlistRules: { allowDjSlots: true, minTrackGapForDj: 1 },
       segmentKinds: TALK,
-      requestCadence: 3,
+      requestCadence: 72,
     },
   ],
   // Kokoro voices (Apache-2.0, reviewed in content/personas/voices.json) speak the pre-generated segments. Piper and
