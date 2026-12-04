@@ -21,7 +21,7 @@ An entry for [Kiroween 2026](https://kiroween.devpost.com/), category **Skeleton
 - Godwoken Air: https://godwoken-air.vercel.app
 - Kiro Community Radio: https://kiro-community-radio.vercel.app
 - Source: https://github.com/x777/kiroween-station-template
-- Demo video (YouTube, under 3 minutes): YouTube link coming
+- [Demo video (2:38)](https://www.youtube.com/watch?v=9nP0jwKfaQo)
 - Devpost submission: link coming
 
 ## Run it
